@@ -1,0 +1,19 @@
+{
+  "contract_version": "his-qc-integration-online-profile.v1",
+  "backend_root": "https://node.example.invalid/api/v1/qc-rule-integration",
+  "hospital_id": "H-SYNTHETIC",
+  "expected_scope": null,
+  "requested_types": [{"scene": 1, "quality_type": "TYPE-SYNTHETIC"}],
+  "credentials": {
+    "operator": "env:QC_RULE_OPERATOR_TOKEN",
+    "reviewer": "env:QC_RULE_REVIEWER_TOKEN"
+  },
+  "allowed_actions": [
+    "source_register", "capture", "draft", "review", "attest", "validate",
+    "compile", "publish", "readback", "rollback_plan", "rollback"
+  ],
+  "allowed_output_root": "./runs",
+  "version_label": "hospital-rules-v1",
+  "request_timeout_seconds": 30,
+  "wait_seconds": 10
+}

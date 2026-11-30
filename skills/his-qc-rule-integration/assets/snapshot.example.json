@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "scope": {
+    "hospital_id": "hospital-demo",
+    "source_instance_id": "his-source-demo",
+    "source_generation": 1,
+    "adapter_code": "synthetic-demo",
+    "adapter_version": "1"
+  },
+  "his_items": [
+    {"id": "ITEM-FIELD-DEMO", "scene": 1, "type_id": "OP-DEMO", "group_id": "GROUP-DEMO", "text": "合成字段是否填写", "score": "0.30", "veto": false, "veto_score": null},
+    {"id": "ITEM-TIME-DEMO", "scene": 1, "type_id": "OP-DEMO", "group_id": "GROUP-DEMO", "text": "合成事件接收后6小时内记录", "score": "1.00", "veto": false, "veto_score": null}
+  ],
+  "qc_rules": [
+    {"code": "RULE-FIELD-DEMO", "name": "合成字段完整性", "prompt": "检查合成字段是否填写，只返回判断和证据，不决定扣分。", "enabled": true, "default_score": "2.00"},
+    {"code": "RULE-TIME-DEMO", "name": "合成事件记录时限", "prompt": "检查合成事件发生后24小时内是否记录；只返回判断和证据。", "enabled": true, "default_score": "3.00"}
+  ]
+}

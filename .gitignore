@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.cred
+*.credential
+.env
+.env.*
+.keepers.local.md
+.bundle-manifest.json
+.orca-dfhis-workflow-pack.json
+node_modules/

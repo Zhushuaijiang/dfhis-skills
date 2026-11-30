@@ -1,0 +1,3 @@
+interface:
+  display_name: "df-auth-shell 交付"
+  short_description: "统一登录产品工厂的实现与运行态验收"

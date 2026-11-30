@@ -1,0 +1,17 @@
+10:16:57 科室弹窗未出现（沿用已选科室）
+10:16:57 登录完成，等落地
+FRAMES: http://192.168.1.151:8015/apps/10/jianYanJianChaJieGuoLiuLang | http://127.0.0.1:8030/ | http://127.0.0.1:8030/apps/10/jianYanJianChaJieGuoLiuLang
+10:17:20 菜单项已点击，等工作 frame
+10:17:20 工作 frame: http://127.0.0.1:8030/apps/10/jianYanJianChaJieGuoLiuLang
+10:17:23 科室上下文弹窗已处理
+10:17:31 日期范围已放宽
+10:17:32 状态筛选已审核: true
+PAGER: {"pager":"1","total":"共 4 条"}
+API: 200 ianYanBg/getPageListJianYanBgAndSqdXx?requestID=bb33f3ac1e7ec7ed79b84cab5ffed856
+10:17:50 t1 {"title":"检验报告单： 2026-06-01 08:49:31 *支原体培养及药敏（两项）","rows":17}
+10:17:51 t2 {"title":"检验报告单： 2026-07-17 16:38:00 (B)钠测定","rows":10}
+10:17:53 t3 {"title":"检验报告单： 2026-05-22 16:34:00 (B)钠测定","rows":20}
+10:17:54 t4 {"title":"检验报告单： 2026-07-17 16:38:00 (B)钠测定","rows":10}
+10:17:56 t5 {"title":"检验报告单： 2026-06-01 08:49:31 *支原体培养及药敏（两项）","rows":17}
+RESULT={"reads":{"t1":{"title":"检验报告单： 2026-06-01 08:49:31 *支原体培养及药敏（两项）","rows":17},"t2":{"title":"检验报告单： 2026-07-17 16:38:00 (B)钠测定","rows":10},"t3":{"title":"检验报告单： 2026-05-22 16:34:00 (B)钠测定","rows":20},"t4":{"title":"检验报告单： 2026-07-17 16:38:00 (B)钠测定","rows":10},"t5":{"title":"检验报告单： 2026-06-01 08:49:31 *支原体培养及药敏（两项）","rows":17}},"pageErrors":["Error: 请用专用浏览器打开","Error: 不存在名称为'AppActivated'的事件监听"]}
+exit=0

@@ -1,0 +1,51 @@
+{
+  "contractVersion": "qc-ai-kuerle-release-skill.v1",
+  "name": "qc-ai-kuerle-release",
+  "containsSecrets": false,
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "41328dc7b74bc1fe8fcd75d3fe418e91e69effd4ec5eac8ef99d9aa33e7b7787"
+    },
+    {
+      "path": "references/baseline.md",
+      "sha256": "95eee411429273c50e93e25a3a88efc4fa1478069783362eba5bdf2f156a48a6"
+    },
+    {
+      "path": "references/qc-and-model.md",
+      "sha256": "cad834ee1108da39f33d09815f8f1797b871a2d9ee5ca1df1b9cd87c7a66d56f"
+    },
+    {
+      "path": "references/runbook.md",
+      "sha256": "bc6e8f8a9fc199a45625efd5d8302a8fe95a53e1cc9a4d3bd3deaee9ca6b75d3"
+    },
+    {
+      "path": "references/source-scope.md",
+      "sha256": "2ee9be1be1839ccf5ea4faa3ce4a105e378e34838bba54c70ba0c3da7f568ff4"
+    },
+    {
+      "path": "references/switch-plan.example.json",
+      "sha256": "d2885ce0ecddce458ed3674ec0c451e78912c02061026ed8b666f1004ea182dc"
+    },
+    {
+      "path": "references/troubleshooting.md",
+      "sha256": "3b5f49798120e2371e0213a99b89a23f40140ca9e3cbb7515f8aaa0954816bee"
+    },
+    {
+      "path": "scripts/audit_source_scope.py",
+      "sha256": "3d8433efba5f50dfac9ad6eb1efff89f2b57ff6d3dffe233d3846ce4b5b0b2c4"
+    },
+    {
+      "path": "scripts/switch_release.py",
+      "sha256": "76fecc39831994250acef417dc497e2998b1926970c985a8c918cb7c0524fa83"
+    },
+    {
+      "path": "scripts/verify_offline_package.py",
+      "sha256": "cf13efedde33b14218e90b5f36c4e862052fe54b99b04141b01f352705803b3e"
+    },
+    {
+      "path": "tests/test_release.py",
+      "sha256": "99e7d8b663b6420f8598e87a97d63cf364367492f49841b8239c53bb331a1d9d"
+    }
+  ]
+}

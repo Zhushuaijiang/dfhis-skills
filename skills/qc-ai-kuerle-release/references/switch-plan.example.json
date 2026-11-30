@@ -1,0 +1,27 @@
+{
+  "releaseId": "replace-with-unique-release-id",
+  "operationsRoot": "/root/his-zhinengti/HIS智能体镜像-arm64/release-<current-release>/operations",
+  "sourceCommit": "0000000000000000000000000000000000000000",
+  "targets": {
+    "qc-ai-qc-server-1": {
+      "beforeImageTag": "qc-server:<actual-current-tag>",
+      "image": "qc-server:<verified-candidate-tag>"
+    },
+    "qc-ai-qc-batch-worker-1": {
+      "beforeImageTag": "qc-server:<actual-current-tag>",
+      "image": "qc-server:<verified-candidate-tag>"
+    },
+    "qc-ai-etl-1": {
+      "beforeImageTag": "medqc-etl:<actual-current-tag>",
+      "image": "medqc-etl:<verified-candidate-tag>"
+    }
+  },
+  "protected": [
+    "qc-ai-postgres-1",
+    "qc-ai-redis-1",
+    "qc-ai-platform-server-1"
+  ],
+  "web": "qc-ai-qc-web-1",
+  "restartWebForDns": true,
+  "database": "medqc"
+}

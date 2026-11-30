@@ -1,0 +1,4 @@
+interface:
+  display_name: "HIS 智能体平台架构"
+  short_description: "设计并验收 HIS 智能体中央控制面、授权网关与单院执行节点"
+  default_prompt: "使用 $his-agent-platform-architecture 设计或审查 HIS 智能体平台的产品、授权、网关、节点和审计边界。"

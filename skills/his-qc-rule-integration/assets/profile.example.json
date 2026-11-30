@@ -1,0 +1,12 @@
+{
+  "contract_version": "his-qc-integration-profile.v1",
+  "scope": {
+    "hospital_id": "hospital-demo",
+    "source_instance_id": "his-source-demo",
+    "source_generation": 1,
+    "adapter_code": "synthetic-demo",
+    "adapter_version": "1"
+  },
+  "allowed_output_root": "./outputs",
+  "requested_types": [{"scene": 1, "quality_type": "OP-DEMO"}]
+}

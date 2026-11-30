@@ -1,0 +1,2967 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30 11:27",
+  "totalSkills": 215,
+  "skills": [
+    {
+      "name": "agent-credential-safety",
+      "layer": "L1",
+      "lines": 66,
+      "isRedirect": false,
+      "description": "跨项目凭据、令牌、密码、Authorization/PRIVATE-TOKEN/Basic 认证头的安全使用与排障。涉及 token/secret/凭据不落盘、进程环境注入、避免 argv/remote/日志泄露、认证头脱敏、内网 HTTP 例外、凭据来源优先级时使用；适用于 GitLab、HTTP API、发布脚本和 agent 工具调用，不替代各产品的登录与授权流程。",
+      "refsOut": [
+        "gitlab-network-delivery",
+        "his-workflow-harness"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "codebase-reverse",
+      "layer": "L1",
+      "lines": 105,
+      "isRedirect": false,
+      "description": "\"Use when the user runs /codebase-reverse or /reverse-new. Reverse-engineer an existing source project into a complete, function-centered requirements, implementation, architecture, interface, object, component, configuration, and physical database meta-model. Use when the user asks for 源码逆向、项目逆向、功能架构、业务功能清单、需求面板、菜单到数据库穿透、完整功能调用链、无菜单功能、定时任务或事件功能、技术架构、组件能力、逐接口逆向、逐对象逆向、逐表逐字段数据库设计、ASCII页面原型、技术实现全集单功能深挖、技术实现无关需求规格、断链断点清单/gap 预分析/broken FUNC 派发（meta-model 评审数据湖断点推导）、business-queue 放量/准入/转移/渲染链口径 or consistency validation. The global baseline must exhaustively inventory all in-scope source assets; single-function mode supports either full business-and-technical vertical penetration or an implementation-independent requirements specification with prototype and database traceability.\"",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "cors-browser",
+      "layer": "L1",
+      "lines": 87,
+      "isRedirect": false,
+      "description": "打开「跨域浏览器」——启动一个关闭了同源策略 / CORS 限制的独立浏览器实例，用于本地前端开发与联调。当用户要求打开跨域浏览器、关闭浏览器跨域限制、disable CORS、绕过同源策略做本地联调、调试跨域接口（如 http://localhost 前端调用其它域名/端口的本地后端）时使用。仅限本地开发测试，禁止用于登录敏感账号或日常上网。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "devextreme-diagnostics",
+      "layer": "L1",
+      "lines": 44,
+      "isRedirect": false,
+      "description": "通用 DevExtreme/devextreme-vue/dxDataGrid/DxDateBox 诊断与专用技能分流。遇到表格灰块、虚拟滚动、keep-alive 重绘、右键菜单裁切、DateBox 空值、customizeText/deferRender 回调异常、focused-row 焦点、数据已变但表格不重绘时使用；先锁定真实控件版本、分支、输入和运行时证据，再进入对应专项技能，不按症状猜修复。",
+      "refsOut": [
+        "dfhis-devextreme-context-menu-clip",
+        "dfhis-devextreme-datebox-empty-value",
+        "dfhis-devextreme-keepalive-mosaic",
+        "dfhis-devextreme-render-callback-safety",
+        "dfhis-dx-table-focused-operation",
+        "dfhis-e2e-reuse",
+        "dfhis-frontend-async-loading",
+        "dfhis-frontend-scroll-boundaries",
+        "dfhis-grid-row-watch-batch-stale-ui",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-ui-test-delivery",
+        "dfhis-yiji-huajia-scroll-performance",
+        "ui-spec-review"
+      ],
+      "refsIn": 7
+    },
+    {
+      "name": "df-auth-shell-delivery",
+      "layer": "L2-HIS",
+      "lines": 62,
+      "isRedirect": false,
+      "description": "\"实现、生成、联调、发布或交付 df-auth-shell 东昉产品开发平台及其 Vue/Spring Boot 产品工厂时使用；覆盖 df-product 清单、npm tarball/Maven BOM 仓外消费、双模式 SSO、fat JAR 生命周期、OIDC 启动顺序、HIS 152 mTLS 和 macOS Bash 验证。\"",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "df-medical-insurance-ledger-batch",
+      "layer": "L2-HIS",
+      "lines": 65,
+      "isRedirect": false,
+      "description": "df-medical-insurance 迁移台账存量批次收口的操作流程与 overrides 写入坑。当需要把旧系统 df-web-yibaogl 的 discovered 动作/API 批量归类进 curated/overrides.json 收口存量、跑 inventory 门禁与 pnpm verify 全量门禁，或写台账遇到 Schema 校验失败（retired 缺证据字段、ID must match pattern）需要排障时使用。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "df-testcase-template",
+      "layer": "L1",
+      "lines": 172,
+      "isRedirect": false,
+      "description": "当用户给出一个 DFHIS/病案首页类需求(工单号、需求描述、云效/Jira 链接),要求生成开发自测版测试用例时使用。产出一句话通俗需求概括 + 紧凑测试用例表格(#、测试步骤、预期、备注截图),按需求点/功能点拆分,优先级高的排前面,每行区分预期与实测状态，边界按业务影响排序,其他行的备注截图列空着。即使用户没明确说\"生成测试用例\",只要提到自测、测试点、测试模板、本地验证清单、DFHIS 用例,也应当使用本 skill。用例表和自测结果表发云效时用本技能的 700px HTML 表格。交付说明和评审不要套这张四列表。",
+      "refsOut": [
+        "dfhis-ui-test-delivery",
+        "requirement-delivery-flow",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfai-deploy",
+      "layer": "L2-HIS",
+      "lines": 59,
+      "isRedirect": false,
+      "description": "Run the DFAI production-style remote deployment on 192.168.1.54. Use when the user asks to \"走发布\", \"联机运行发布\", \"运行 /opt/build.sh\", \"dfai 发布\", or gives the SSH target root@192.168.1.54 with the build script path /opt/build.sh.",
+      "refsOut": [],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-199-release",
+      "layer": "L2-HIS",
+      "lines": 51,
+      "isRedirect": false,
+      "description": "DFHIS 199 本地 15.3 预发布与 5188 HIS 发布助手流程。用于“发布 199”“5188 发布”“更新预发布版本”、检查或临时修改共享 2sftp Job 分支与上传目录、执行构建下载更新并回读结果；发布后必须恢复共享 Job 临时配置，业务验收不能由版本更新状态替代。",
+      "refsOut": [
+        "dfhis-e2e-reuse"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-admission-dept-consistency",
+      "layer": "L2-HIS",
+      "lines": 47,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS 入院登记/入科后患者科室与入院登记科室不一致（科室被\"重置\"为住院证科室）类问题时使用。覆盖入科/分配床位/修改入院时间不写科室的后端口径、入院登记保存时科室下拉对象与 ruYuanKsId 标量同步缺失、显示与入库不一致的定界方法、病区日志（zy_bingrenczrz）时间线取证。来源 DFHIS-32515（2026-09-17，康乐县人民医院）。",
+      "refsOut": [
+        "dfhis-ruke-yiliaozu-moren"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-agg-requirement-merge",
+      "layer": "L2-HIS",
+      "lines": 93,
+      "isRedirect": false,
+      "description": "将十个原agg服务中指定服务、来源分支和DFHIS或ORIGIN工作项的代码，按实际需求差异移植到df-agg-service的release_2.15.3_250515并测试。用于agg的15.3单需求追补，不用于整仓连续同步、整分支merge或部署。",
+      "refsOut": [],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-antimicrobial-yueji",
+      "layer": "L2-HIS",
+      "lines": 61,
+      "isRedirect": false,
+      "description": "DFHIS 越级使用抗菌药审批域（门诊+住院）的表字段口径、仓链路地图与复用过滤模式。用于设计/修改/评审越级抗菌药审批流程、越级处方收费/发药/结算拦截、antimicrobialExUse 融合审批界面、yueJiQk 越级标志、yz_bingrenyzfjxx 或 mz_yizhu 审批字段、越级未审核控制参数、门诊抗菌药申请单弹窗、抗菌药物信息填写参数时使用。触发词：越级、抗菌药、抗菌药物、抗菌药申请单、越级使用、越级审批、越级未审核、yueJiQk、antimicrobialExUse、启用抗菌药物信息填写、kangJunYyYly。",
+      "refsOut": [
+        "dfhis-reopen-lessons",
+        "dfhis-yizhu-kaili",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-bingan-field-propagation-chain",
+      "layer": "L2-HIS",
+      "lines": 78,
+      "isRedirect": false,
+      "description": "给 zy_bingrenxx / ba_bingrenjbxx 加字段并要求全链路（医生站保存→病案接收→编目回显）透传时使用。覆盖三 DTO 同步、jj QueryDSL 投影显式列、bingan jk DTO BeanUtils 自动复制、编目 dataAdapter 白名单映射、shenHeBingAnSyList 类级事务不能用于批量审核、df-permit-button defaultPermit=false 的 E2E 验证边界。来源 DFHIS-33075（2026-11-17 康乐县人民医院）。触发词：病案首页字段、住院医疗类型、zhuyuanyllx、病案接收字段、批量审核、shenHeBingAnSyList、DTO_ZY_BA_Patient、BingAnPatientFields、Ba_Jk_BingRenJbXx、编目 dataAdapter、newInterfaceDataToOldFormat、extractBingRenJbXx。",
+      "refsOut": [
+        "dfhis-bingan-jieshou-guiangbz",
+        "dfhis-bingan-yuanqu-query-pattern",
+        "dfhis-binganshouye-zidian-lock",
+        "dfhis-data-change-sql",
+        "dfhis-java-unit-test-guide",
+        "dfhis-shared-api-contract"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-bingan-fuyin-dj",
+      "layer": "L2-HIS",
+      "lines": 48,
+      "isRedirect": false,
+      "description": "DFHIS 病案复印登记链路口径（DFHIS-33089 广丰区人民医院）。用于病历复印记录/复印登记查询/复印项目字典、 fy_fuyindj/fy_fuyinmx/fy_fuyinxmzl 表链、df-mic-bingan FuYinController/FuYinDjService、df-web-bingangl /bing-an-fu-yin 与 /fu-yin-yi-lan-biao 两页、ba_bingrenjbxxshenhebz=2已编目患者范围、 病案新页面门户菜单四件套、152/151 未发布时本地 jar+devServer 混合验证的需求或排障与复验。 触发词：复印登记、病历复印、复印项目字典、已编目、shenhebz、fy_fuyindj、复印一览表。",
+      "refsOut": [
+        "dfhis-e2e-reuse",
+        "dfhis-menu-iframeview-blank",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-bingan-jieshou-guiangbz",
+      "layer": "L2-HIS",
+      "lines": 27,
+      "isRedirect": false,
+      "description": "开发或排障 DFHIS 病案接收接口（jieShouHisBaSyLr）与归档状态口径时使用。覆盖 zidongtjbz 兼容入参、guidangbz/zaiyuanzt 状态常量、自动提交先置已提交、逐患者失败明细不阻塞、mic-bingan-api 契约发布。来源 DFHIS-32505（2026-09-19 宁远）。触发词：病案接收、jieShouHisBaSyLr、zidongtjbz、guidangbz、归档标志、病案首页已提交、患者未出院不允许接受。",
+      "refsOut": [
+        "dfhis-bingan-field-propagation-chain",
+        "dfhis-bingan-yuanqu-query-pattern",
+        "dfhis-jianyan-jiancha-chuyuan-jifei",
+        "dfhis-shared-api-contract"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-bingan-yuanqu-query-pattern",
+      "layer": "L2-HIS",
+      "lines": 47,
+      "isRedirect": false,
+      "description": "DFHIS 病案系统（df-web-bingangl/df-mic-bingan）按院区查询的既定三件套模式与病历退回管理页签结构时使用。覆盖 yuan-qu-select-public、yuanQuIdList fail-closed 兜底、BA_JK_BINGRENJBXX.yuanQuId、mic-bingan-api 契约发布、退回/退回记录双页签同步陷阱。来源 DFHIS-32658（2026-09-30 巩留医共体）、DFHIS-33186（2026-11-26）。触发词：病历退回 院区、按院区查询、yuanQuIdList、getYuanQuList、病案 院区权限、病历退回管理、病案编目 未命中提示、guidangbz、医生未提交、病案室未接收、请接收、yuan-qu-select-public 单选。",
+      "refsOut": [
+        "dfhis-hqms-bingan-export",
+        "dfhis-menu-query-scope",
+        "dfhis-shared-api-contract"
+      ],
+      "refsIn": 5
+    },
+    {
+      "name": "dfhis-binganshouye-zidian-lock",
+      "layer": "L2-HIS",
+      "lines": 52,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 住院病案首页（df-web-zhuyuanysz 的 bingAnShouYe / bingAnShouYeNew / bing-an-shou-ye）中由手术字典带出、不允许人工修改的字段时使用。覆盖微创手术标志（SHOUSHUKZSX 第2位）、日间手术（第1位+48h人工判定）、手术级别参数【病案首页_手术级别是否允许修改】、V1/V2/菜单页三套录入面同步、TNM 打印不显示的 external 口径。触发词：病案首页、微创手术不允许修改、微创锁定、WEICHUANGSSBZ、SHOUSHUKZSX、手术级别限制修改、日间手术、病案首页打印、TNM 打印不显示。来源 DFHIS-33171（2026-11-15 康乐县人民医院）。",
+      "refsOut": [
+        "dfhis-bingan-field-propagation-chain",
+        "dfhis-bingan-jieshou-guiangbz",
+        "dfhis-bingan-yuanqu-query-pattern",
+        "dfhis-ca-signature-chain",
+        "dfhis-e2e-reuse",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-maodian-anchor-plugin"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-bingli-course-locate",
+      "layer": "L2-HIS",
+      "lines": 43,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 病区医生站病历文书「个别病程/连续病历打开不显示、点击后显示其它时间记录、时间对不上」类缺陷时使用。覆盖连续病程视图 section 以病程时间字符串为主键、handleSameBingChengTime 相同时间偏移在树查询(全量)与打开查询(父类过滤)间不一致、scrollToCourse 静默失败、bingLiJlChange 按可变时间字段定位的根因链与按 bingLiJlId 定位的修复范式（对齐 WenShuBase）。来源 DFHIS-32713（2026-10-13 镇平人民）。触发词：转入记录不显示、病程记录打开空白、病历打开没显示、时间对不上、bingLiJlChange、scrollToCourse、handleSameBingChengTime、病程时间相同、连续病历定位。",
+      "refsOut": [
+        "dfhis-e2e-reuse",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-richedit-qiankun-sandbox"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-bingli-zhikong-dingshi",
+      "layer": "L2-HIS",
+      "lines": 30,
+      "isRedirect": false,
+      "description": "开发或配置 DFHIS 病案定时质控任务（全院归档病历自动评分 dingShiZiDongJianCha）时使用。覆盖圈人口径 shenHeSj、已质控跳过判定、质控人归属、任务由各院任务管理自配的架构边界。来源 DFHIS-32589（2026-09-25 宜阳）。触发词：病案质控、定时自动检查、全院归档质控评分、dingShiZiDongJianCha、saveZiDongPf、zhiKongLxId、病案定时任务。",
+      "refsOut": [
+        "dfhis-binglizk-kaifen-save",
+        "dfhis-luoning-morning-peak-patrol",
+        "dfhis-qc-rule-source-integrity",
+        "his-agent-platform-turns"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-binglizk-bingren-cx-dedup",
+      "layer": "L2-HIS",
+      "lines": 89,
+      "isRedirect": false,
+      "description": "DFHIS 病案库/病历库（全院）患者查询链路（df-web-binglizk bingLiKu.vue → /lc-binglizk/bingRenCx/getBingLiKuBrXx → BingRenCxServiceImpl → LinChuangYwDslRepositoryImpl）的缺陷口径。覆盖两类：①按诊断名称筛选出现同一患者重复行、分页总数或导出条数被放大（QueryDSL 诊断视图 innerJoin 重复投影、诊断条件下 .distinct()）；②列表整页报错\"SQL违返数据完整性异常/PSQLException: Bad value for type int\"（病案首页手术视图 getBingAnSsMap 全字段 selectFrom，实体 teShuSsBz/shunXuHao 按 Integer 映射而库列为 varchar，空串脏数据炸整页，投影收窄修复）。触发词：病历库通过诊断搜索病人重复、病案库重复患者、诊断筛选分页总数变大、病历库查询报错、病历库打不开、Bad value for type int、getBingLiKuBrXx、getBingLiKuBr、getBingAnSsMap、teshussbz、bingLiKu、distinct。",
+      "refsOut": [
+        "dfhis-binglizk-kaifen-save",
+        "dfhis-java-unit-test-guide",
+        "dfhis-menu-query-scope",
+        "his-release-merge"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-binglizk-kaifen-save",
+      "layer": "L2-HIS",
+      "lines": 26,
+      "isRedirect": false,
+      "description": "诊断 DFHIS 病历质控（科室运行质控）保存后扣分详情被清空/显示满分、手工保存不落库类缺陷时使用。覆盖 dtoState=UnChange 保存陷阱、getUpdateList 竞态覆盖快照、保存前快照配方。来源 DFHIS-32565（2026-09-23 宁远）。触发词：科室运行质控、扣分详情清空、质控保存满分、dtoState、getDtoState、binglizk、getPingFenXq、扣分不保存。",
+      "refsOut": [
+        "dfhis-cdr-binglizk-document-display",
+        "dfhis-luoning-morning-peak-patrol",
+        "dfhis-yizhu-kaili",
+        "his-agent-platform-turns"
+      ],
+      "refsIn": 5
+    },
+    {
+      "name": "dfhis-bingrenlb-vte-display",
+      "layer": "L2-HIS",
+      "lines": 93,
+      "isRedirect": false,
+      "description": "开发或排障 DFHIS 病人列表 VTE 显示列（从病历文书提取内容）时使用。覆盖参数【病人列表_VTE显示配置】JSON 结构、来源=2 VTE 系统预留位与 B23 实施契约（riskCode 冻结 high/mid/low、待签/待复评状态词、取最近已审核评估、三处展示同源、fail-empty）、ws_binglijl/mb_mobanxx_v2/ws_binglisjtq 查询链、元素名称占位替换、床位牌 vteXianShi.js、个性化列配置陷阱。来源 DFHIS-32535（2026-09-22 海宁皮革城）；来源=2 对接归属 DFHIS-32963 巩留 VTE 系统（2026-11-02 前期设计，2026-11-10 B23 显示契约冻结）。触发词：VTE、病人列表VTE显示配置、ws_binglisjtq、binglisjtq、病历文书提取、jichumbdm、mb_mobanxx_v2、VTE分级、vteXianShi、fromVteSystem、shouldRequestVte、vteRiskClass、ChuangWeiPai、来源2、DFHIS-32963、B23、riskCode、待签、待复评、出血风险、B23_BACKEND_SOURCE2_CONTRACT、B23VteDisplayDTO、BingLiVteXianShiService、信息栏接线点、病人列表_VTE信息栏_启用、病人列表_VTE入口_启用、PatientInfo.vue、受门项前端壳、J03、J04、J07、C07、D03、D04、evidence-chain、vte-trigger-prompt、INTEGRATION-PENDING、W54、W55、真实验收、vte-entry、f07-assessment、vte-bff、leg-circumference-wiring、vte-w54-152。",
+      "refsOut": [
+        "dfhis-canshu-getlist-cache",
+        "dfhis-company-environment",
+        "dfhis-data-change-sql",
+        "dfhis-e2e-reuse",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-maternal-infant-bed-markers",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-pishisy-bed-patient-list",
+        "dfhis-vte-system",
+        "dfhis-wenshu-signature-dialog",
+        "vision"
+      ],
+      "refsIn": 5
+    },
+    {
+      "name": "dfhis-bui-form-setting",
+      "layer": "L2-HIS",
+      "lines": 72,
+      "isRedirect": false,
+      "description": "DFHIS 前端\"加展示字段+默认隐藏+用户自配置\"交付模式与 BUI 表单设置/表格列设置机制。用于表单设置（form-setting、peiZhiXx、getPeiZhi/savePzXx）、表格列显示设置持久化（df-x-table key-name、df-dx-table grid-view-name）、新增列遇已有/旧布局错序或不可见、visibleIndex、BUI parseColumnsPure/applyColumnConfigPure、新增字段默认隐藏、DTO 加字段后列表接口该字段恒为空、QueryDSL 投影漏字段、BFF 透传未生效、字典驱动显示值（gy_daima/gy_daimalb、getByDaiMaLb）等需求或排障。来源 DFHIS-32096 / DFHIS-32549（2026-09）、2026-11-03 门诊医技划价收费时间独立测试。",
+      "refsOut": [
+        "dfhis-consultation-orders",
+        "dfhis-dongtaicx-dropdown",
+        "dfhis-frontend-table-column-filter",
+        "dfhis-frontend-unit-test-guide",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-ca-signature-chain",
+      "layer": "L2-HIS",
+      "lines": 205,
+      "isRedirect": false,
+      "description": "DFHIS 浏览器侧 CA 电子签名链路口径。用于在任何 df-web-* 子应用（含 qiankun 微应用，如 VTE/评估单/同意书）里实现\"保存即签名/签名/取消签名/手写板签名\"时定位真实签名能力：它不是 npm 包，是隐藏 qiankun 子应用 df-web-yewugymk 暴露的 $yewugymk.caHelper，底层经 WebView2 WinForm 宿主对象调本机 DLL；签名记录落库走后端 CaApi.saveAllQianMingJl；含 VTE documentSigner 宿主桥契约（batchSign/signed 判定/禁止关闭即成功/签名后临床提示去术语与去刷屏）与 6 张 ca_qianmingxx_* 签名信息表 qianmingyzhash 字段 DDL 扩容口径。触发词：CA 签名、电子签名、caHelper、saveAllQianMingJl、caSignData、executeAnchorPluginAction、医患签名锚点、手写板签名、signBoard、病历文书签名、同意书签名、保存即签名、签名记录、取消签名、documentSigner、batchSign、batchCaSignature、文书版本签名、待写 RTF 直接勾选、医护签名按钮缺失、批签菜单权限、批签误报无权限、签名授权实时查询、图片签名、职工签名图、不调 CA 不调锚点、批签后文书消失、批签刷新、批签后自动生成病程、签名后病程不生成、签名事实 RECORDED、SIGNED 归一、this.bff 不存在、VTE 已签仍可编辑、已签锁定、护士站签名按钮、护士站误显取消签名、工位角色、workstationRole、hasRoleSigned、formatPostSignMessage、mapBatchSignOutcome、documentSignatureReadbackMessage、签名后临床提示文案、开发术语、宿主逐份刷屏、d577611、qianmingyzhash、ca_qianmingxx_、时间戳票据超长、value too long for type character varying(200)。设计/修改/评审任何 df-web-* 的 CA 签名链路前先读本技能；做「签名后联动」（审核登记/病程/打印门禁）或处理 CA 签名表落库超长也先读。",
+      "refsOut": [
+        "dfhis-cross-app-patient-context",
+        "dfhis-data-change-sql",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-richedit-qiankun-sandbox",
+        "dfhis-vte-workbench-score-authority",
+        "dfhis-wenshu-signature-dialog",
+        "vision"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-canshu-getlist-cache",
+      "layer": "L2-HIS",
+      "lines": 58,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 参数接口 /gy-jichufw/canShuXxWh/getList 报 non null hash key required、服务端错误,请联系技术人员处理、请求体未传 yingYongId 的问题；也用于自动化测试/E2E 中“参数决定测试路径”的切换、改 gy_canshu 后 Redis 参数缓存不失效（GONGYONG:CANSHUXX、TTL=-1、Hash 值为 JSON 双引号包裹字符串 \"\\\"1\\\"\"）或前端 IndexedDB window.db.tb_canshu（10 小时过期）缓存导致服务/页面仍走旧路径的排查与闭环处理。覆盖 CanShuServiceImpl 缓存键口径、空应用号只回退 00、整键 DEL GONGYONG:CANSHUXX:<canShuId>、his-param-consistency.mjs 快照/切参/校验/还原闭环。触发词：获取参数报错、getList、canShuXxWh、canShuZhi、non null hash key、yingYongId 未传入、读参数弹服务端错误、改 gy_canshu 后参数不生效、参数缓存不失效、参数决定测试路径、自动化测试切参数、GONGYONG:CANSHUXX、tb_canshu。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-data-change-sql",
+        "dfhis-e2e-reuse",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-java-unit-test-guide",
+        "dfhis-yizhu-kaili",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 8
+    },
+    {
+      "name": "dfhis-cdr-binglizk-document-display",
+      "layer": "L2-HIS",
+      "lines": 71,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 病历质控（df-web-binglizk）与 CDR 病历夹（df-mic-cdr / df-web-cdr / df-mic-bingliku）共用文书展示页的多值过滤、父类模板多选分组折叠展示及质控评分联动时使用。覆盖 fuWuCs 与 gy_binglijiaxmsz 文书项（BingLiJiaXmLxEnum.WENSHU）中 fuLeiMbLx / moBanLx 的竖线 `|` 多值口径、四仓对齐落点、getMoBanLxV2ByLxList 父类名称查询、AnchorPoint 一级父类分组折叠与扁平索引对齐、SQL 与内存树归组 AND 语义一致、原始拼接 SQL 单引号转义、DocumentFile 路由切换双 await 竞态（_medicalRecordSeq），以及 fuLeiMbLx / fuleiMBLX / fuleimblx 三种大小写兼容与 chooseZkBlPf 评分联动。来源 DFHIS-33348（2026-11-27）。触发词：质控护理文书展示、质控父类多选、病历类型配置、fuWuCs、fuLeiMbLx、fuleiMBLX、fuleimblx、moBanLx 竖线分隔、病历夹文书多选、DocumentFile.vue、AnchorPoint.vue、getMoBanLxV2ByLxList、BingLiJiaSupport、matchesWenShuConfig、chooseZkBlPf、pingFenXq、fuWuCsMatch。",
+      "refsOut": [
+        "dfhis-bingli-course-locate",
+        "dfhis-binglizk-kaifen-save",
+        "dfhis-cdr-external-access-session",
+        "dfhis-cross-app-patient-context"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-cdr-external-access-session",
+      "layer": "L2-HIS",
+      "lines": 123,
+      "isRedirect": false,
+      "description": "DFHIS CDR 病历夹程序外/第三方系统直连（client_id+client_secret，无站内登录）打开时身份缺失、URL 型节点（一般护理记录单/体温单/入院证）只显示主应用欢迎页的排障与修复口径。用于 cdr 地址带 client_id/client_secret/zhiGongId 的直接链接、dangQianYhId 为空、BingLiJiaSupport.buildThirdTree 返回裸 OAuth/login、zhiGongId 到底是工号还是职工ID、getByZhiGongGh 回退、gy_binglijiaxmsz.url/fuwuCs 模板、iframe link 缺 redirect_uri/code 等场景。来源 DFHIS-32858（2026-10-22，广丰区人民医院）；关联 DFHIS-26679/DFHIS-30006/DFHIS-32630。",
+      "refsOut": [
+        "dfhis-cdr-binglizk-document-display",
+        "dfhis-cross-app-patient-context",
+        "dfhis-micro-report-yaomin",
+        "dfhis-reopen-lessons",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-chengzu-yizhu-shoufei-zt",
+      "layer": "L2-HIS",
+      "lines": 68,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS 门诊合并申请单（成组检查/检验）收费状态（mz_yizhu.shoufeibz / 医生站“已收/已退”）不一致时使用。覆盖收费 menZhenJs 整组置1、作废 menZhenZf 整组清0、退费 tuiFeiTongBu 只逐条回写导致无费用子医嘱残留已收的三链路不对称，以及 cmpJianChaCz 成组回填死代码陷阱（成组回填只在 shouFeiBz1 为 null 时生效）。触发词：全部退费后费用状态未更新、一个项目已退另一个已收、合并申请单退费、shoufeibz 不同步、成组医嘱收费标志、chengZuYzId、OMP_Z03、DFHIS-32908。",
+      "refsOut": [
+        "dfhis-inspection-order-grouping",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-outpatient-amount-consistency",
+        "dfhis-tuifei-shenqingdan-jifeibz"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-chongfu-tixing-mode4",
+      "layer": "L2-HIS",
+      "lines": 41,
+      "isRedirect": false,
+      "description": "DFHIS 门诊/住院检验检查开立「医嘱重复提醒模式」参数链路与 =4 弹窗提醒（只提醒不拦截）口径。用于门诊医生站检查分类弹窗/组套套用出现重复检验检查提醒、gy_canshu「医嘱重复提醒模式」翻参、winbff-linchuanggy 查重接口（chongFuKL 系）改动或排障、DFHIS-33031 复测回归与发布验证。触发词：医嘱重复提醒模式、重复提醒、重复开立、chongFuTiXing、chongFuKL、handleChongFuXm、全部跳过、勾选继续开立、DFHIS-33031。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-data-change-sql",
+        "dfhis-frontend-unit-test-guide"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-chuyuan-baogao-huichuan",
+      "layer": "L2-HIS",
+      "lines": 12,
+      "isRedirect": true,
+      "description": "DFHIS 出院后三方（医联智慧/KayiCloud LIS/PACS）检验/检查报告回传 40001 旧技能入口。遇到出院回写 40001、病人已出院、zaiYuanZt、yiJiJiFei 补费、jianChaBaoGaoFromOuter、saveJianYanBg、审核补计费时，读取 dfhis-jianyan-jiancha-chuyuan-jifei 正本。",
+      "refsOut": [
+        "dfhis-bingan-jieshou-guiangbz",
+        "dfhis-dfsapi-waibujk-wire-format",
+        "dfhis-jianyan-jiancha-chuyuan-jifei",
+        "dfhis-ruyuanzb-zhuanyuan-feiyongrq"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-chuyuan-list-null-settlement",
+      "layer": "L2-HIS",
+      "lines": 38,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 病区医生站出院病人列表查询报服务端错误、java.lang.NullPointerException。覆盖 getListChuangWeiPaiWeb、getZhuYuanPatientDetails、zy_jiesuan1 空结算序号/交易类型/冲销标志/优惠金额。触发词：出院病人查询报错、住院号查询出院、getListChuangWeiPaiWeb、结算空字段、DFHIS-32584、DFHIS-32433。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-chuyuanjc-jiaoyan-chain",
+      "layer": "L2-HIS",
+      "lines": 39,
+      "isRedirect": false,
+      "description": "DFHIS 病区护士站出院/预出院弹窗与出院检测问题链路代码地图。用于改出院检测问题列表、未请领药品取消请领、待撤销医嘱撤销、未复核医嘱费用复核、预出院批量处理、chu-yuan-jc/yu-chu-yuan-gl 组件、jiaoYanXmId 校验项相关需求或排障。触发词：出院检测、出院弹窗、预出院、未请领药品、待撤销医嘱、未复核医嘱、取消请领、jiaoYanXmId、YuChuYuanChecks、fuHe 弹窗、panDuanSanJiQx、GY_QuanXian 权限点自动注册。来源 DFHIS-32936（2026-10-29，巩留医共体，代码证据已验证）。",
+      "refsOut": [
+        "dfhis-dongtaicx-dropdown",
+        "dfhis-tuiyao-qingling-chain",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-company-environment",
+      "layer": "L1",
+      "lines": 155,
+      "isRedirect": false,
+      "description": "DFHIS 公司内网环境验证资料和平台开发经验。用于 HIS/云HIS/DFHIS/医共体/YGT 需求修复后的本地验证、数据库查询、Redis 检查、参数驱动测试路径的参数读写与三层缓存一致性（写库、整键失效 GONGYONG:CANSHUXX、DB/Redis/接口回读校验、快照与一键还原、parameter-families.json 参数族扩展）、Oracle/MySQL/PostgreSQL 连接、SkyWalking 排查、Jenkins/发布验证、Node 18/Node 22/Node 24 工具链切换、环境选择和联调排障（K8s 同名 context、升级后仍命中旧包、152 按需求部署被共享 winbff-*-test 覆盖回旧版、Nacos hosts 为空与实际 namespace 核查），以及 Win7 云 HIS 的 WebView2 慢加载、gzip 压缩排查、现场客户端壳日志（Logs/Fatal|Error|Info|Warn，GB18030）时间线取证；也用于锚点插件开发（插件侧 SDK/配置/上传部署；宿主侧锚点登记、超时兜底与范围判定走 dfhis-maodian-anchor-plugin）、OAPI MagicAPI 动态脚本、qiankun 微前端页面归属确认、SM4/SM3 国密算法对接。",
+      "refsOut": [
+        "dfhis-e2e-reuse",
+        "dfhis-maodian-anchor-plugin",
+        "his-workflow-harness",
+        "vision",
+        "ygt"
+      ],
+      "refsIn": 37
+    },
+    {
+      "name": "dfhis-consultation-orders",
+      "layer": "L2-HIS",
+      "lines": 123,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 会诊单（门诊/病区医生站）相关功能时使用：接受/接受并完成时生成医嘱与费用的参数、共享会诊组件（hui-zhen-sq）、护士站右键查看会诊申请单无反应/弹窗不显示（懒挂载 ref、getHuiZhenDialogInstanceAsync）、暂存按钮显隐 zanCunVisible 与会诊书写模式（会诊_多学科会诊模式 1|1/2|1/1|4、首位3指定MDT科室但可不指定医生、按科室收费空医生医嘱项目、重复邀请提示、MDT 分科室完成自动落状态 3 被 refreshData 覆盖 dtoState 吞掉）、暂存后会诊时间未入库（弹窗绑 huizhenjssj≠业务 huizhensj，暂存需双字段双写并查库验收）、会诊单打印自动保存链路（print 前置静默保存、saveHuiZhenDan dtoState=1 只更新不改状态）、门诊患者跨门诊/住院医生站入口、病历夹查看门诊会诊弹「科室已作废/科室没有」（gy_binglijiaxmsz 挂接配置、moni 模拟科室、localStorage('position') 污染且 isMoNi=1 跳过清理、SelectKeshi validateCurrentKeShi、DFHIS-32097 回归载体）、menZhenHuiZhenAction 调用、会诊类型排除和幂等条件、会诊类型字典 10405/会诊方式 10441、紧急程度 jinjicd、会诊列表展示位（门诊管理/ysz/hsz/BUI 病人列表）、病区会诊单编辑保存把 kezhixbz 覆盖成 0 导致会诊列表丢病人（Seata TCC 回滚只删本次新增单、已有单 update 残留）时使用。",
+      "refsOut": [
+        "dfhis-cdr-external-access-session",
+        "dfhis-e2e-reuse",
+        "dfhis-reopen-lessons"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-critical-value-consistency",
+      "layer": "L2-HIS",
+      "lines": 92,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 危急值查看、接收、处理、超时重发、同报告自动同步、平台/LIS 推送接收与重复推送作废去重、右下角弹框消息撤销/同步处理后不关闭、危急值病人统计列表 JOIN 链路、统计导出漏接收医生/接收时间及 jyjc_weijizhi 查看/处理字段一致性时使用；覆盖参数“危急值_相同报告危急值自动同步危急值处理内容”、医生/护士双链路、超时清空副作用、统计列表数据不全/明细打不开和责任人防改写。触发词：危急值弹框重复、已作废危急值仍显示、推送危急值、作废危急值、撤销弹框消息、危急值消息同步处理、界面消息没有同步关闭、危急值统计、危急值病人统计、统计导出缺列、接收医生接收时间导出缺失、统计列表缺行、病历记录时间。",
+      "refsOut": [
+        "dfhis-e2e-reuse",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-cross-app-patient-context",
+      "layer": "L2-HIS",
+      "lines": 80,
+      "isRedirect": false,
+      "description": "DFHIS 微前端跨子应用带患者打开页面的链路口径。用于入院准备中心(ruyuanzbzx)/护士站等非医生站工作站要打开医生站患者级页面（检验检查报告 /JianYanAndJianChaBg、病历文书等）、loadChildApp 弹窗子应用缺 activePatient、props.activePatient 空壳、bingRenBase provide/inject 透传、预入院患者 ruYuanRq 为空兜底、跨工作站打开 CDR 病历夹 openIframe、病历夹病案首页与病区医生站数据不一致（iframe 不重取数/_refreshTs+refreshBingLiJiaBingAnSy 刷新口径）相关需求或排障。也适用于挂载顺序/router-ready/fullPath key 改动后切回患者列表报 getMenZhenBlInitData bingRenId 不可为空、患者镜像晚于路由到达的初始化竞态。也适用于「查看病历」类患者页签按钮点击无反应、控制台 reading 'xiTongId'、主壳 addPatientTab openTabs 空菜单回退与病历质控等非医生站应用的病人菜单现场配置口径（DFHIS-31043）。来源 DFHIS-32326（2026-09-05）、DFHIS-32409（2026-09-08）、DFHIS-32624 回归（2026-09-28）、DFHIS-32858（2026-10-22，程序外病历夹 URL 型节点裸 OAuth/login，细则见 dfhis-cdr-external-access-session）、DFHIS-33065（2026-11-05，患者页签空菜单「无反应」缺陷模式与回退）、DFHIS-DFHIS-33084（2026-11-06，门诊病历夹/病历调阅偶发串患者：有 ID≠当前路由 ID）。另含 VTE 打开评估单/同意书类入口的「弹窗重复挂载医生站报 Cannot redefine property: $router 卡加载中→复用病历文书页签、页签保活二次请求须重新定位」（2026-11-20）。",
+      "refsOut": [
+        "dfhis-cdr-external-access-session",
+        "dfhis-consultation-orders",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-micro-report-yaomin",
+        "dfhis-reopen-lessons",
+        "dfhis-vte-metrics-embed",
+        "dfhis-vte-workbench-score-authority",
+        "qc-ai-evidence-locator",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 12
+    },
+    {
+      "name": "dfhis-daily-fee-statement",
+      "layer": "L2-HIS",
+      "lines": 96,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 病区护士站/住院日费用清单（feiYongQd/feiYongQdOpt）的费用日期、记账日期、打印明细、合计金额、累计金额、打印预览，以及汇总口径、分组键、小计与合计一致性时使用；覆盖 jiFeiRqBz、faShengRq/jiFeiRq 映射与跨日费用验收、FeiYongController#getFeiYongListHzByConditions 五汇总分支（按项目/按核算项目/按日期核算项目/按项目编码/按日期项目）、yiBaoZfBl 分组键、fillSummaryAmountByDetail 回填、核算项目重复、数量0金额残行、小计与合计不符。来源 DFHIS-29160/32156（日期与打印口径）、DFHIS-20691/24130/32882（汇总分组键与回填）。2026-10-30 已并入原 dfhis-ri-feiyong-qd-summary（汇总链路），为其唯一正本。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-outpatient-amount-consistency",
+        "dfhis-ri-feiyong-qd-summary",
+        "dfhis-tuiyao-qingling-chain",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-danbao-tuiyao-jiesuan",
+      "layer": "L2-HIS",
+      "lines": 42,
+      "isRedirect": false,
+      "description": "DFHIS 门诊收费结算前医嘱校验与担保退药±行账本模型。用于\"待结算列表存在数量已变更的医嘱\"误拦/漏拦、checkMenZhenYiZhuBeforeJieSuan 数量校验、担保病人退药负行净额等价、yizhufybh 同号负兄弟冲减、shouFeiBz 未收费口径、请求重复 yiZhuFyId、核销选择集 ChuFangYiZhuServiceImpl.yiZhuJs、quanTuiZsBz 全退跳过失灵等需求或排障。来源 DFHIS-32985（2026-11-01，宁远县人民医院，hotfix-DFHIS-32985）。",
+      "refsOut": [
+        "dfhis-java-unit-test-guide",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-data-change-sql",
+      "layer": "L1",
+      "lines": 291,
+      "isRedirect": false,
+      "description": "编写、评审或回写 DFHIS/HIS/医共体需求的「数据变更」SQL 时使用；覆盖云效数据变更字段内容规范、PostgreSQL 简洁 DDL/DML 写法、字典/参数/规则种子脚本、附件与字段一致性、交付前自检与门禁脚本（check_data_change.py，发云效/上传附件前必须退出码 0）。出现「脚本在附件」「见附件 xxx.sql」「do $$ 匿名块」「begin/commit 包裹」「存储过程/函数套 SQL」等写法时，用本技能纠正为可直接执行、可读的普通 SQL。也用于「找出加过索引的需求」「索引清单/索引审计」「评估 create index 是否有问题」这类全量只读盘点。加宽/重建 CHECK 约束（约束名不符、SQLSTATE 23514、值域枚举扩容）时同样适用。跨 schema / 可选 schema DDL（如 ALTER TABLE IF EXISTS、多 owner 执行与锁提示、非超管只读校验用 pg_catalog 替代 information_schema.columns 防漏表）时同样适用。种子/字典落库验收（逐表 count 对账、消费方 SQL 原样 join、分组求和对账、「按设计跳过」与漏插的区分）同样适用。发布包整合/上线脚本打包（多库多账号拆分、自动段/医院个性手工段分离与机器可读 manifest、移交上游安装器的脚本去重、首装与增量分场景、与现网参考库逐表逐列校准、排除测试与一次性脚本、触发器省略补偿、授权矩阵比对与跨 schema 授权口径、验收 SQL 实列核对、参考库导出种子环境字面量参数化与消费方真实参数核对）同样适用。",
+      "refsOut": [
+        "dfhis-bingrenlb-vte-display",
+        "dfhis-canshu-getlist-cache",
+        "dfhis-default-value-parameter",
+        "dfhis-guominshi-luru",
+        "dfhis-reopen-lessons",
+        "dfhis-rule-cache-consistency",
+        "his-workflow-harness",
+        "qc-ai-vte-rules",
+        "requirement-delivery-flow",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 17
+    },
+    {
+      "name": "dfhis-datetime-picker-constraint",
+      "layer": "L2-HIS",
+      "lines": 46,
+      "isRedirect": false,
+      "description": "DFHIS 前端 df-date-picker（df-ui 的 Element 分支，type=datetime）做时间约束的正确做法与 selectableRange 陷阱。用于「某时间不能早于/不能晚于另一时间」「限制可选日期或时刻」「诊断时间不晚于报告时间、出院不早于入院、结束时间不早于开始时间」类需求，或已用 picker-options selectableRange 后出现改日期时时间被重置成零点、手工输入不生效、时刻面板置灰但校验异常的排障。给出 disabledDate + 取值纠正 + 提交校验的三层写法、只用日期级约束的原因、以及在线门户挂本地构建包做修复前后对照的验证方法。触发词：日期时间选择器、datetime、df-date-picker、picker-options、pickerOptions、disabledDate、selectableRange、时刻范围、时间上限、时间下限、不能早于、不能晚于、回到零点、时间被重置、手输不生效、isValidValue。",
+      "refsOut": [
+        "dfhis-devextreme-datebox-empty-value",
+        "dfhis-e2e-reuse",
+        "dfhis-tongyong-baoka"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-default-value-parameter",
+      "layer": "L2-HIS",
+      "lines": 68,
+      "isRedirect": false,
+      "description": "处理 DFHIS/HIS「取消默认值 / 默认不能缺省 / 必须由医生选择 / 默认空」类需求时使用；尤其涉及【住院档案_默认入院途径】、预约住院（入院证）、gy_canshu 参数清空、canshuzhi/queshengzhi 两列、前端 `|| '2'` 兜底时。用于判断默认值到底来自代码兜底、参数配置还是字典，避免只改代码导致现场仍带出默认，并给出可交付的数据变更与回归清单。",
+      "refsOut": [
+        "dfhis-data-change-sql",
+        "dfhis-menzhenysz-frontend-map",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-defect-triage-daily",
+      "layer": "L1",
+      "lines": 82,
+      "isRedirect": false,
+      "description": "DFHIS 缺陷定位分析每日定时任务。用于云效\"待测试\"缺陷（DFHIS 缺陷定位分析）的每日分析：检索当天新缺陷、拉取云效详情与历史评论、克隆仓库定位代码、按问题代码引入时间与触发场景判定结论（新产生/历史遗留/证据不足）、把证据评论发布回云效并打标签；也用于每日/手动运行钉钉定时任务-缺陷分析-每日、历史遗留缺陷判定、缺陷证据评论回写云效、processed 去重重跑。包根 D:\\his\\钉钉定时任务-缺陷分析-每日，运行前先读包内 TASK.md。",
+      "refsOut": [
+        "agent-credential-safety",
+        "dfhis-company-environment",
+        "gitlab-network-delivery",
+        "his-release-merge",
+        "his-workflow-harness",
+        "ygt"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-devextreme-context-menu-clip",
+      "layer": "L2-HIS",
+      "lines": 70,
+      "isRedirect": false,
+      "description": "诊断或修复 DevExtreme（df-dx-table / dxDataGrid）右键菜单项过多时内容显示不全、被窗口底部裁切、没有滚动条的问题。触发词：右键菜单显示不全、右键菜单没有滚动条、菜单项看不到点不到、弹层被裁切、菜单超出窗口、dx-context-menu、dx-menu-items-container、context menu 无滚动、复制为出院带药/AI医嘱分析 看不到。含根因链、全局样式修法、隐藏空菜单组件陷阱与 E2E 几何判据。",
+      "refsOut": [
+        "devextreme-diagnostics",
+        "dfhis-company-environment",
+        "dfhis-e2e-reuse",
+        "dfhis-vte-system",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-devextreme-datebox-empty-value",
+      "layer": "L2-HIS",
+      "lines": 46,
+      "isRedirect": false,
+      "description": "诊断/修改 DFHIS 前端（df-web-*、qiankun 壳 df-web-main 全局注册 DevExtreme 22.1.8 / devextreme-vue 22.2.3）中 DxDateBox \"控件为空时点选日历选不上/不回填\" 类问题时使用。根因口径：DateBox 绑定值必须是 Date 或 null，空字符串 '' 会导致点选无法提交（input 不回填、value-changed 不触发、控制台报 getFullYear is not a function）。来源 DFHIS-32518（2026-09-17，西安儿童医院入院登记出生日期）。",
+      "refsOut": [
+        "devextreme-diagnostics"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-devextreme-keepalive-mosaic",
+      "layer": "L2-HIS",
+      "lines": 61,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS/HIS 切换菜单、keep-alive 回来后 DevExtreme 表格正文变成灰块/马赛克/白块，表头仍正常。也覆盖服务端分页表或短维护列表被加成 virtual 后、数据行下方出现骨架灰条。覆盖病区护士站病人列表、df-dx-table、主数据管理、禁止叠加的 DxScrolling 参数。触发词：切换菜单马赛克、表格灰块、虚拟滚动白块、df-web-zhuyuanhsz 病人列表灰条、职工管理马赛克、分页表底部灰条、IP地址马赛克、主数据管理灰条。",
+      "refsOut": [
+        "devextreme-diagnostics",
+        "dfhis-devextreme-render-callback-safety",
+        "dfhis-dx-table-focused-operation",
+        "dfhis-frontend-scroll-boundaries",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-zhenjian-payment-shake"
+      ],
+      "refsIn": 6
+    },
+    {
+      "name": "dfhis-devextreme-render-callback-safety",
+      "layer": "L2-HIS",
+      "lines": 68,
+      "isRedirect": false,
+      "description": "诊断、修改或审计 DFHIS/HIS DevExtreme 渲染回调异常导致的跨表布局故障，或复盘根因未证实、多轮返工。触发词：医保结算后表头丢失、医保后跨表故障、跨表串坏、新患者列宽均分、固定操作列错位、customizeText、toDecimalScalePlaces、deferRender/deferUpdate、executingName、汇总非零时报错、清缓存仍必现。先核回调实参契约、第一异常、运行资源与 SDK 模块归属，再做同条件旧新对照；区分 df-table 原始值 formatter 和 DevExtreme options 对象，不把静态命中或隔离实验当现场验收。",
+      "refsOut": [
+        "devextreme-diagnostics",
+        "dfhis-devextreme-keepalive-mosaic",
+        "dfhis-e2e-reuse",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-reopen-lessons",
+        "skill-memory"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-df-ui-component-reuse",
+      "layer": "L2-HIS",
+      "lines": 72,
+      "isRedirect": false,
+      "description": "DFHIS 前端（df-web-*、Vue 2.x）新建/改造页面与表单时优先复用现有组件库的纪律。默认交互控件一律用 `@df_scope/df-ui`（df-button/df-select/df-input/df-checkbox/df-switch/df-date-picker/df-tag/df-empty/df-form/df-form-item）；表格/签名/报告卡/诊断/会诊/出院等业务组件先查 `df-web-bui`（`web/base/df-web-bui/src/packages/components/`，qiankun 子应用形态、不是普通 npm 依赖）；df-web-vte 维护主表必须走主壳 `window.DFBuiUtils` 注册的 `<df-dx-table>`，不得新增 BUI/DevExtreme 依赖或退回原生表格；打印单据、W70 要求 mounted 主动聚焦且首次打开即可 Esc 关闭的弹窗外壳，可以保留原生但必须先有证据。触发词：df-ui、df-bui、df-button、df-select、dx-table、DFBuiUtils、df-search-bar、检索条、维护页版式、原生控件、组件库、重复造轮子、别手写控件、表格组件、表格空壳、表格没数据、操作列空白、cellTemplate、DxDataGrid 未知元素、原型链组件继承。",
+      "refsOut": [
+        "dfhis-bui-form-setting",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-richedit-qiankun-sandbox",
+        "dfhis-vte-system",
+        "ui-spec-review"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-dfsapi-waibujk-wire-format",
+      "layer": "L2-HIS",
+      "lines": 32,
+      "isRedirect": false,
+      "description": "排查 df-sapi 外部接口（waibujk）第三方推送/撤销报文字段格式争议时使用。覆盖 wire 格式与日志渲染的区别、自定义时间转换器死代码、出网恒毫秒数字、PACS_PT 撤销 DTO 与取证配方、jinE 字段名不一致、同值四种日志渲染。来源 ORIGIN-11194（2026-09-22~23 岳西，现场已证实断点在平台转发段）。触发词：PACS_PT、撤销 时间戳、chuShengRq、kaiDanRq、PacsOperationPT、出网报文、updateUrl、时间戳单位、df-sapi 推送格式。",
+      "refsOut": [
+        "dfhis-jianyan-jiancha-chuyuan-jifei",
+        "dfhis-reopen-lessons",
+        "dfhis-shared-api-contract",
+        "dfhis-shouma-sapi-interface"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-discharge-settlement-scope",
+      "layer": "L2-HIS",
+      "lines": 35,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 病区护士站“出院病人管理”的结算方式查询范围、菜单路由参数 chaXunJieSuanFs、取消结算与重制收据操作边界及其 PostgreSQL 菜单配置脚本时使用。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-dongtaicx-dropdown",
+      "layer": "L2-HIS",
+      "lines": 48,
+      "isRedirect": false,
+      "description": "DFHIS 动态查询（DongTaiCx）下拉方案与源头治理链路口径。用于动态查询维护（基础数据/条件配置/方案配置）、下拉方案显示列设置与宽度、下拉列头排序、getShuJuList 链路排障、下拉数据陈旧与 IndexedDB api_cache_db、df-page-dynamic/dynamic-select/cl-yp-select 组件归属、gy_dongtaifwpz/gy_dongtaitjpz 配置表和排序列白名单；也用于 queryBySql 白名单/maxRows 治理、租户参数「动态查询_queryBySql最大行数」「动态查询_queryBySql允许表视图」不维护数据裁决，以及全站各微服务 DongTaiCx 日志降级（df-mic-yaokufang DongTaiCxController.getList 含价格回填与 isDebugEnabled 守卫）。来源 DFHIS-30455、DFHIS-33285、DFHIS-32201。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-guominshi-luru",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-dumajing-tongyishu",
+      "layer": "L2-HIS",
+      "lines": 57,
+      "isRedirect": false,
+      "description": "DFHIS 门诊毒麻精类药品外带签署知情同意书链路口径。用于参数【病历_开立毒麻精药品自动弹出同意书】、duLiFl 2/3/5、保存完成后自动生成并打开病历文书、autoOpenMoBanDm、mb_shujubd 绑定药品名称、同意书不弹/重复弹/关闭后门诊 tab 不关等需求或排障。触发词：毒麻精、毒麻精外带、知情同意书、同意书自动弹出、DMJYPZQTYS、duLiFl、病历文书弹窗、外带签署。",
+      "refsOut": [
+        "dfhis-cross-app-patient-context",
+        "dfhis-data-change-sql",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-qingling-caoyao-dulifl",
+        "dfhis-wenshu-signature-dialog",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-dx-table-focused-operation",
+      "layer": "L2-HIS",
+      "lines": 40,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS df-dx-table/DevExtreme 表格焦点问题：键盘上下键只移动高亮而右侧详情不联动、选中行操作按钮被遮罩，或手术费用新增行后收费项目真实输入框未获焦点。触发词：focused-row-changed、焦点行键盘导航、新增行焦点、收费项目输入焦点、手术费用录入、addEnd、document.activeElement、固定列更多菜单。",
+      "refsOut": [
+        "devextreme-diagnostics",
+        "dfhis-ui-test-delivery"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-e2e-reuse",
+      "layer": "L1",
+      "lines": 231,
+      "isRedirect": false,
+      "description": "复用 DFHIS/HIS 已有门户登录、选系统、选科室、打开页面和点击脚本，不要为每个需求重写登录。 技能自带按工单归档的 E2E 脚本与登录配方；验证状态以索引和各脚本 README 为准，脱敏参数化副本可能尚未重新运行，复用前须适配环境与依赖。 写 Playwright、E2E、页面验收，或测病区医生站、门诊医生站、诊间挂号、医嘱开立（F1 开嘱 / qiankun iframe 内表单）、护士站、主数据、医技、手术室、病案、入院准备中心之前先查本技能。 一次页面测试产出稳定脚本后，把它收进本技能 scripts/ 并更新 references/keepers.md 索引。 Use when the user runs /dfhis-e2e-reuse, asks to reuse e2e scripts, or is about to write HIS login or page-click automation.",
+      "refsOut": [
+        "dfhis-canshu-getlist-cache",
+        "dfhis-company-environment",
+        "dfhis-devextreme-context-menu-clip",
+        "dfhis-guominshi-luru",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-ui-test-delivery",
+        "dfhis-vte-system",
+        "dfhis-yaofang-yifayao-click-perf",
+        "dfhis-yizhu-kaili",
+        "his-workflow-harness",
+        "vision",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 25
+    },
+    {
+      "name": "dfhis-export-excel-config",
+      "layer": "L2-HIS",
+      "lines": 65,
+      "isRedirect": false,
+      "description": "DFHIS 配置表驱动的动态 SQL Excel 导出机制（gy_exportexcelwh + DongTaiCxService.queryBySql）与\"导出口径和列表页分叉\"缺陷模式。用于列表导出不完整/导出行数比列表少/导出为空只有表头/导出列不可控/导出要跟随列表筛选条件/新增导出列或导出标识/zhixingsql 排障。触发词：导出、exportExcel、biaoShi、biaoshi、gy_exportexcelwh、zhixingsql、queryBySql、导出不完整、导出空表、表头0行、导出口径、列控制、列设置、导出配置弹窗、导出跟随列设置、df-export-btn、DfExportBtn、职工管理导出、exportZhiGongGl。来源 DFHIS-32809（2026-10-20，海宁皮城康复医院职工管理导出 102→62；2026-11-05 追加导出空表回填缺陷与 A 方案列控制）。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-critical-value-consistency",
+        "dfhis-hqms-bingan-export",
+        "dfhis-java-unit-test-guide"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-external-prescription-pagination",
+      "layer": "L2-HIS",
+      "lines": 54,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 传统及电子外配处方列表分页、流转按需查询、读卡与自动查询三级明细和 PDF 预览时使用；涉及 waiPeiChuFangCx、dianZiChuFangSc、chuFangDaYin、DaiJianCf 时先核实本口径。",
+      "refsOut": [
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-shared-api-contract",
+        "dfhis-shouma-sapi-interface",
+        "dfhis-ui-test-delivery",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-feiyongkz-non-drug-reprice",
+      "layer": "L2-HIS",
+      "lines": 60,
+      "isRedirect": false,
+      "description": "DFHIS 门诊/住院医生站\"开单价格与保存后、收费处价格不一致\"（检查、诊疗等非药品项目结算价被改写，如 CT 平扫 163 变 168）的口径与排障路径。用于费用控制对非药品项目按发生日期重取价并覆盖结算价/单价、生成侧只读价格表不查调价记录、批量取价接口带回已过期调价现价、标准价与结算价分叉、取证 SQL 列名写错的需求或排障。触发词：费用控制重取价、getJieSuanJia、getShouFeiXmJgByCondition、getShouFeiXmTjJlDanJiaList、调价记录、V_GY_SHOUFEITJJL、检查项目多收费、检查自动多了五块钱、结算价不等于标准价、价格被改、保存后价格变了、df-mic-jichufw、FeiyongKzServiceImpl、resolveTiaoJiaDanJia、调价区间边界、调价记录不生效、ksSj/bgSj/jsSj、yuanDanJia、xianDanJia。来源 DFHIS-33322（2026-11-26，广丰区人民医院）。",
+      "refsOut": [],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-feiyongkz-shiyongxmpp-explicit-select",
+      "layer": "L2-HIS",
+      "lines": 32,
+      "isRedirect": false,
+      "description": "DFHIS 病区医生站费用控制\"适用医疗项目匹配\"弹窗（df-web-bui feiYongKz/WGYShiYongXmPp）显式选择口径与自动预选缺陷模式。用于匹配弹窗自动选中首行、未选记录也能确定、确定/自费使用语义混淆、切页签残留旧匹配、current-change 空值报错、弹窗回调 caoZuoJg/piPeiJg 契约的需求或排障。触发词：费用控制匹配、适用医疗项目、自费使用、自动预选、请选择一条数据、F1 卫材表单、已发生/未发生页签、不存在病区ID。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-frontend-amount-precision",
+      "layer": "L2-HIS",
+      "lines": 42,
+      "isRedirect": false,
+      "description": "DFHIS 前端（df-web-*）金额显示小数位口径与 Number.prototype.toDecimalScalePlaces 陷阱。当需求要求金额固定保留 1 位/2 位小数、页面金额出现 4~7 位小数或位数随医院变化、日均费用/单价/合计显示异常，或改动金额格式化前使用。触发词：toDecimalScalePlaces、费用公用-金额、金额精度、小数位、保留1位小数、日均费用、initDemicalPrototype、getAllJingDuSz、金额显示多位小数。",
+      "refsOut": [
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-jinri-chuyuan-tianshu",
+        "dfhis-outpatient-amount-consistency"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-frontend-async-loading",
+      "layer": "L2-HIS",
+      "lines": 120,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS/HIS Vue 页面中全屏 loading、保存中遮罩与异步交互弹窗（open/confirm/cancel Promise）互相覆盖、页面一直转圈、弹窗不可操作、取消后不收敛或重复提交时使用；也用于列表-明细联动、连续点击/快速切换时旧响应覆盖新选中项、loading 不复位导致页面卡死（如病区医生站医嘱套餐/组套左侧切换右侧明细不刷新、门诊病历查询连续点击卡死）、df-page-dynamic 网格搜索列选中药品后回车偶发误报「医嘱名称不能为空」的校验竞态（DFHIS-33062，回车校验让位给异步回填）的异步回填竞态排查；也用于病区护士站药品请领/待复核列表同一查询被 created 与病区/病人 watcher 重复并发发起、把后端慢查询顶满前端 30s 超时（DFHIS-33087，df-web-zhuyuanhsz `src/utils/requestCoordinator.js` 在途合并 + `isLatest` 丢旧响应）；也用于门诊病历完成/保存卡在「病历组装中」、病历内核 exportToBase64 插件回调不结算、超时降级后迟到回调把旧 RTF 写回共享病历实体、异步 Promise executor 内 return false 永不结算（DFHIS-33283：df-web-menzhenysz `src/utils/richEditExport.js` 统一收口 + assembleBlSnapshot 深拷贝快照/一次性 Object.assign 回写）；也用于 VTE 评估工作台自动 SQL 提取建议跨量表/跨草稿晚回串写答案、或建议结果整包覆盖已确认答案与年龄自动勾选（df-web-vte `cab15c9`：按量表双层代际 epoch+seqByScale、回调快照守卫、仅 RULE_HIT 确定命中逐项增量合并）、配置保存发布的版本冲突（CONFIG_STALE_REVISION）、重复智能评估误标未保存、已发布配置保存后停在草稿态（保存即发布，saveAndPublish）、HIS 病历模板下拉只显示模板码不显示名称、补查失败连带丢名称、下拉混入无关模板或迟到结果写错表单（b344e7f；ensureSelectedHisTemplates）；也用于外层步骤超时守卫（如 withApplyStepTimeout）内嵌「先发请求、后可能弹人工交互框」或插件默认超时大于外层步骤超时、超时包装未接 thunk 漏捕获同步抛错的场景（DFHIS-33347）。",
+      "refsOut": [
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-tuiyao-qingling-chain",
+        "dfhis-ui-test-delivery",
+        "dfhis-yizhu-kaili",
+        "his-release-merge",
+        "his-workflow-harness",
+        "vision"
+      ],
+      "refsIn": 5
+    },
+    {
+      "name": "dfhis-frontend-flex-height-chain",
+      "layer": "L2-HIS",
+      "lines": 51,
+      "isRedirect": true,
+      "description": "DFHIS 前端列表页 flex 高度链旧技能入口。已并入 dfhis-frontend-scroll-boundaries（2026-11-27 技能库整理）；遇到列表页 calc(100% - Npx) 写死扣减、筛选区增行/折行导致分页栏与滚动条被裁切、min-height: 0 与 <dx-data-grid height=\"100%\"> 高度链问题时，直接读取正本 dfhis-frontend-scroll-boundaries。",
+      "refsOut": [
+        "dfhis-devextreme-keepalive-mosaic",
+        "dfhis-frontend-scroll-boundaries",
+        "dfhis-frontend-unit-test-guide"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-frontend-scroll-boundaries",
+      "layer": "L2-HIS",
+      "lines": 102,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS/HIS Vue、qiankun、keep-alive 页面中的嵌套滚动边界、scrollIntoView 祖先联动、鼠标无法回顶、点击锚点才恢复、全局容器选择器串页、表格/列表底部末行或底部分页栏与横向滚动条被裁切（flex 高度链 min-height:auto 抬底、筛选区加条件或折行后 height: calc(100% - Npx) 写死扣减溢出、df-search-bar + df-ptr + df-pagination 高度分配、DevExtreme 表格高度不随容器）、DevExtreme 表格滚动条存在但拖不动/滚轮不滚（Windows 模拟滚动条）、面板右侧常驻空滚动槽、宽窗口 Chrome overlay 滚动条平时不显示（能滚但用户以为滚不动）、CSS Grid 行 minmax(0,1fr) 被子面板 min-height 在窄屏撑出视口等问题时使用。触发词：calc(100% - 70px)、分页栏不可见、滚动条消失、min-height: 0、flex 高度链、筛选区改多行、yiZhuXm.vue。2026-11-27 已并入原 dfhis-frontend-flex-height-chain，为其唯一正本。",
+      "refsOut": [
+        "dfhis-devextreme-keepalive-mosaic",
+        "dfhis-frontend-flex-height-chain",
+        "dfhis-ui-test-delivery",
+        "dfhis-yiji-huajia-scroll-performance",
+        "his-workflow-harness",
+        "ui-spec-review"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-frontend-table-column-filter",
+      "layer": "L2-HIS",
+      "lines": 36,
+      "isRedirect": false,
+      "description": "DFHIS 前端（df-web-*、df-ui/element fork）表格\"列头筛选/按列筛选数据\"类需求的落地口径。当需求要求表格列筛选、列头漏斗过滤、按列过滤服务端分页数据、df-x-table/df-table-column filters/filter-change、QueryDSL 位标志(qiTaSx)过滤、或排查\"筛选只过滤当前页\"问题时使用。来源 DFHIS-32221（2026-08-27）。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-frontend-unit-test-guide",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-frontend-unit-test-guide",
+      "layer": "L1",
+      "lines": 359,
+      "isRedirect": false,
+      "description": "DFHIS 前端项目（df-web-*、Vue 2 + Vue CLI 4 + Jest）单元测试编写与交付门禁。默认基线 Vue 2 + Vue CLI 4 + @vue/cli-plugin-unit-jest + jest；例外：df-web-main 无测试运行器，用 tests/*.test.mjs + node 直跑；df-web-vte 用 node --test tests/unit/*.test.mjs。触发词：前端单测、jest、spec.js、vue unit test、component test、覆盖率、test scaffolding、纯函数抽取、可编辑复制、新建 utils 写测试、feign 字段归一、runInBand 全量存量失败、基线同样失败、存量红项用户点名要求修复、验收漏项、@babel/parser Unexpected token、zhuyuanysz 单测失败判读、menzhenysz 单测失败判读、无 Git 历史回归、固定 SHA 测试前置、TZ=UTC 日期断言、node assert 测试链注册与跨测试 require 耦合、真实源码方法抽取、sourceMethodTestUtil、with(this) 假 ctx、新测试证明旧代码失败、vue-jest buble 模板编译失败、parseComponent 整脚本提取、SFC 整脚本测试、dfhis33048_extract、worktree yarn --offline 离线装依赖、no-new-func 复核打回、vm.runInThisContext 跨 realm deepStrictEqual、改动文件定向 lint 零错误门禁、df-web-vte prettier 门禁、docs 格式化失败、format:check、接口来源切换后既有 mock 失效、Number of calls: 0、import provenance 回归、Vue 2.7 mapActions 与 mixin computed 同名、夹具用了不存在的枚举、单测绿但线上不触发、映射管线回归、handler 全接线回归。当在 df-web-* 前端仓新增 utils 纯函数、为 DFHIS 需求写前端测试、CI 报\"零测试交付\"、Reopen 修复需补回归测试时使用。",
+      "refsOut": [
+        "dfhis-ca-signature-chain",
+        "dfhis-huli-jilu-edit-save-chain",
+        "dfhis-java-unit-test-guide",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-ui-test-delivery",
+        "dfhis-vte-system",
+        "his-release-merge",
+        "requirement-delivery-flow",
+        "vision"
+      ],
+      "refsIn": 30
+    },
+    {
+      "name": "dfhis-gaowei-jingshi-label",
+      "layer": "L2-HIS",
+      "lines": 49,
+      "isRedirect": false,
+      "description": "DFHIS 高警示药品“警”字标识（jingShiBs 首位 1/2/3＝A/B/C 级）的全站渲染口径与“入口×等级×阶段漏改”重开模式。用于高警示药品标识不显示、保存后才显示、颜色或字色不对、A/B/C 级未区分、护士站医嘱执行/药品请领缺“警”字，或给全站加统一药品标识类需求与排障；触发词：高警示药品、警字、jingShiBs、isGaoWei、setGaoWeiClass、sheZhiJs、gaowei.svg、GuanLiTable、村医工作站、df-web-cunyigzz、A级/B级/C级底色。来源 DFHIS-33259（2026-11-24 重开评论 24510775，南阳南石医院）。",
+      "refsOut": [
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-reopen-lessons",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-geiyaofs-fujiafei-jifei",
+      "layer": "L2-HIS",
+      "lines": 101,
+      "isRedirect": false,
+      "description": "DFHIS 门诊处方自动费用生成链路口径：给药方式附加费计费（GY_GEIYAOFSJFXM.MENZHENJFFS 门诊计费方式、按天计费分组、跨就诊校验、草药按贴数每项数量系数）+ 皮试参数费用与医嘱当前状态 yizhudqzt null 契约 + filterFeiBenRi 对 shouFeiRq null 抛 IAE 的脏数据 NPE。用于门诊处方分方保存时给药方式附加费（注射/输液等）多收/漏收、同日跨科室就诊重复收费、按天计费多天费用并成一条、附加费开始时间不对、草药/颗粒剂按贴数附加费数量不乘每项配置系数、shuJuLy=17/20 附加费医嘱、【门诊病历_给药方式按天计费模式】参数、皮试费/皮试参数不生效不生成、yiZhuDqZt/yizhudqzt 过滤把新医嘱丢掉（DFHIS-29995 变体回归）、processWesternDrug 皮试费生成链、以及堆栈落在 resolveMaxCount→filterFeiBenRi 报 IllegalArgumentException(\"The date must not be null\") 的处方保存 500。触发词：给药方式附加费、按天计费、按贴数、贴数系数、MENZHENJFFS、getDangTianSfSl、getShouFeiSl、processFuJiaFeiYong、shengChengFuJiaFyYz、anTieShuJfXmShuLiang、guanLianGyFsId、跨就诊重复收费、ZHONYAOJIANYAOFEI、皮试费、皮试参数、yiZhuDqZt、yizhudqzt、医嘱当前状态、processWesternDrug、hasNotGeneratedPiShiFeiYong、filterFeiBenRi、isSameDay、shouFeiRq null、The date must not be null、resolveMaxCount。来源 DFHIS-32666（2026-09-30，新疆佳音医院）、DFHIS-32816（2026-10-20，草药按贴数附加费数量）、DFHIS-32930（2026-10-27，吉木乃皮试费不生成）、2026-11-19 处方保存 500 排障（filterFeiBenRi NPE，未提单）。",
+      "refsOut": [
+        "dfhis-canshu-getlist-cache",
+        "dfhis-company-environment",
+        "dfhis-shared-api-contract",
+        "dfhis-shuye-execution-sync",
+        "dfhis-tuiyao-qingling-chain",
+        "dfhis-yiji-jin-xian-xianshi",
+        "dfhis-yizhu-kaili",
+        "his-workflow-harness"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-granule-prescription-print",
+      "layer": "L2-HIS",
+      "lines": 50,
+      "isRedirect": false,
+      "description": "DFHIS 颗粒剂草药处方打印链路口径。用于设计、修改或评审颗粒剂/饮片处方打印分流、参数【医嘱_颗粒剂处方单据对象名称】、zhongYaoCfLx 中药处方类型（0饮片/1颗粒/2膏方）、草药处方打印单据对象名称（danJuDxMc）、报表管理-单据管理（GY_DanJuDxXx 按应用+院区匹配）、门诊/住院发药处方打印弹窗、草药打印埋点模块名相关的需求或排障。来源 DFHIS-32400（2026-09-08，裕民县）。",
+      "refsOut": [
+        "dfhis-prescription-print-diagnosis",
+        "dfhis-tongyong-baoka",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-grid-row-watch-batch-stale-ui",
+      "layer": "L2-HIS",
+      "lines": 102,
+      "isRedirect": false,
+      "description": "诊断 DFHIS/HIS Vue 列表“数据已更新但界面不刷新、必须 F5 整页刷新才正常”的缺陷，尤其是提交医嘱/保存/执行后状态列仍显示旧值、全量重建数据源后表格停在上一次渲染。覆盖 DFHIS-32624 性能底座 @df_scope/df-utils 的 gridRowWatchBatch 行对象身份批处理、repaintRows 丢重绘、raf 多帧整表重绘修复，以及与请求缓存/loading 的区分。触发词：提交后状态不刷新、界面没更新但数据已变、F5 才正常、刷新页面才显示已提交、表格不重绘、gridRowWatchBatch、grid-row-watch-batch、DFHIS-32624、性能底座回归。",
+      "refsOut": [
+        "devextreme-diagnostics",
+        "dfhis-company-environment",
+        "dfhis-e2e-reuse",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-yiji-jin-xian-xianshi"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-guahao-scheduling",
+      "layer": "L2-HIS",
+      "lines": 114,
+      "isRedirect": false,
+      "description": "DFHIS 门诊挂号排班与候诊号源口径。用于挂号时间设置、候诊时间（快速/分区）、今日排班生成号源、 候诊从 0 点累计、开诊取错、mz_guahaopb/mz_guahaosj/mz_houzhensjsz、DFHIS-32208/31808、 SP18 与 SP19 对照、急诊预检分诊自动加号、挂号处理页停诊标识。触发词：预检分诊加号、daiJiaHao、biaoZhiWei4、急诊分区 10057、加号单、待收费挂号、 停诊标识、停诊不能挂号、已停诊、shangWuTzBz、xiaWuTzBz、getPaiBanListByJiaGeTxV2、GuaHaoPbStopPolicy、挂号预结算校验失败、无号(停诊)。",
+      "refsOut": [
+        "dfhis-guahao-zhuanzhen-list",
+        "dfhis-reopen-lessons",
+        "dfhis-ui-test-delivery"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-guahao-zhuanzhen-list",
+      "layer": "L2-HIS",
+      "lines": 31,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 挂号收费挂号查询在窗口转诊后仍只显示原挂号科室。覆盖是否转诊、转诊后的科室、jiLuLy=3 就诊、mz_jk_zhuanzhen 与转诊日志字段误用。来源 DFHIS-32575（2026-09-23 婺源）。触发词：挂号转诊、转诊后的科室、是否转诊、挂号查询看不到转诊科室、DFHIS-32575。",
+      "refsOut": [],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-guominshi-luru",
+      "layer": "L2-HIS",
+      "lines": 75,
+      "isRedirect": false,
+      "description": "处理 DFHIS 过敏史录入与下游校验时使用。覆盖 df-web-main 的 guoMinS 弹窗、按过敏源或药品目录录入、首条记录录不上、jiLuLy/jiluly 来源和 yaopinid 含义、门诊和住院药物过敏提示与禁开、过敏史药品目录数据集，以及病案首页 v_basy_bingrengms 导入和同步患者过敏史。触发词包括过敏源、过敏原、药物过敏、editGms、getListBaSyDrGms、来源 4、过敏拦截漏判、严禁优先。",
+      "refsOut": [
+        "dfhis-data-change-sql",
+        "dfhis-dongtaicx-dropdown",
+        "dfhis-e2e-reuse",
+        "dfhis-patient-header-zy-merge",
+        "dfhis-shared-api-contract"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-herbal-prescription-dose-consistency",
+      "layer": "L2-HIS",
+      "lines": 176,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS 门诊草药处方贴数在费用主记录、费用明细、诊间结算、退费展示、退费/退药量纲和药房退药之间不一致时使用；覆盖 MZ_FEIYONG1/MZ_FEIYONG2.CHUFANGTS、先 1 贴后改 7 贴、申请退费显示旧贴数、药房“当前申请数量大于原发药记录出库数量”、按贴退费 q×N、menZhenTuiYao 入口换算边界、退药后可退数量校验、小数贴取整方向（toFixed 向上舍入导致多退）、收费可退量 QueryDSL 写法与旧 Hibernate 拒绝 CASE THEN 内乘法的运行时缺陷；也覆盖旧版 menZhenTf 真实入口、分次负行按原正行每帖量反解 -1/-6、menZhenTfYjs 预结算与 thirdPay 阻断时的交接边界，以及医生站多次退费后历史缺行、首次退费消失和 getKeTuiFeiJlV2 的收费与退费取数口径；也覆盖草药全退后退费记录贴数显示 -0、挂号收费门诊退费贴数列恒为 1；也覆盖草药分次全退（先退 1 贴再退剩余贴数）末次少退 0.01、报「结算1费用合计不等于费用2明细合计」时 chongZhiTuiFeiJe 的末次全退平账口径。",
+      "refsOut": [
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-java-unit-test-guide",
+        "dfhis-outpatient-amount-consistency",
+        "dfhis-reopen-lessons"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-hqms-bingan-export",
+      "layer": "L2-HIS",
+      "lines": 94,
+      "isRedirect": false,
+      "description": "DFHIS 病案 HQMS 导出链路（df-web-bingangl /hqms 页面、exportByDoms 分页下载、chunk 5000 分片写文件、客户端 ExcelHelper 追加、浏览器兜底 normalExport）与病案上传“导出基层”buildSql 别名缺陷。用于 HQMS 导出条数限制/最多导出5000条/导出性能、导出Excel·DRGS·病案首页·中医医嘱·住院医嘱·住院收费明细、导出不能显示条数、导出文件过大拆分、hqms自定义导出文件名称、HQMS_导出默认屏蔽字段，以及导出基层报错/missing FROM-clause entry for table a/buildSql/v_wt_hbs_xz/yuanQuIdList 相关需求或排障。触发词：hqms 导出、病案导出 5000、导出条数、exportByDoms、chunk 5000、导出慢、导出丢数据、df-web-bingangl hqms、导出基层、导出失败请重试。",
+      "refsOut": [
+        "dfhis-bingan-yuanqu-query-pattern",
+        "dfhis-export-excel-config",
+        "dfhis-query-record-limit",
+        "dfhis-reopen-lessons",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-huli-jilu-edit-save-chain",
+      "layer": "L2-HIS",
+      "lines": 97,
+      "isRedirect": false,
+      "description": "DFHIS 病区护士站护理记录单（df-web-zhuyuanhsz / hu-li-ji-lu-dan-table）单元格编辑→同步→保存→回读显示链路口径与陷阱，以及打印链拓扑（DFHIS-33248 调查中已证：handlePrint→$yewugymk.print→df-rui-lang-pdf 双路 Launcher DLL/oss 转发、YBHLJLD、查普文版本号语义、152 /apps/12 旧构建）。用于护理记录单下拉/单选/多选/评分/血压等字段改选后保存还原、editInfo.items 残留旧值、ziFuZhi1/shuZhi1 提交旧值、getEditorOptions 提前将 value/label 对象压成 label、getCellValue 显示语义、jsonValue 清理误删、空串清空后旧数值回填、后端 getProcessedHuLiJlNew 透传与打印证据边界、护理表单特殊字符（°、×）打印/留存电子档乱码等需求或排障；也覆盖 DFHIS-32963 J06 VTE 腿围字段挂点（模板驱动数值字段、单位、保存链复用、双下肢腿围差非阻断提示与阈值参数）。来源 DFHIS-DFHIS-32996（2026-11-02，项目1132 皮肤温度 value '-','+','++' ↔ label 正常/稍低/低）、DFHIS-32963 J06（2026-11-10 只读骨架设计）、DFHIS-33248（2026-11-20 打印乱码调查，未结案）。触发词：护理记录单保存还原、字符下拉改选不生效、NursingRecordTable、getEditorOptions、syncToEditedHuLiJlMapRefactored、updateSimpleValueEditInfo、handleMainJl、editInfoUpdaters、editInfo.items 旧值、optionsRight、SelectEditor、单选直出、VTE 腿围、腿围测量、双下肢腿围差、J06、VTE_腿围差提示阈值_cm、护理表单打印乱码、打印特殊字符、护理记录单打印、handlePrint、getPdfSrc、generatePDFFromChorme、YBHLJLD、查普文版本、teShuZiFu。",
+      "refsOut": [
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-invalid-zhigong-history",
+        "dfhis-luoning-morning-peak-patrol",
+        "dfhis-ui-test-delivery"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-inspection-order-grouping",
+      "layer": "L2-HIS",
+      "lines": 59,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 门诊/住院检查开单的手工成组、拆组、组号、同计价项目合并、独立检查申请单和组内执行科室/加急/频次同步、检查申请单模板数据绑定入参（安排时间/安排设备）时使用；覆盖前端检查弹窗与门诊/住院 BFF 配对改造。触发词：检查申请单、安排时间安排设备、getShuJuBdSjs、chaXunCs、数据绑定占位符、jianchaxmid、手工成组。",
+      "refsOut": [
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-java-unit-test-guide",
+        "dfhis-jiancha-buwei-sqd-consistency",
+        "dfhis-jiancha-sqd-paper-size",
+        "dfhis-reopen-lessons",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-invalid-zhigong-history",
+      "layer": "L2-HIS",
+      "lines": 28,
+      "isRedirect": false,
+      "description": "诊断 DFHIS 停用/离职职工历史业务数据回显报错（护理记录单打开报服务端错误、历史单据签名人查不到）时使用。覆盖 getByIdList 有效状态过滤陷阱、getListById 历史回显口径、新增入口仍过滤有效的边界。来源 DFHIS-32593（2026-09-25 周口永兴）。触发词：停用职工、离职职工、护理记录单报错、getProcessedHuLiJlNew、历史记录职工信息、职工无效状态。",
+      "refsOut": [
+        "dfhis-huli-jilu-edit-save-chain",
+        "dfhis-luoning-morning-peak-patrol"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-java-unit-test-guide",
+      "layer": "L1",
+      "lines": 174,
+      "isRedirect": false,
+      "description": "Java/Spring 后端服务单元测试编写与交付门禁。默认基线 Java 8 + Spring Boot 2.2.x + Gradle + JUnit 4 + Mockito。触发词：单元测试、junit、mockito、测试用例、单测覆盖率、test scaffolding、新建 service 写测试、controller 单测、QueryDSL 单测、dftest 依赖。当在 df-mic-* 后端仓（mic/agg/bff/winbff）新增 service 控制器/QueryDSL 仓库、为 DFHIS 需求写 Java 后端测试、CI 报\"零测试交付\"、或遇到存量测试挡住 compileTestJava、旧 Mockito 缺 MockedStatic、内网依赖仓库 403 时使用。",
+      "refsOut": [
+        "dfhis-danbao-tuiyao-jiesuan",
+        "dfhis-herbal-prescription-dose-consistency",
+        "dfhis-reopen-lessons",
+        "requirement-delivery-flow",
+        "vision",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 18
+    },
+    {
+      "name": "dfhis-jiancha-buwei-sqd-consistency",
+      "layer": "L2-HIS",
+      "lines": 116,
+      "isRedirect": false,
+      "description": "处理 DFHIS 病区/门诊医生站“检查医嘱选多个部位后删除部分部位，提交的检查申请单仍显示全部部位/项目”类缺陷时使用。覆盖 jianChaSqdArr 与医嘱组不同步的根因链、删除后重算请求被 catch 吞掉、重算请求 yiZhuFl 硬编码走错策略（v2 根因）、后端 saveJianChaSqd 不校验项目、部位收费项已作废导致重算失败、以及前端回滚/后端跳过作废项/提交前一致性校验的取舍，含 2026-10-29 重开轮“一致性校验误拦正常删除提交、无作废数据时申请单仍陈旧”的证据与定性方法、SP19 移植差异（无手工成组/dqyzztdic 保留）。触发词：删除部位申请单还在、申请单显示全部检查、检查申请单残留、收费项目已作废、generateZhuYuanYiZhu、jianChaSqdArr、shengChengYz、getJianChaSqdByYiZhuBhList、申请单与医嘱一致性校验、一致性校验误拦、JianChaYiZhuUnionStrategy、删除组长、头组、组长医嘱被删、空壳医嘱、paiXuYiZhu、reelectHeadlessGroupMain、recomputeJianChaYiZhu、xiangMuId 为空、yiZhuFl 硬编码。",
+      "refsOut": [
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-inspection-order-grouping",
+        "dfhis-java-unit-test-guide",
+        "dfhis-jiancha-sqd-paper-size",
+        "dfhis-jianchasqd-print-chain",
+        "dfhis-reopen-lessons",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-jiancha-sqd-paper-size",
+      "layer": "L2-HIS",
+      "lines": 74,
+      "isRedirect": false,
+      "description": "排查/修改 DFHIS 检查申请单与医嘱打印→申请单的打印纸张不生效（选 A4 打出 A5、纸张与文书页面不同步、批量打印混合纸张、按申请单原始大小默认勾选）时使用。覆盖 RichEdit paperSize 应用链、浏览器/壳双分支打印、参数【申请单_批量打印默认纸张设置】口径。触发词：检查申请单打印纸张、A4 A5、纸张不对、按申请单原始大小、按申请纸张、批量打印默认纸张、paperSize、printDocument、PrintMode.Pdf、pdfDfPrint、@page size、jianChaSqdBatchPrint、yiZhuJianChaSqdDialog、jianChaSqd、医嘱打印 申请单、DFHIS-32807。",
+      "refsOut": [
+        "dfhis-inspection-order-grouping",
+        "dfhis-printer-config-cache",
+        "dfhis-richedit-qiankun-sandbox"
+      ],
+      "refsIn": 6
+    },
+    {
+      "name": "dfhis-jianchabg-standalone-window",
+      "layer": "L2-HIS",
+      "lines": 45,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 病区/门诊医生站\"检查报告\"按钮三方报告 URL 打开载体（iframe 内嵌 vs 客户端独立窗口 vs 浏览器新窗）时使用。覆盖 jianChaBg 组件链路、openNewWinformUrl→OpenNewClientProgress 客户端独立窗口契约、检查报告_打开模式参数（0 内置/1 外部/2 exe）口径、$yewugymk 缺失按钮静默无反应、三方站不支持 iframe 内嵌需单独窗口类需求。触发词：检查报告按钮、单独弹框、单独窗口、不支持内嵌、三方报告 URL、openNewWinformUrl、OpenNewClientProgress、检查报告_打开模式、jianChaBg、yewugymk。",
+      "refsOut": [
+        "dfhis-e2e-reuse",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-jianchasqd-paper-size",
+      "layer": "L2-HIS",
+      "lines": 14,
+      "isRedirect": true,
+      "description": "DFHIS 住院检查申请单纸张尺寸旧技能入口。遇到 A4 打成 A5、横向纸张、原始大小、paperSize/pageSize、批量混合纸张或参数默认值时，读取 dfhis-jiancha-sqd-paper-size 正本。",
+      "refsOut": [
+        "dfhis-jiancha-sqd-paper-size",
+        "dfhis-jianchasqd-print-chain",
+        "his-release-merge",
+        "his-workflow-harness"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-jianchasqd-print-chain",
+      "layer": "L2-HIS",
+      "lines": 25,
+      "isRedirect": false,
+      "description": "排查 DFHIS 门诊检查申请单\"预览有码、打印丢二维码/条形码\"类缺陷时使用。覆盖 shenQingDanScBz 双链路分流（BUI 文书链/锐浪链）、客户端模板Pdf落盘取证二分、printHide 配置根因、df.richedit 本地 Playwright 复现配方。来源 DFHIS-32650（2026-10-05 洛宁，排查交付、单未闭环）。触发词：打印丢二维码、打印缺条形码、预览有打印无、shenQingDanScBz、模板Pdf、printHide、erWeiMa、检查申请单打印。",
+      "refsOut": [
+        "dfhis-jiancha-sqd-paper-size",
+        "dfhis-jianchasqd-paper-size",
+        "dfhis-richedit-qiankun-sandbox"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-jianyan-huchi",
+      "layer": "L2-HIS",
+      "lines": 26,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 病区医生站检验互斥规则分开开立能绕过、同时开立才能拦截。覆盖当天开始时间的已有检验、已保存 dtoState、执行中状态，以及检验检查确定、复制、路径导入、套餐套用。触发词：检验互斥、互斥规则无效果、分开开立、开始时间是当前、DFHIS-32553。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-jianyan-jiancha-chuyuan-jifei",
+      "layer": "L2-HIS",
+      "lines": 143,
+      "isRedirect": false,
+      "description": "排查或修改 DFHIS 检验/检查报告回写链的补计费与出院豁免时使用。覆盖三方（医联智慧/KayiCloud）推送已审核报告因\"病人已出院\"整体失败（40001）、yiJiJiFei/yiJiJiFeiV2 调用点穷尽性分类、zaiYuanZt==2 豁免守卫、fail-closed 口径、不改 ZiDongJf 共享服务的取舍，以及现场复测先核部署包构建时间/回滚与发布线（修复只在 RC_2.16.1；现场回滚到 10-12 包后复测失败不等于修复无效）、40001 亦可能来自申请单状态前置校验 doCheckBeforeProcess（状态为待登记不可执行报告）。来源 DFHIS-32904（2026-10-28 新疆巩留医共体，feature-DFHIS-32904：jiancha 973e299 / jianyan 23d3b84，基线 RC_2.16.1_250514；2026-11-16 现场复测复盘；已并入同需求旧技能 dfhis-chuyuan-baogao-huichuan）。触发词：出院后报告回传、出院回写 40001、病人已出院 计费、zaiYuanZt、jianChaBaoGaoFromOuter、saveJianYanBg、yiJiJiFei 补计费、报告审核 医技计费、直报 补推、保底计费、KayiCloud 医联智慧 推送 40001、出院豁免、检查报告回传现场失败、申请单状态为待登记、不可执行报告操作、doCheckBeforeProcess、现场部署包回滚、门诊超声登记回传超时、JianChaDengJi processMenZhenSqd、getListYiZhuByConditions、发布后新增故障、登记超时导致待登记、60005 接口请求超时、超时重试 重复计费、LIS 检验报告补传、HIS 宕机后报告未回写、SQL执行错误、申请状态已变但报告缺失、报告重发非幂等、报告主明细核验。",
+      "refsOut": [
+        "dfhis-agg-requirement-merge",
+        "dfhis-bingan-jieshou-guiangbz",
+        "dfhis-chuyuan-baogao-huichuan",
+        "dfhis-dfsapi-waibujk-wire-format",
+        "dfhis-reopen-lessons",
+        "dfhis-ruyuanzb-zhuanyuan-feiyongrq",
+        "dfhis-sapi-jifei-zhuyuanjfdjf",
+        "dfhis-shared-api-contract",
+        "ygt"
+      ],
+      "refsIn": 6
+    },
+    {
+      "name": "dfhis-jinri-chuyuan-tianshu",
+      "layer": "L2-HIS",
+      "lines": 30,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 护士站今日出院弹窗住院天数与出院病人在院天数、床位牌不一致。覆盖 getDay、首次入科 shouCiRkRq、入院 ruYuanRq、出院 chuYuanRq、预出院 yuChuYrQ。触发词：今日出院、住院天数、在院天数、住几晚、ruYuanTs、少一天、床位牌日均费用。",
+      "refsOut": [
+        "dfhis-frontend-amount-precision"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-launcher-real-shell-verify",
+      "layer": "L2-HIS",
+      "lines": 39,
+      "isRedirect": false,
+      "description": "在用户 Windows 真机上用 DF.HIS.Launcher（云HIS壳）验证前端修复与真实打印链路的配方。用于\"真实打印机/壳回执/现场耗时未验证\"\"要在真壳里验收打印、托盘、壳注入(window.chrome.LocalComputerInfo)\"\"用户给了一台 Windows 测试机怎么用\"\"把修复版 dist 挂进真壳但不动环境\"\"壳停了起不来/WebUrl 配置在哪\"等场景；覆盖测试机 SSH 通道、壳安装/配置/自更新结构、本机反向代理加载修复版 dist、WebView2 远程调试 9222、原生打印通道 ws://127.0.0.1:17790、停壳前先证明重启路径的铁律。触发词：云HIS、DF.HIS.Launcher、df-webbrower、WebUrl、WebView2 9222、17790、真实壳验证、真实打印机验收、joinQueue。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-laya-triage",
+      "layer": "L1",
+      "lines": 34,
+      "isRedirect": false,
+      "description": "手工触发的本地 Laya 分诊：云效需求领域候选检索、失败日志归类和经验归属，以及批量数据质量告警分类与校准。仅当用户说「跑一下 Laya」「Laya 分诊」或明确要求相关批量任务时使用；不接入云效自动流程，也不替代代码证据或交付验收。",
+      "refsOut": [
+        "his-workflow-harness",
+        "skill-memory",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-lujing-shenhe-chain",
+      "layer": "L2-HIS",
+      "lines": 66,
+      "isRedirect": false,
+      "description": "DFHIS 临床路径（病种维护 bingZhongWh / 路径维护 luJingWh）审核链口径。用于临床路径药师审核/路径审核的单行与批量审核、取消审核、病种定义页多选与批量按钮、CP_LuJing 审核字段（yaoShiShBz/luJingShBz/tiJiaoBz）与 CP_BingZhong 无审核字段的归属判断、批量预检跳过语义、权限【临床路径_药师审核权限】/【临床路径_路径审核权限】；也用于 df-mic-lc-zhuyuan 与 df-web-zhuyuanysz 两仓的本地定向测试/构建（worktree 下 generateGitProperties 必坏、Vue 版本 pin loader 拦截）。来源 DFHIS-33284（2026-11-20，南阳南石）。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-luoning-morning-peak-patrol",
+      "layer": "L2-HIS",
+      "lines": 51,
+      "isRedirect": false,
+      "description": "洛宁县人民医院早高峰卡顿日志巡检（每日对照分析）。当用户给出 D:/MacRestore/Downloads/output-洛宁 下的 multi_YYYYMMDD_* 采集目录、要求\"分析今天日志/服务情况\"、更新洛宁早高峰排查报告、对照 DFHIS-32195 专项、判断某问题是否已修复或是否要新开单时使用。含采集数据结构坑（Top20 采样限制）、噪声清单、跨天问题基线与判定口径。",
+      "refsOut": [
+        "dfhis-jianchasqd-print-chain",
+        "dfhis-oapi-magicapi-write",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-magic-report-embed-sign",
+      "layer": "L2-HIS",
+      "lines": 47,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS MagicReport 嵌入预览签名、embed.html _s、/api/embed/auth 返回“签名已过期”、报表服务器时钟偏差、expireAt 用 Date.now 签发时使用。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-frontend-unit-test-guide"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-maodian-anchor-plugin",
+      "layer": "L2-HIS",
+      "lines": 78,
+      "isRedirect": false,
+      "description": "开发或排障 DFHIS 锚点/第三方插件宿主机制时使用。覆盖锚点出入参契约字典（Nextcloud「A1-锚点出入参规则说明.md」~230 锚点，定位与字段/书写陷阱）、gy_maodian 锚点登记三件套（MaoDianEnum 枚举+SQL+宿主接入）、interruptType 阻断语义、插件超时兜底 executeAnchorPluginAction、插件使用范围 filterChaJian/isPluginScopeMatched 与 fanWeiLx、锚点查重（字典已有锚点但前端未触发的形态）、检验检查开单锚点落点与各仓 maoDianLxEnum 取码差异、病案首页 CA 签名动作与签名完成通知的锚点分离及锚点41二次调用。来源 DFHIS-32533（2026-09-22 新安住院证锚点）、DFHIS-32561（2026-09-23 宁远插件超时阻塞医嘱提交）、DFHIS-32628（2026-09-28 察县多院区范围不生效）、DFHIS-32941（2026-10-29 阿勒泰互认插件开单锚点）、DFHIS-33180（2026-11-15 运城口腔病案首页签名后插件误调用）。触发词：锚点、锚点出入参、maoDianDm、xiTongId、A1-锚点、gy_maodian、MaoDianEnum、插件绑定、interruptType、插件超时、插件不可达、executeAnchorPluginAction、医嘱无法提交、插件多院区不生效、fanWeiLx、互认插件、检验检查开单锚点、maoDianLxEnum、病案首页签名、CA签名成功但插件失败、锚点41、住院医生站病案首页签名时。",
+      "refsOut": [
+        "dfhis-binganshouye-zidian-lock",
+        "dfhis-company-environment",
+        "dfhis-e2e-reuse",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-maternal-infant-bed-markers",
+      "layer": "L2-HIS",
+      "lines": 28,
+      "isRedirect": false,
+      "description": "处理 DFHIS/HIS 住院床位可视化看板、病区护士站床位牌或在院病人列表的产妇/新生儿标识、母婴关系、多胎性别图标、标识配置位置及底部筛选人数时使用。覆盖 gy_chuangweipaibs 配置与 BiaoShiLxEnum 枚举缺口、zy_yingerxx 批量查询与取消住院数据边界、独立婴儿床卡识别、逐婴性别的 DTO/契约归属（agg 本地扩字段免改 df-his-api）与 jiSuanFs 底部统计口径；来源 2026-11-02 静态取证 + 2026-11-03 DFHIS-33001 口径核实（代码+152 只读库）。",
+      "refsOut": [
+        "dfhis-bingrenlb-vte-display",
+        "dfhis-shared-api-contract",
+        "ygt"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-mcp-knowledge-allowlist",
+      "layer": "L2-HIS",
+      "lines": 10,
+      "isRedirect": true,
+      "description": "HIS 知识库 MCP（his-knowledge, http://192.168.1.10:9020/mcp）的 knowledge allowlist 配置与工具暴露规则。已并入 his-mcp-knowledge（2026-10-22）；排查工具数量与官网描述不符、\"只有 N 个吗\"、确认哪些工具被限制暴露或新增 allowlist 规则时，读 his-mcp-knowledge 正本。",
+      "refsOut": [
+        "his-mcp-knowledge"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-menu-iframeview-blank",
+      "layer": "L2-HIS",
+      "lines": 68,
+      "isRedirect": false,
+      "description": "DFHIS 菜单挂接打开空白（/main/iframeView）的定界与修复口径。用于\"菜单配置了但点开空白/白页\"、病人右侧打开正常但菜单打开不行、菜单对接三方接口 URL（LIS/PACS 厂商 web 程序，iframe 调用参数 OutCallType=0 + UrlParamList 占位符 {{职工ID}}/{{职工姓名}}/{{病区ID}}）、OPENSHEET + 内部功能点菜单挂接类需求或排障；覆盖 df-web-main createTabObj iframe 分支、diaoyongcs JSON 格式、gy_caidan 授权链（gy_gongneng/gy_jueseqx/gy_jueseyh）与标准菜单口径对齐修复。来源 DFHIS-32442（2026-09-11 v1 路由错配；2026-09-15 v2 重打开后真实诉求=菜单 iframe 对接杏和 LIS）。另含占位符双实现差异（getQueryMixin vs iframe-item）、内嵌 {{...}} 模板替换（iframeParamTemplate.js）、redirect_uri 嵌患者身份证、gongnengdtk 匹配 shell 应用名（DFHIS-32801）。",
+      "refsOut": [],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-menu-query-scope",
+      "layer": "L2-HIS",
+      "lines": 42,
+      "isRedirect": false,
+      "description": "DFHIS 菜单调用参数（chaXunQx/bingQuBz/diaoYongCs）与 gy_shujuqx 数据权限决定查询范围（全院/科室/个人）的链路口径。用于\"同一功能按登录人查全院或权限内\"、菜单多配、菜单参数替代方案、DFHIS-31767 后续推广（费用录入/病人综合查询/归档质控/门诊日志前端等）相关需求或排障。来源 DFHIS-31767（2026-09-03）。",
+      "refsOut": [
+        "dfhis-binglizk-bingren-cx-dedup"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-menzhen-bl-guidang-print-gate",
+      "layer": "L2-HIS",
+      "lines": 31,
+      "isRedirect": false,
+      "description": "设计或修改 DFHIS 门诊归档病历打印控制（归档后不允许门诊医生打印）时使用。覆盖参数【病历_控制不能打印的归档状态】、guidangbz/yishengblgdbz 状态语义、门控收口点 bingLiPrintPreviewCom.printBingLiData、绕过入口清单、病案侧豁免。来源 DFHIS-32664（2026-10-04 周口永兴）。触发词：归档病历不能打印、guidangbz、yishengblgdbz、病历_控制不能打印的归档状态、病案室打印、归档 印章。",
+      "refsOut": [
+        "dfhis-canshu-getlist-cache",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-prescription-print-diagnosis"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-menzhen-jiuzhen-zifei-switch",
+      "layer": "L2-HIS",
+      "lines": 35,
+      "isRedirect": false,
+      "description": "DFHIS 门诊就诊级自费切换链路口径（zj_jiuzhenxx.zifeibz）。用于门诊接诊自费切换、病人列表自费标识列、患者头部自费标志入口、权限点【门诊就诊_选择患者自费结算】、就诊级 ziFeiBz/zifeibz 下发与写入、mz_yizhu/mz_yizhufy qiangzhibz/zifeibz 写入点、检验检查申请单保存后能否改、收费按费用行分账与自费转医保、10367 医保自费状态字典与后端 QiangZhiBzEnum 不一致、批量自费与就诊级切换关系、切换接口形态/存量同步/收费并发/取消恢复/权限落点拍板等需求或排障。触发词：自费切换、自费标志、zifeibz、ziFeiBz、选择患者自费结算、保外自费、收费并发、就诊级自费。来源 DFHIS-33002/DFHIS-33002（2026-11-03 开发侧链路核实，纯只读；需求待需求方裁定，未进编码）。",
+      "refsOut": [
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-menzhen-yuzhan-price-filter",
+      "layer": "L2-HIS",
+      "lines": 38,
+      "isRedirect": false,
+      "description": "DFHIS 门诊预占库存\"过滤字段清空\"嵌套条件缺陷模式：按批号选药（门诊发药_临床开立项目选择模式=2）时零售价未按【预占库存_诊间开药是否按零售价选择药品】清空，库存按零售价精确等值过滤后有库存仍报\"预占库存不足\"。用于门诊医生站预占库存不足误报、按批号/按零售价选药参数组合、ChuRuKuGyServiceImpl handleGroupByChuFang / yuZhanKcBySimpleConditions 过滤改动、panDuanYaoPinKc 与保存接口结论不一致类排障。来源 DFHIS-32806（2026-10-20，东昉 152 环境，hotfix 提交 1b32cd153）。",
+      "refsOut": [
+        "dfhis-java-unit-test-guide",
+        "dfhis-tuiyao-qingling-chain"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-menzhenysz-frontend-map",
+      "layer": "L2-HIS",
+      "lines": 748,
+      "isRedirect": false,
+      "description": "DFHIS 门诊医生站前端仓（df-web-menzhenysz）代码地图与陷阱。用于门诊医生站需求/卡顿/性能/加载慢、模板数据绑定 getShuJuBdSjs 缺键 eq(null) 报错/诊间挂号跳接诊、诊间挂号弹窗 E2E 自动化障碍、门诊手术申请 OperationApply/shouShuGl/手术级别 SHOUSHUJBID 字典同步、门诊日志 menZhenRz/按回车查询/df-search-bar 回车不触发、门诊首页 menZhenShouYe/jiBenXxForm 现住址必填误报、mzBingRenLb 病人列表、menZhenBl 门诊病历、病历查询页 bingLiChaXun 未选病人自动请求/bingRenId 不可为空、病历右键菜单显示不全/浮层遮挡/滚动、未接诊病历仍可编辑/病历预览模式写权限/menZhenPatientRecordWritePermission/切病人后守卫失效/接诊标记残留/守卫切换复现、留观科室与入留观时不同/就诊科室被登录科室覆盖/liuguanzt 留观状态/lg_liuguansqd 入观科室/开单科室选择弹窗/门诊病历_首次接诊是否同步就诊科室、历史病历就诊记录排序、历史病历套用药房允许清单/执行科室名称回退/来源科室快照/入口参数门、历史病历套用中药/草药处方重复/删后重套/库存分配/库存回填顺序/组套整方拒绝/删方 tableData 残留、生命体征行/呼吸不显示/保存报请填写生命体征信息/tiZhen/cmpTiZhen、打印病历或二次完成后 0 值体征整项丢失/getTiGeJcData truthy 过滤吞 0、接诊/二次接诊、开立药品、周期频次发药数量/QOD 隔日执行频次数量计算不对/执行日期位图按实际执行天数累计/位图字段大小写读错静默走兜底、医嘱数量与收费数量不一致/daYinJl 打印剂量兜底成 1（收费初始化四入口）、退费申请/退费申请单打印/cmpTuiFeiSq、已收费草药处方新增删除仍可点/cmpCaoYaoCf 左右表 disabledButtons 行号、医嘱打印弹窗新增单据页签（皮试单 cmpDyPsd/输液单 cmpDySyd 克隆模板/geiYaoFsLx 15 皮试口径、换模板后打印验收、报表 SDK 与锐浪 PRT）、门诊处方打印慢/重复打印/loadingPirnt 单飞/joinQueue 加入打印队列、中医诊断、证候、治法、diagnosis.import、导入病历/导入历史医嘱 daoRuYiZhuDialog/daoRuYzLiShiPanel 与内存快照取数、组套检查治疗备注/yiShengZt、推荐组套定位、orderset.open、我的组套科室下拉/挂号与临床属性/xingZhiSx、cmpJianChaCz/cmpXiChengCfNew 同名副本、西成药处方回车失焦/editCell 焦点链、病人信息加载中遮罩、门户预加载/apps/10 资源风暴、壳启动白屏/切系统白屏/loadWebBui/web-bui 阻塞/child-view entry 时间戳绕缓存、病历与诊断/处方表格整页同时空（jieZhenPath 先重置后请求、内层 catch 吞错、xiTongSj 空指针不阻断父级 Promise.all；点「接诊」即整页恢复=进入时就诊 DTO 未就绪）、页归属冻结键 patientPageOwnership/请求代际 _recordLoadRequest/切页签重载覆盖未保存内容/病历返回数据不完整或与当前就诊不一致、重开同患者手动关闭报 Cannot read properties of undefined (reading 'on')/clean.mixin 延迟清理误删 Vue 2.7 _scope/$alert 构造失败等场景；改 menzhenysz 或 df-web-main 病人页签/门户预加载/壳启动与切系统链路前先读本地图，避免改到废弃副本或重复做已落地的优化；诊断录入后页面自动跳回病历区/光标被拉走/校验问题面板聚焦类问题按「诊断录入后页面跳回病历/光标被拉走」节查诊断变更链的隐式编辑器读取与修复口径；开立证明 kaiLiZm/诊断证明书模板只读/他人开立三级权限/未保存内容被打印按「开立证明 kaiLiZm 只读矩阵与打印口径」节查只读唯一落点与按行传值口径；历史病历套用诊断报「诊断套用超时未完成，请稍后重试」/规则引擎 guiZeYq.open 永久 pending/锚点 4 插件超时 60s 拖垮 30s 步骤超时/cmpZhenDuanNew 双副本同步按「历史病历诊断套用超时、规则引擎与锚点 4 降级口径」节查时限预算与降级规范；门诊/病区医生站病人列表点击姓名列头按 Unicode 乱序而非拼音码排序/shuRuMa1/df-dx-table 原生排序覆盖 handleCellClick 手工重排/calculateSortValue 与 sortingMethod 组合打包/ZaiYuanBrTable 主子表列排序与遗留 pingYingPaiXu 陷阱按「门诊/病区医生站病人列表姓名拼音码排序与 df-dx-table 列排序口径」节查双仓修复口径。",
+      "refsOut": [
+        "dfhis-chengzu-yizhu-shoufei-zt",
+        "dfhis-company-environment",
+        "dfhis-cross-app-patient-context",
+        "dfhis-devextreme-render-callback-safety",
+        "dfhis-dumajing-tongyishu",
+        "dfhis-e2e-reuse",
+        "dfhis-external-prescription-pagination",
+        "dfhis-frontend-async-loading",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-menzhen-jiuzhen-zifei-switch",
+        "dfhis-outpatient-tuizhen",
+        "dfhis-reopen-lessons",
+        "dfhis-richedit-qiankun-sandbox",
+        "dfhis-yewusuo-cleanup",
+        "dfhis-yizhu-kaili",
+        "dfhis-zhenjian-payment-shake",
+        "his-release-merge",
+        "qc-ai-desktop-client",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 23
+    },
+    {
+      "name": "dfhis-micro-report-yaomin",
+      "layer": "L2-HIS",
+      "lines": 42,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 病历夹检验报告的微生物/药敏（耐药性、方法）展示时使用。覆盖 yj_jianyanbgmx 的 naiyaoxing/FANGFA 字段、weiShengWuBz=1 微生物判定、df-mic-cdr DO_Yj_JianYanBgMx QueryDSL 投影、df-web-cdr TestReport.vue 左右双表格加列、易混的 agg-jianyantmgl 医嘱链路与门诊病历内嵌报告。触发词：微生物、药敏、耐药性、耐药名称、药敏方法、naiYaoXing、fangFa、FANGFA、weiShengWuBz、病历夹检验报告、TestReport。来源 DFHIS-32630（2026-09-28，岳西县中医院）。",
+      "refsOut": [
+        "dfhis-cdr-external-access-session",
+        "dfhis-critical-value-consistency",
+        "dfhis-cross-app-patient-context",
+        "dfhis-shared-api-contract"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-muying-tongbu-ruyuanrq",
+      "layer": "L2-HIS",
+      "lines": 23,
+      "isRedirect": false,
+      "description": "排障 DFHIS 母婴（新生儿）同步误写字段、病案新生儿病历生成报\"出生日期不可晚于入院日期\"卡\"生成中\"时使用。覆盖婴儿入院日期恒等于出生日期口径、updateBingRenXx 母婴同步循环、分床/转科兄弟入口遗留、费用类别性质联动参数。来源 DFHIS-32516（2026-09-19 新安县）。触发词：母婴同步、新生儿入院日期、ruyuanrq、出生日期不可晚于入院日期、病历生成中、updateBingRenXx、muQinZyId。",
+      "refsOut": [
+        "dfhis-admission-dept-consistency",
+        "dfhis-ruyuanzb-zhuanyuan-feiyongrq"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-oapi-magicapi-write",
+      "layer": "L2-HIS",
+      "lines": 69,
+      "isRedirect": false,
+      "description": "编写或改造 DF OAPI（MagicAPI 二开）动态接口脚本。用于新增前置机/集成平台接口、改 MagicScript、对接 DF-SAPI 与第三方 HTTP、SM3/SM4 与 AES 加解密、SQL 与事务、公共函数抽取、OAPI 定时脚本锁与水位；先走 OAPI 知识库（接口规约/同客户样本/表结构/手册）再动笔。发布与离线包用 dfhis-oapi-publish，不要用本技能。 SOAP 接口需重点核查质量门第 2 节信封字段，不只清点方法数。触发词：OAPI 定时脚本、RedisLockUtil、tryLock waitTime 0、水位表、错峰拆批、chuanRanBingJySc。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-oapi-publish",
+        "dfhis-oapi-test-debug",
+        "his-workflow-harness"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-oapi-publish",
+      "layer": "L2-HIS",
+      "lines": 85,
+      "isRedirect": false,
+      "description": "DF OAPI（MagicAPI）动态接口增量发布与更新；主动询问地址和凭据，防覆盖更新并回读校验，地址不通时交付可导入压缩包；全量发布需明确确认。不用于 Jenkins 整包发布。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "his-workflow-harness"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-oapi-test-debug",
+      "layer": "L2-HIS",
+      "lines": 56,
+      "isRedirect": false,
+      "description": "测试与调试 DF OAPI（MagicAPI 二开）接口脚本。用于验证新写/改造接口、复现现场报错、按手册隔离验证顺序做静态检查→草稿/沙箱→脱敏样例→副作用核对，以及安全冒烟与故障定位（超时/非成功/解析失败/业务拒绝）。禁止用真实收费、发药、退费等有副作用请求冒烟。写脚本用 dfhis-oapi-magicapi-write，发布用 dfhis-oapi-publish。",
+      "refsOut": [
+        "dfhis-oapi-magicapi-write",
+        "dfhis-oapi-publish"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-outpatient-amount-consistency",
+      "layer": "L2-HIS",
+      "lines": 65,
+      "isRedirect": false,
+      "description": "\"处理 DFHIS 门诊医生站顶部药品、检查治疗、合计、今日药费跨就诊累计，与处方或收费处金额不一致、退药/退费负数量行被当正数、分币尾差、草药多剂舍入问题时使用。注意：检查/诊疗项目开单价与保存后结算价不一致（费用控制重取价、调价记录 V_GY_SHOUFEITJJL、取证 SQL 列名）已独立沉淀至 dfhis-feiyongkz-non-drug-reprice，直接读该技能。\"",
+      "refsOut": [
+        "dfhis-daily-fee-statement",
+        "dfhis-feiyongkz-non-drug-reprice",
+        "dfhis-herbal-prescription-dose-consistency",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-ri-feiyong-qd-summary"
+      ],
+      "refsIn": 7
+    },
+    {
+      "name": "dfhis-outpatient-mantebing",
+      "layer": "L2-HIS",
+      "lines": 26,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 门诊医生站病人栏慢特病/慢病不显示。覆盖壳层 getBasicsBingRenXx、menManTbzMcAll、医保病人信息 yibaobrxx、费用类别 feiyonglbid 与医疗保险 ID。客户名含医共体时仍先核对是不是 HIS 门诊病人栏。触发词：慢特病、慢病信息、病人栏慢病、renYuanMtbXx、menManTbzMcAll。",
+      "refsOut": [
+        "ygt"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-outpatient-quantity-consistency",
+      "layer": "L2-HIS",
+      "lines": 47,
+      "isRedirect": false,
+      "description": "DFHIS 门诊医生站\"医嘱数量 vs 费用明细收费数量\"不一致类需求的判定口径与供应链路。收费类医嘱（yiZhuLx=91）的费用行在前端创建期一次性从医嘱数量拷贝（空值兜底 1），后端不重算，数量一致性完全依赖前端提交链；先排除\"按计价单位计费\"的正常换算（救护车转运费(里程)类，医嘱数量=里程，费用恒 1 可能是业务正确）。触发词：医嘱数量、shuliang、收费数量、费用数量、费用明细数量、数量不一致、救护车转运费、StepOfSetShouFeiXm、dtoMzYiZhuFyList、mz_yizhufy、processYiZhuFyNew。",
+      "refsOut": [
+        "dfhis-menzhenysz-frontend-map"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-outpatient-tuizhen",
+      "layer": "L2-HIS",
+      "lines": 40,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS 门诊退诊。覆盖病人列表右键退诊、jiuZhenXxTz、tuiZhenJc 有效收费拦截、tuiZhenShanChu 自动删除未收费医嘱、数据来源 24 诊间代收挂号诊疗费，以及参数【门诊退诊_已存在有效医嘱允许退诊】。触发词：退诊、不允许退诊、已开立医嘱、诊间代收挂号诊疗费、shuJuLy 24。",
+      "refsOut": [
+        "dfhis-tuifei-shenqingdan-jifeibz"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-pacs-inpatient-identity",
+      "layer": "L2-HIS",
+      "lines": 54,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS 住院检查申请传 PACS 时科室、病区、床位串用其他住院记录类问题时使用；覆盖 bingRenId 与 bingRenZyId 身份边界、同患者多次住院关联和 PACS 申请单病人信息填充。",
+      "refsOut": [
+        "dfhis-java-unit-test-guide",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-pacs-view-sql",
+      "layer": "L2-HIS",
+      "lines": 24,
+      "isRedirect": false,
+      "description": "\"用于 DFHIS/HIS PACS 四视图 SQL 的设计、修订、字段血缘复核和第三方数据库交付；当需求出现 v_pacs_patientinfo、v_pacs_examineinfo、视图sql(修正版)或 PACS 检查接口时触发。\"",
+      "refsOut": [
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-patient-header-zy-merge",
+      "layer": "L2-HIS",
+      "lines": 31,
+      "isRedirect": false,
+      "description": "诊断 DFHIS 患者导航栏（患者头）住院字段空白、某入口打开患者后住院医生等字段不显示时使用。覆盖行快照空值覆盖接口权威值的根因链、mergeZyBingRenXx 合并口径、参数【床位排显示主治医生或住院医生】按应用隔离、组件库 _ZY_BINGREN_TITLE 覆盖、本地三服务 Playwright A/B 验证配方。来源 DFHIS-32659（2026-09-30 新安县）。触发词：患者导航栏 住院医生 空、手术室 打开患者 不显示住院医师、mergeZyBingRenXx、zhuYuanYsXm null、行数据覆盖接口权威值。",
+      "refsOut": [
+        "dfhis-bui-form-setting",
+        "dfhis-cross-app-patient-context"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-physical-exam-charge-consistency",
+      "layer": "L2-HIS",
+      "lines": 37,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 门诊体检费用在预结算、正式结算、外部体检计费、自费转医保和全退再收中的重复收费防护与状态一致性时使用。",
+      "refsOut": [
+        "dfhis-java-unit-test-guide"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-pishisy-bed-patient-list",
+      "layer": "L2-HIS",
+      "lines": 52,
+      "isRedirect": false,
+      "description": "DFHIS 急诊预检分诊/护士站 df-web-pishisy「病人列表按科室病区」床位牌页的口径与缺陷模式。用于该菜单打开后一个患者都没有/列表空白、双击床位卡报\"undefined未存在挂号记录\"、双击打开病人报错、空床与未挂号患者提示混淆、ChuangWeiPai/openPatientTab/createCardData/EmptyBed 相关需求或排障；也用于判断\"列表空\"是测试病区数据现状还是前端缺陷。触发词：病人列表按科室病区、床位牌、床卡、空床双击、未存在挂号记录、挂号处理引导、预检分诊病人列表、/apps/27、df-web-pishisy、openPatientTab。来源 DFHIS-33154 第二次重开（2026-11-20）。",
+      "refsOut": [
+        "dfhis-bingrenlb-vte-display",
+        "dfhis-company-environment",
+        "dfhis-cross-app-patient-context",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-reopen-lessons"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-prescription-print-diagnosis",
+      "layer": "L2-HIS",
+      "lines": 72,
+      "isRedirect": false,
+      "description": "DFHIS 门诊处方打印\"临床诊断 linChuangZhenDuan / 绑定诊断 linChuangBdZhenDuan\"双字段链路口径，与处方笺医师 CA 签名图（Akaidanys）渲染链路。用于门诊/药房处方笺打印缺诊断、外配处方上传 PDF 诊断空白、绑定诊断与临床诊断不一致、mz_yizhu_zdgx 医嘱诊断关系为空、chuFangDaYin 外配处方上传和打印界面诊断被覆盖、PRT_GY_MenZhenFyDy_* 模板诊断回落、处方签/处方笺医师签名为空（签名图片不显示、多药品时空白）、Akaidanys/阿凯盾 CA 签名、Grid++ 模板渲染类需求或排障；也覆盖慢病/规定病种医嘱未绑定诊断的保存阻断校验（StepOfGuiDingBzZdGxValidate）、医保信息弹窗 yi-bao-xx-ba 默认主诊断、绑定关系丢失根因排查。来源 DFHIS-32390（2026-09-08）、DFHIS-32883（2026-10-26）、DFHIS-32973（2026-11-01 签名图链路），关联 DFHIS-28607/29401/30974。触发词：linchuangBdZhenDuan 为空、慢病没有绑定上诊断、规定病种未绑定诊断、请先绑定、绑定模式、默认主诊断、医师签名空白、签名图片不显示、akaidanys。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-granule-prescription-print",
+        "dfhis-outpatient-amount-consistency",
+        "dfhis-outpatient-mantebing",
+        "dfhis-reopen-lessons",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-printer-config-cache",
+      "layer": "L2-HIS",
+      "lines": 136,
+      "isRedirect": false,
+      "description": "HIS 前端打印机选择与缓存体系：geXingHua 本机个性化（peiZhiMl='01'）权威配置、 壳注入 LocalComputerInfo 打印机缓存（启动后不刷新）、遗留 localStorage LocalDanJuXxStore（无写入者）在公用打印组件 checkDaYinJi/getDanJuXx 中劫持 用户选择的机制。排查\"本地设置打印机不生效/任务发错打印机/打印机改名后仍用 旧打印机\"类缺陷时使用。Triggers: 打印机缓存, 本地设置打印机, 打印发错, PrintList, DefaultPrinter, LocalDanJuXxStore, 打印机个性化, daYinJi, checkDaYinJi, pdfDfPrint, 取消打印重复弹窗, 打印重试. 也用于该修复向 15.3/SP 等发布线移植时的 测试适配（printWorkstationPz）与目标线是否已含修复的判断.",
+      "refsOut": [
+        "dfhis-jiancha-sqd-paper-size",
+        "his-release-merge"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-push-message-fallback-refresh",
+      "layer": "L2-HIS",
+      "lines": 25,
+      "isRedirect": false,
+      "description": "诊断 DFHIS 护士站医嘱提醒不弹窗/计数不刷新，或为推送类消息链路设计兜底刷新时使用。覆盖 XINYIZHU 推送链路、消息服务异步吞异常、websocket 断线丢消息、可见性感知轮询配方。来源 DFHIS-32506（2026-09-19 岳西）。触发词：医嘱提醒不弹窗、新停医嘱、XINYIZHU、yiZhuNotice、提醒不刷新、websocket 丢消息兜底、推送丢消息。",
+      "refsOut": [
+        "dfhis-critical-value-consistency",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-qc-rule-mapping-scoring",
+      "layer": "L2-HIS",
+      "lines": 461,
+      "isRedirect": false,
+      "description": "DFHIS/HIS 病历质控规则与 qc-ai 规则的对照、启用与计分口径。用于回答\"qc-ai 哪些规则启用\"\"HIS 规则和 qc-ai 怎么映射\"\"扣分用哪边\"\"规则管理开启数量对不上\"\"批量质控待核对/模型零调用\"\"machine_coverage 全 unknown\"\"qcRuleAssessments fail 归因\"\"文书正文存哪个字段/MinIO 回读\"\"存量批次 reason 文案不更新\"等问题；覆盖 qc_rule_sys status 与 is_enabled 双字段陷阱、各质控接口规则加载差异、HIS 分值为权威源+qc-ai 本院计分配置、一对多规则归并计分、显式映射与映射桥 ID 代次断裂、文书正文三层存储（MinIO/ws_binglijlnr/ws_binglijlnr 抽取），以及规则整合 ETL v3 通道（dfhis-etl-rules 七张整合表、来源代次、his-qc-frozen-catalog.v3、程序合同不生成伪提示词、qc.ai.etl-task-version=v3）。触发词：qc-ai 规则启用、is_enabled、HIS 分值、qc-ai 扣分、规则对照/映射、重复扣分、待核对、qcRuleAssessments、wenjianid_xml、ws_binglijlnr、MinIO 回读、ETL v3、frozen-catalog、unknown 归因、单项否决、danxiangfjfz、覆盖度分层报数、选例收口、binglilx 种类、原生等价 manual、签名 CA_QianMingJl、git 并行回退、.pyc 陷阱、BFF 白名单、note_score、评分表重复项。",
+      "refsOut": [
+        "dfhis-binglizk-kaifen-save",
+        "dfhis-qc-rule-source-integrity",
+        "his-agent-platform-turns",
+        "qc-ai-199-preprod",
+        "vision"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-qc-rule-source-integrity",
+      "layer": "L2-HIS",
+      "lines": 237,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS 病历质控\"原评分表绑定规则不可用\"（HIS_QC_ORIGINAL_RULE_SOURCE_UNAVAILABLE）、门诊/住院 aiQc/run 整单失败、评分项目引用不存在/已作废评分规则、质控类型共享（门诊质控5→门诊全院质控6）、以及 qc-ai 免凭证 ETL 质控通道（/his-suggest/tasks/start/etl/direct、his_qc_etl_rule_catalog、exact binding、route=pending）时使用；也用于门诊取源 HisQcOutpatientScoreSourceReader/HisQcAppDocumentReader 报错、分段类别编码为空整单中止、ETL 文书正文解析失败、MZBL 主文书取源、门诊页面能否自动调用质控接口的判断。触发词：原评分表绑定规则不可用、HIS_QC_ORIGINAL_RULE_SOURCE、aiQc/run 失败、评分规则不存在/已作废、blzk_pingfengz/blzk_pingfenxm/blzk_zhikonglx、免凭证质控、his-suggest etl direct、分段类别为空、文书解析失败、MZBL、exact binding 失配、评分项未执行、住院确认回填被拒。",
+      "refsOut": [
+        "dfhis-bingli-zhikong-dingshi",
+        "dfhis-binglizk-kaifen-save",
+        "dfhis-qc-rule-mapping-scoring",
+        "his-agent-platform-turns",
+        "qc-ai-199-preprod"
+      ],
+      "refsIn": 5
+    },
+    {
+      "name": "dfhis-qingling-caoyao-dulifl",
+      "layer": "L2-HIS",
+      "lines": 40,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 病区护士站药品请领勾选草药时同组毒性中药被拆开请领。覆盖 yaoPinQingLingConditions typeList=13、simple() 的 duLiFl 普通限制、caoYao() 不过滤独立分类。触发词：请领草药、同组药分开请领、独立分类毒、川乌草乌没发出去、typeList 13、DFHIS-32684。",
+      "refsOut": [
+        "dfhis-dumajing-tongyishu"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-query-record-limit",
+      "layer": "L2-HIS",
+      "lines": 35,
+      "isRedirect": false,
+      "description": "DFHIS 查询条数上限体系与数据库取数阶段限界模式。当需求涉及 QueryRecordUtil、「通用查询上限配置」、场景阈值 jiLuSx/tiShiXx、查询超限报错「您查询的数量超出限制」、【性能补充】类需求（DFHIS-32195 性能专项）、伪全量分页/多表全量拉回堆内存、QueryDSL 加 limit 限界时使用（如病区发退药查询(护士) 明细）。",
+      "refsOut": [
+        "dfhis-hqms-bingan-export",
+        "dfhis-reopen-lessons",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-reopen-lessons",
+      "layer": "L1",
+      "lines": 66,
+      "isRedirect": false,
+      "description": "DFHIS/HIS 需求重打开经验教训与交付前自查清单。用于 DFHIS 需求被重打开（再次打开/Reopen）、测试反馈修复、交付前自查、复盘沉淀；覆盖通用流程教训（SQL 附件一致性、逐条闭环、发布后验证跟踪、负责人流转、跨会话跨天恢复在途需求前先重拉云效最新评论以免按过期评论返工、重打开修复推送后必须核对原交付发版分支是否包含本轮提交并补合并（防漏合，含重开提交晚于首版发版合并的情况）、费用类生产 bug 必须先 diff 好/坏版本锁定回归提交禁止表象兜底）和 HIS 业务口径教训（诊断类别多入口兼容、微前端入口识别与真实控件禁用链、普通版/优化版双入口与点击患者/全局患者上下文优先级、共享组件 opt-in 全副作用隔离、异步弹窗 Promise 生命周期与失败语义、Vue 空数组权威结果与多模式 raw/display 隔离、字典位串扩展属性消费方长度假设、异步字典与表格内部列快照、配置化导出字段顺序、护理事件唯一标志与自动导入职责分层、事务 outbox 与乱序状态补偿、第三方回写入口在 mic-sapi 的识别、三方会写后刷新方案先决策再实现、df-his-api 无 Jenkins job 导致新 jar 无法 CI 发布的发布阻断、门禁锚点插件提示责任划分 showError 防双提示、锚点门禁整方校验按 totalYiZhuList 合并变更行计数）；重开复测优先报文级重放（评论中的原始请求体）而非重建 UI，滚动发布排水期防新旧 Pod 混流误判；裁决变更后归档 PRD/验收合同必须同步校正，复测前 grep 旧口径；状态残留/勾选残留类缺陷必须在提交前按当前展示数据收敛，只清部分路径不得宣布已杜绝（DFHIS-33122）；现场复测失败先核现场部署包构建时间/回滚与发布线（实际制品核验，不能只凭回滚日期或分支源码推断），再把「原问题未验收」与「同批发布新增故障」分开取证（DFHIS-32904）；重开反馈指向没改过的页面/另一个子应用（跨 /apps 入口、换了菜单、换了工作站）时先定入口与制品归属再判因果，「非本单回归」不等于可以不修，并把「列表空是数据现状」与「交互报错是真实缺陷」分成两条独立结论各自举证（DFHIS-33154）。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-devextreme-render-callback-safety",
+        "dfhis-jianyan-jiancha-chuyuan-jifei",
+        "dfhis-shared-api-contract",
+        "dfhis-yizhu-kaili",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 31
+    },
+    {
+      "name": "dfhis-report-campus-scope",
+      "layer": "L2-HIS",
+      "lines": 32,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS 报表按院区可见。覆盖报表设置院区多选、历史空值仍全部可见、其他院区看不到专用报表样式。触发词：报表院区、院区使用范围、yuanqusy、报表设置多选院区、其他院区看到本院报表。",
+      "refsOut": [],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-report-open-menu-encoding",
+      "layer": "L2-HIS",
+      "lines": 119,
+      "isRedirect": false,
+      "description": "设计或实施 DFHIS「报表点击打开 HIS 菜单」能力移植时使用：sight-report-integration-demo 能力进 HIS、df-web-main 主应用接收报表事件下发给子应用、菜单内置编码、FN/USER/MENU 编码注册表、报表事件总线、首页仪表盘嵌报表、menu-context-status.csv 菜单编码清单。触发词：报表打开菜单、主应用下发消息、内置编码、FN 编码、USER 编码、gongNengId、报表事件、sight-report、首页仪表盘。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-magic-report-embed-sign",
+        "dfhis-menu-iframeview-blank",
+        "his-evidence-prompt-guide"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-ri-feiyong-qd-summary",
+      "layer": "L2-HIS",
+      "lines": 12,
+      "isRedirect": true,
+      "description": "DFHIS 日费用清单汇总旧技能入口。遇到 小计与合计不符、核算项目重复、数量0金额残行、yiBaoZfBl 分组键、fillSummaryAmountByDetail 回填双算、feiYongQd/feiYongQdOpt 汇总分支问题时，读取 dfhis-daily-fee-statement 正本。",
+      "refsOut": [
+        "dfhis-daily-fee-statement",
+        "dfhis-outpatient-amount-consistency",
+        "dfhis-tuiyao-qingling-chain"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-richedit-qiankun-sandbox",
+      "layer": "L2-HIS",
+      "lines": 63,
+      "isRedirect": false,
+      "description": "诊断/修改 DFHIS 门诊病历/病历文书编辑器区域空白（仅剩\"病历\"标题、右侧模板列表正常、编辑器不创建）类问题时使用。根因口径：qiankun speedy 沙箱把动态加载的 df.richedit.min.js 包顶层 var Df 困成 eval 函数局部变量，window.Df 永远 undefined，initLoadEditor 的 window.Df.localization.locale('zh') 抛 TypeError，且 bingLiComCache 把 rejected initPromise 单例 memoize 导致本次会话无法自愈。触发词：门诊病历空白、病历不显示、病历编辑器空白、df.richedit.min.js、window.Df、Cannot read properties of undefined (reading 'localization')、病历编辑组件缓存初始化失败、病历预览预加载失败、qiankun 沙箱 var 导出、initLoadEditor、bingLiComCache、moBan.js。来源：152 环境实证（2026-09-26）。",
+      "refsOut": [
+        "dfhis-bingli-course-locate",
+        "dfhis-frontend-async-loading",
+        "dfhis-jiancha-sqd-paper-size",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-ui-test-delivery",
+        "his-workflow-harness"
+      ],
+      "refsIn": 6
+    },
+    {
+      "name": "dfhis-ruke-yiliaozu-moren",
+      "layer": "L2-HIS",
+      "lines": 106,
+      "isRedirect": false,
+      "description": "诊断、改造或评审 DFHIS 入科/安床时\"默认医疗组\"选错、默认到别的科室/病区医疗组、医生多医疗组时默认不可预期、改选主治医生后仍沿用上一位医生医疗组，以及职工资料—医疗组维护页排序/新增字段类需求时使用。覆盖病区护士站 DrawerRuKe 取 list[0] 根因、getPageZhiGongYiLiaoZu 无排序无上级科室、gy_yiliaozucy 与 gy_zuzhidy 的医疗组数据模型与顺序号归属、同逻辑 6 处调用方影响面（4 处需改、pishisy 2 处不改）、2026-10-27 用户已裁决的 D1-D4 口径（4 处入口统一、弹窗仅空值套默认、空值=无有效 id、无候选保持空），以及\"默认值必须区分打开(init)与改选(change)入口\"的返工教训。来源 DFHIS-32852（2026-10-27，镇平人民医院）：五仓已推送、云效已回写并转开发测试（刘淼），含独立测试发现的\"换医生后沿用上一位医疗组\"返工教训；接手先读本技能。",
+      "refsOut": [
+        "dfhis-admission-dept-consistency",
+        "dfhis-data-change-sql",
+        "dfhis-shared-api-contract",
+        "dfhis-zhushujugl-zizhi"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-rule-cache-consistency",
+      "layer": "L2-HIS",
+      "lines": 48,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS/CDSS 规则库 Redis 缓存、动态脚本条件、规则分类迁移、PostgreSQL advisory lock、提交后缓存重建时使用；也用于编写/交付涉及规则库的 PostgreSQL 变更脚本（整文件执行、DO 守卫、会话锁自取、交付前本地整文件验证）；防止非目标分类陈旧、删除后作用域丢失、锁等待耗尽连接池和交付脚本现场 P0001/25P02。",
+      "refsOut": [
+        "dfhis-company-environment"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-ruyuan-zb-dayinbz",
+      "layer": "L2-HIS",
+      "lines": 39,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 入院准备中心开立的医嘱转入院后在医嘱单上不显示、复核人/护士签名缺失、预入院表单必填对空护士无效时使用。覆盖 yz_bingrenyz.daYinBz 为空、中间表 YZ_BingRenYz_RyZbZx 无打印标志、yuRuYuan 与 yuRuYuanTcc 复制正式医嘱、zeRenHs 责任护士补复核人口径。来源 DFHIS-32577/32594（黄岩三院）。触发词：入院准备医嘱单、daYinBz、dayinbz、预入院打印标志、入院准备医嘱不显示、复核人为空、护士签名、预入院表单必填无效。",
+      "refsOut": [
+        "dfhis-ruyuanzb-buchong-import",
+        "dfhis-ruyuanzb-zhuanyuan-feiyongrq",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-ruyuanzb-buchong-import",
+      "layer": "L2-HIS",
+      "lines": 32,
+      "isRedirect": false,
+      "description": "设计或修改 DFHIS 入院准备中心预入院患者补充检查/检验导入时使用。覆盖 yj_jianyansqd_ryzbzx/yj_jianchasqd_ryzbzx 中间表 zhuanYiBz 状态机、转移链路复用、三方推送 yeWuLx=51010 只推新转移单、ShenQingDanApi 契约新增、入院证放开条件、QueryDSL generated 误提交与 NUL 字节坑。来源 DFHIS-32672（2026-10-06 黄岩三院）。触发词：预入院 补充检查、zhuanYiBz、yeWuLx=51010、buChongJianYanJcDaoRu、入院准备中心 导入、WeiZhuanYiYuYueIdList。",
+      "refsOut": [
+        "dfhis-cross-app-patient-context",
+        "dfhis-ruyuan-zb-dayinbz",
+        "dfhis-shared-api-contract"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-ruyuanzb-zhuanyuan-feiyongrq",
+      "layer": "L2-HIS",
+      "lines": 30,
+      "isRedirect": false,
+      "description": "开发或排障 DFHIS 预入院（入院准备中心）费用转入院后发生日期/计费日期不同步时使用。覆盖预入院计费时序、bingRenZhuanRy 唯一落库路径、参数【入院准备中心_转入院是否同步费用日期】、母婴费用行关联口径、fashengrq/jifeirq 双列同步。来源 DFHIS-32512（2026-09-19 黄岩三院，四轮重开）。触发词：预入院费用、转入院、费用日期同步、转医保提示费用时间在入院之前、muQinZyId、zy_feiyong1 fashengrq jifeirq。",
+      "refsOut": [
+        "dfhis-jianyan-jiancha-chuyuan-jifei",
+        "dfhis-reopen-lessons",
+        "dfhis-ruyuan-zb-dayinbz",
+        "dfhis-ruyuanzb-buchong-import"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-sapi-jifei-zhuyuanjfdjf",
+      "layer": "L2-HIS",
+      "lines": 26,
+      "isRedirect": false,
+      "description": "扩展或排障 df-sapi 第三方住院计费单接口 /jiFei/zhuYuanJfdJf（药敏试验补计费、手麻/SPD/检验/检查计费）时使用。覆盖 shuJuLy 3=检验 4=检查 口径、shouFeiFs 映射、入参优先不变量、测试锚。来源 DFHIS-32548（2026-09-21 西安儿童）。触发词：zhuYuanJfdJf、药敏试验补计费、shouFeiFs、shuJuLy 检验 检查、zy_jifeidan、df-sapi 计费、细菌培养补计费。",
+      "refsOut": [
+        "dfhis-dfsapi-waibujk-wire-format",
+        "dfhis-shared-api-contract",
+        "dfhis-shouma-sapi-interface"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-scan-patient-select",
+      "layer": "L2-HIS",
+      "lines": 24,
+      "isRedirect": false,
+      "description": "诊断 DFHIS 扫码/读卡连续输入串患者（划价扫码识别到上一患者、条码拼在姓名后）类缺陷时使用。覆盖\"上一姓名+条码\"只按条码查询、扫码安全回车模式、选中后 blur 陷阱、df-ui 版本依赖。来源 DFHIS-32562（2026-09-23 南阳南石住院划价）。触发词：连续扫码、串患者、扫码串号、读卡识别、scanKeyword、回车等待最新查询、df-ui 1.7.650、划价扫码。",
+      "refsOut": [
+        "dfhis-yiji-huajia-weicai-shuliang-sanyuan",
+        "dfhis-yiji-jin-xian-xianshi",
+        "dfhis-yiji-patient-group-pagination"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-session-lookup",
+      "layer": "L1",
+      "lines": 105,
+      "isRedirect": false,
+      "description": "根据 DFHIS-xxxx 需求号反查\"哪个 agent / 哪个会话在处理这单\"。给出 Mac 上 ~/.claude/projects（及 ~/.codex/sessions 会话库）的定位配方，归档目录（~/workspace/yunxiao/DFHIS-xxxx/）→ Claude jsonl 用户首条 prompt 判棒次。用户问\"DFHIS-xxxxx 是哪个 agent 做的\"、\"找某需求对应的会话/session\"、\"这单谁在跟\"、\"之前处理 XX 单的是哪个智能体\"时使用。本机个人技能，不进团队池。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-shared-api-contract",
+      "layer": "L1",
+      "lines": 88,
+      "isRedirect": false,
+      "description": "DFHIS 跨服务 Feign 契约仓归属。用于微服务禁止相互依赖、DTO SDK 混装 Feign 导致编译成功但启动失败、@EnableFeignClients 通配扫描误注册跨服务客户端触发依赖守卫 fail-fast（Jenkins 红字被误读成\"编译报错\"），以及新增/修改 mic-*-api、agg-*-api、winbff-*-api 的接口/DTO、发布 snapshot、业务仓 api 废弃副本缺类、契约并入 df-his-api/dev、uploadArchives 403/100300、消费方拉到旧快照、快照从未发布的交付漏步（保存 200 但新列 null、GET 响应缺字段）、钉死快照版本高于实际发布导致类路径空洞、Feign 解码失败被包装成「接口请求超时」/60005、业务服务新增跨服务 `-api` 坐标（如 jj-guahao 引 lc-menzhenjz 守门类被用户打回）交付前审查的排障。来源 DFHIS-32327、DFHIS-32669、DFHIS-32678、2026-10-08 双线质控依赖事故、2026-10-28 df-mic-binglizk SP19 守卫事故、2026-11-08 DFHIS-32852 重开事故与 2026-11-13 巩留发布后门诊登记超时（2026-11-16 制品级定位）。",
+      "refsOut": [
+        "dfhis-agg-requirement-merge",
+        "dfhis-company-environment",
+        "dfhis-jianyan-jiancha-chuyuan-jifei",
+        "his-agent-platform-architecture",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 19
+    },
+    {
+      "name": "dfhis-shengyu-menzhen-yizhu-mulu",
+      "layer": "L2-HIS",
+      "lines": 64,
+      "isRedirect": false,
+      "description": "DFHIS 门诊“生育保险支付：医疗类别+病种+年龄对应项目目录”链路口径。用于修改/评审/复验医疗类别对应医嘱配置主数据、门诊开单目录判定（guidingbzbz 置普通）、组套与历史处方批量判定、BFF 附加费目录判定、生育医保信息（孕周数+天/胎次/胎儿数）采集，或排查“目录外仍按指导价/目录内被提示/附加费绕过目录/生育字段不回显”。触发词：DFHIS-32978、生育保险门诊支付、医疗类别对应医嘱目录、GY_YiLiaoLbDyyzPz、checkItems、guidingbzbz、门诊病历_启用医疗类别对应医嘱目录、yunzhoutian、taici、taiershu、医疗类别未写入 mz_yizhu、yiliaolb1、teShuQuery。",
+      "refsOut": [
+        "dfhis-data-change-sql",
+        "dfhis-java-unit-test-guide",
+        "dfhis-menzhenysz-frontend-map",
+        "his-evidence-prompt-guide",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-shoufeixm-chuwainr",
+      "layer": "L2-HIS",
+      "lines": 71,
+      "isRedirect": false,
+      "description": "DFHIS 收费项目维护（主数据 df-web-zhushujugl + df-mic-jichufw/mic-gy-jichufw）\"除外内容\"字段链路口径与通用部分更新陷阱。用于收费项目增加/修改字段、除外内容、ziFu18/zifu18、shouFeiXm 表单列表导出、getList 投影缺列、编辑清空不生效、可置空字段列表误清空、gy_daoruzdgl 备用字符列含义、_xsby/_zzszfc 变体页同步接线类需求或排障。来源 DFHIS-33237（2026-11-22，新疆佳音）。",
+      "refsOut": [
+        "dfhis-export-excel-config",
+        "dfhis-java-unit-test-guide",
+        "dfhis-reopen-lessons",
+        "ui-spec-review"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-shoufeixm-import-yizhuxm",
+      "layer": "L2-HIS",
+      "lines": 42,
+      "isRedirect": false,
+      "description": "DFHIS 主数据「收费项目导入成医嘱项目」（df-web-zhushujugl 医嘱项目管理里的 shouFeiXm 导入，df-mic-jichufw POST /yiZhuXm/importBySfXm）的医嘱分类匹配口径。用于导入成功后 yz_yizhuxm.yizhuflid 或医嘱类型为 NULL、只能在左侧「全部」下找到项目、DFHIS-22167 的 shoufeixmlxid 对照不生效、新增 yz_yizhufl.shoufeixmflid、按左侧选中分类兜底、收费项目左侧分类树对应哪张表、客户名含「医共体」但实为经典 HIS 主数据被路由到 YGT 等需求或排障。触发词：收费项目导入、导入医嘱项目、医嘱项目导入、importBySfXm、createYiZhuXmFromShouFeiXm2、resolveYiZhuFlIdForImport、shoufeixmflid、shoufeixmlxid、mojbz 末级标志、fuleixm、医嘱分类为空、项目分类默认 null、DFHIS-22167。",
+      "refsOut": [
+        "dfhis-zhushujugl-daoru-moban",
+        "ygt"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-shouma-sapi-interface",
+      "layer": "L2-HIS",
+      "lines": 115,
+      "isRedirect": false,
+      "description": "排查/修改手麻（麻醉）系统对接的 DFHIS 外部查询接口时使用。覆盖 /OAPI 网关下 df-sapi mic-sapi 与 df-oapi MagicAPI 的层判定、药品字典 getListYaoPinZd 分页参数 pageIndex/pageSize 与旧 page/size 兼容、手术申请 404「文档路径正确、调用方走错前缀」的非缺陷口径、手术申请查询入参 yuanQuId 必填与 QueryDSL eq(null) 失败形态、麻醉方法名称字段回填（gy_daima daimalb=10078 / jiChuZd.getByDaiMaLb）、内部字典接口不等于对外 OAPI 路由、ICD10 文档缺口与 gy-jichufw/jiBing 现有接口、df-sapi 无 ./gradlew 的定向测试命令。触发词：手麻接口、麻醉接口、药品查询不翻页、传了页码返回第一页、getListYaoPinZd、getPageShouShuZd、手术申请 404、手术申请入参、yuanQuId、maZuiFf、麻醉方法名称、daimalb 10078、gy_daima、getByDaiMaLb、ICD10 接口缺失、OAPI 404、df-sapi mic-sapi。",
+      "refsOut": [
+        "dfhis-dfsapi-waibujk-wire-format",
+        "dfhis-external-prescription-pagination",
+        "dfhis-sapi-jifei-zhuyuanjfdjf",
+        "dfhis-shared-api-contract",
+        "his-release-merge"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-shuye-execution-sync",
+      "layer": "L2-HIS",
+      "lines": 36,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 门诊输液管理执行、取消执行与医技给药费用状态不一致。覆盖 /shuYeGuanLi、sy_shuyezxjl 执行标志 3、数据来源 17/21、ADT_A60 费用消息必须带执行标志。触发词：输液管理取消执行、给药方式费用未执行、医技已执行查不到、yizhixcs、jieshubz、DFHIS-32595。",
+      "refsOut": [
+        "dfhis-yiji-jin-xian-xianshi",
+        "ygt"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-special-medication-dispensing",
+      "layer": "L2-HIS",
+      "lines": 43,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS 药房医嘱发药中嘱托、自备、基数、外配药的自动发药、待发列表过滤、动态发药配置、科室病区统计及 RDS_Z01 消息链路时使用。",
+      "refsOut": [
+        "dfhis-qingling-caoyao-dulifl",
+        "dfhis-tuiyao-qingling-chain",
+        "dfhis-weicai-zero-billing"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-template-scope",
+      "layer": "L2-HIS",
+      "lines": 41,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 病历模板多院区使用范围、mb_mobanksdz 持久化、实际/标准科室映射、新旧院区规则兼容、门诊/住院模板可见性、模板维护搜索树展开时使用。触发词：模板维护搜索、df-tree 展开、default-expanded-keys、nodesMap、id 碰撞、mb_mobanksdz。",
+      "refsOut": [
+        "dfhis-report-campus-scope"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-tender-demo-evidence",
+      "layer": "L2-HIS",
+      "lines": 62,
+      "isRedirect": false,
+      "description": "医疗信息化技术标、暗标方案讲解和系统演示视频的公开素材取证。用于缺少原始录屏、需要从 GitHub 或官方平台找精神专科演示参考、核查 OpenEMR/Bahmni/LHC-Forms、PHQ-9/FHIR 问卷、视频来源与使用许可时；区分公开参考、所投系统实演和拟建流程。",
+      "refsOut": [
+        "requirement-delivery-flow"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-tiwendan-chart-pointstyle",
+      "layer": "L2-HIS",
+      "lines": 24,
+      "isRedirect": false,
+      "description": "排障 DFHIS 体温单图表 pointStyle 点样式（CircleCross2 不生效/点不可见）时使用。覆盖 Painter.js drawPoint 分支、stroke 属性断链、缺省回落曲线色、无头 Chrome 渲染对比验证。来源 DFHIS-32513（2026-09-19 海宁皮城）。触发词：体温单、pointStyle、CircleCross2、vitalSignChart、Painter 点样式、体温单点不显示。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-tiwendan-dabian-5011"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-tiwendan-dabian-5011",
+      "layer": "L2-HIS",
+      "lines": 73,
+      "isRedirect": false,
+      "description": "修改、排障或评审 DFHIS 体温单大便项目（shuJuXmId=5011 / XML VS5011）录入、保存校验与展示格式时使用。覆盖左侧测量方式自定义字符（如 ※/失禁）与大便/灌肠分流、允许空次数保存（getDaBianSaveFlags）、默认格式化（formatOtherDaBianText）与新体温单 XML Case 可配置覆盖（findMatchedCaseOpts）、全量 6 类录入与 4 处展示入口清单。来源 DFHIS-33323（2026-11-27，df-web-zhuyuanhsz 提交 d3c6ee023）。触发词：体温单大便、大便失禁、失禁次数、5011、VS5011、※×、灌肠格式、左侧测量方式、findMatchedCaseOpts、getDaBianSaveFlags、formatOtherDaBianText、体温单 XML Case。",
+      "refsOut": [
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-tiwendan-chart-pointstyle"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-tongyong-baoka",
+      "layer": "L2-HIS",
+      "lines": 64,
+      "isRedirect": false,
+      "description": "DFHIS 通用报卡（bk_tongyongbkjl，传染病报卡/死亡报卡/食源性报卡/附件类证明/精神病报卡 JingShenBingBk）链路口径。用于报卡列表加列、报卡类型 baoKaLxId/baoKaLxMc 保存、baoKas 路由入参、GY_DanJuPz 动态列配置、gy_caidan 菜单地址改报卡入口、简搭平台模板报卡类需求或排障、级联选省卡死、编辑显示代码、药品二选一必填、隐藏字段固定上报；亦用于传染病报卡现住地址国标乡镇选择、current_addr_code 写入中文、编辑旧卡乡镇代码校验、县区字典 10007。亦用于传染病报告卡报告科室下拉按院区过滤（多院区列出全部院区科室）、诊断时间不能晚于报告日期、该仓开发基线选择。来源 DFHIS-32248、DFHIS-32449、DFHIS-33011、DFHIS-33298。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-datetime-picker-constraint",
+        "dfhis-e2e-reuse",
+        "dfhis-oapi-publish",
+        "ygt",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-tuifei-shenqingdan-jifeibz",
+      "layer": "L2-HIS",
+      "lines": 71,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS 门诊退费消息投影与申请单中心回清链路。覆盖 OMP_Z03 全量投影 vs 负明细过滤、checkTuiFei 按医嘱正负配平、yj_jianyansqd jifeibz/kezhixbz 滞留导致退诊被阻、16.1 revert 未同步 15.3 SP20 的跨版本线回归漂移（DFHIS-32636/32749/32884）、全退入口取数不对称（menZhenQt 按负结算取数只投影负明细）、体检退费消息保持、存量滞留申请单核验式修复 SQL。触发词：退费后申请单未退费、申请单无法退诊、jifeibz 不清零、kezhixbz、退费消息、OMP_Z03、负明细过滤、filterBenCiTuiFei、checkTuiFei、检验申请单退费、全退重收、menZhenQt、全退只发负明细、负结算、消息正常消费但状态没回清。",
+      "refsOut": [
+        "dfhis-chengzu-yizhu-shoufei-zt",
+        "dfhis-data-change-sql",
+        "dfhis-outpatient-tuizhen",
+        "his-release-merge"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-tuiyao-qingling-chain",
+      "layer": "L2-HIS",
+      "lines": 180,
+      "isRedirect": false,
+      "description": "DFHIS 病区护士站退药单（逐日累计退药）保存链路口径与\"病区医嘱请领单列表不能为空\"缺陷模式。用于病区退药保存报错、退药单/请领单生成、saveZhuRiLjTy、shengChengQingLingByLinYaoDh、bingQuYiZhuQl、领药单号、zy 退药分摊类需求或排障。也用于住院药品请领「待请领医嘱」列表（getListDaiQingLingYiZhuZx）20 秒级卡顿、查询接口抢 gy_xitongxl 序列号行锁，以及药品请领弹窗重复查询、请领时间抢跑和旧响应覆盖的排查与修法（DFHIS-32903、DFHIS-33049）；也用于从医嘱复核/医嘱处理点【请领】打开时不自动查询、先显示旧明细、空选择后旧行残留、displayData 未清（DFHIS-33047）。也用于病区护士站退药页「可退数量不足 / 可退数量为0」误报、退完一条不刷新就退第二条失败、删除退药单后再退药失败、勾选残留的不可见行被重复提交（DFHIS-33122）。触发词：可退数量不足、可退数量为0、删除退药单后再退药、退药勾选残留、selectRow 残留、提交行可见性、filterVisibleTuiYaoRows、康乐模式可退数量。也用于住院药品医嘱撤销/停嘱后给药方式附加费未冲退（自动退药开关「医嘱处理_停嘱自动退药退费」、shouldAutoReturnDrug、自备/嘱托领药方式 3/4 未生成退药执行记录、撤销后无待退药/退药单）的定界与修复，以及该链路的上游触发口径。来源 DFHIS-32631（2026-09-28，岳西县中医院）、DFHIS-32903（2026-10-26，东昉）、DFHIS-33049（2026-11-04，提交记录证据）、DFHIS-33047（2026-11-05，岳西县中医院）、DFHIS-33122（2026-11-12/13 连续两轮重开，海宁皮城康复医院）、DFHIS-33208（2026-11-17，河南汤阴人民医院）。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-daily-fee-statement",
+        "dfhis-java-unit-test-guide",
+        "dfhis-menzhen-yuzhan-price-filter",
+        "dfhis-qingling-caoyao-dulifl",
+        "dfhis-reopen-lessons",
+        "dfhis-ri-feiyong-qd-summary",
+        "dfhis-weicai-faliao-auto-execute"
+      ],
+      "refsIn": 9
+    },
+    {
+      "name": "dfhis-udi-normalization-consistency",
+      "layer": "L2-HIS",
+      "lines": 43,
+      "isRedirect": false,
+      "description": "诊断、修改或评审 DFHIS 一物一码、UDI 扫码绑定、材料库入库/审核/第三方新增/库存修改中，全角半角圆括号或混合括号导致“未找到 UDI”、历史码无法查询、新数据格式继续分叉的问题时使用。",
+      "refsOut": [
+        "dfhis-reopen-lessons",
+        "dfhis-yizhu-kaili",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-ui-test-delivery",
+      "layer": "L1",
+      "lines": 78,
+      "isRedirect": false,
+      "description": "Execute safe, evidence-backed browser verification for one DFHIS/HIS work item in an isolated Docker sandbox. Use after requirement evidence and code impact are available to create concise UI cases, run a focused Playwright script, and produce screenshots, video, JUnit, logs, and a report. Covers 护理表单/新版护理记录单目录导航、同源 dist 灰度挂载、同一患者多条住院记录或待入科时的测试身份核验、患者级验收的只读数据前提门禁（入科可见性 rukerq/占床、卫材库存源 ejk_kucun/ejk_cailiaomrks），以及命名测试记录授权后真实保存脚本与原值恢复核对。 Do not use for requirement archiving, source delivery, builds, releases, API/mobile/load testing, or YGT work.",
+      "refsOut": [
+        "his-workflow-harness",
+        "ui-spec-review",
+        "ygt",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 12
+    },
+    {
+      "name": "dfhis-vte-metrics-embed",
+      "layer": "L2-HIS",
+      "lines": 103,
+      "isRedirect": false,
+      "description": "修改、评审或排障 df-web-vte 与 qc-ai（qc-web-vue3）VTE 防治指标看板授权单页挂载（/metrics、/metrics/:tab、metrics-single、VteMetricsHost.vue、metrics-embed.mjs、VteMetricsEmbedPage.vue、postMessageChannel.ts）、qiankun 双层路由（his-portal.mjs 外层 VueRouter + app.js 内层 abstract VueRouter）下无患者上下文菜单路由查询参数竞态丢失报 404 或动态段 :tab 被裁剪、Vue 3 嵌入目标页经 window.parent.postMessage 传入 ref/reactive 响应式 Proxy 触发 DataCloneError 回滚 ready 状态且 jsdom/vi.fn() 单测双盲区、BFF 短时效票据 postMessage（QC_SDK_READY/QC_SDK_INIT/VTE_OPEN_WORKBENCH）与通用页面嵌入授权码（embed_key + metricsUrl）双模鉴权、以及 HIS 17 项 VTE 指标菜单权限 SQL（8204 目录 / 82040001~82040017 / vte-metrics 角色）时使用。触发词：VTE 指标看板、vte-metrics、vte-metrics-embed、VteMetricsHost、VteMetricsEmbedPage、postMessageChannel、DataCloneError、structuredClone、Vue reactive Proxy、metrics-single、/metrics/:tab、metricsUrl、qcMetricsUrl、qcMetricsKey、embed_key、metrics/embed-ticket、QC_SDK_READY、QC_SDK_INIT、VTE_OPEN_WORKBENCH、qiankun 挂载路由查询参数竞态丢失、单页 :tab 路径裁剪、8204、vte-metrics 角色。",
+      "refsOut": [
+        "dfhis-cross-app-patient-context",
+        "dfhis-menu-iframeview-blank",
+        "dfhis-vte-workbench-score-authority",
+        "qc-ai-vte-rules"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-vte-system",
+      "layer": "L2-HIS",
+      "lines": 18,
+      "isRedirect": true,
+      "description": "DFHIS VTE 系统（DFHIS-32963）总览技能占位入口。原正文于 2026-11-22 丢失（仅剩 placeholder），当前请按专题直接读取已拆分/现存的 VTE 技能：dfhis-vte-workbench-score-authority、dfhis-vte-metrics-embed、dfhis-bingrenlb-vte-display、qc-ai-vte-rules、qc-ai-vte-review-station。",
+      "refsOut": [
+        "dfhis-bingrenlb-vte-display",
+        "dfhis-vte-metrics-embed",
+        "dfhis-vte-workbench-score-authority",
+        "qc-ai-vte-review-station",
+        "qc-ai-vte-rules"
+      ],
+      "refsIn": 10
+    },
+    {
+      "name": "dfhis-vte-workbench-score-authority",
+      "layer": "L2-HIS",
+      "lines": 346,
+      "isRedirect": false,
+      "description": "修改、评审或排障 df-web-vte VTE 评估工作台顶部卡片/量表页签/左侧时间线/摘要栏的分值与风险等级显示、节点卡评估单固定顺序、同一次时机评估多量表共用记录与单模块删除（含禁忌删除残留清理）、多量表节点模块文书与签名状态隔离（防 liveScaleResults 覆盖）、同节点重存/切量表防 detailRevisions 缓存串分、多量表并行编辑部分保存刷新时间轴并保留其余草稿、评估保存/删除后通知宿主刷新文书、0分空项保存与同tick实时门禁、数值型条目取消勾选落库、保存清智能评估提示、同意书稳定排序、切回工作台及重激活患者事件提醒四通道轻刷新、编辑态新增确认、工作台字典复用刷新、以及模板评分结果分层配置（pingfenjg / risk_bands_source）时使用。覆盖历史修订回显、已签评估、字典升级后分值变化、applyRevisionDetail 回填答案被误当成本地编辑、liveScaleResults 实时重算覆盖服务端权威结果、pendingScaleCodes 按量表未保存编辑、explicitNewDraft 新增草稿、scaleTabStates 的 live||saved 合并、docResult = savedResult||result 与 singleModuleRevision 隔离防多量表禁忌签名丢失、极高危/非高危/自定义颜色全链路展示、布尔出血模板（SURGERY_BLEEDING）与区间模板区分、bands 保存空 min/max 清理与 enabled 多形态解析、getContraDisplay 三端统一禁忌展示、targetAssessmentId 同节点共用记录与回读免误拒、moduleId 单模块删除与 clearDeletedRevisionState 清禁忌勾选与详情缓存、activeDetailCacheKey 含 moduleId 防量表切换缓存串分、CATEGORY_ORDER 节点卡评估单固定顺序、lastSavedAssessmentId 保护首次保存刷新不丢其余量表草稿、notifyHostDocumentChanged 发射 vteDocumentChanged 通知宿主刷新文书、canSaveEmptyUnassessed 0分保存与 draft.disabledReason 实时门禁、numericItemAnswer 未填/取消勾选按 no 落库、flushPendingEdits 清 suggestStateByScale、buildConsentCards 按 CONSENT_KINDS 排序、refreshEventsOnReturn 四通道（reused/changeActiveCaiDan/IntersectionObserver/activated）事件刷新与 1500ms 防抖、dirtyGuard 编辑态新增三按钮确认、reuseDictionaries 刷新跳过静态字典。触发词：VTE 工作台分值、历史评估分数变了、已签评估高危变待核实、字典变更后分数不对、liveScaleResults、scaleTabStates、applyRevisionDetail、pendingScaleCodes、未保存编辑、禁忌卡片显示未评、有禁忌、无禁忌、getContraDisplay、isContraResult、新增草稿卡片残留历史分值、新增后仍显示 HIS 已签名徽标、多量表节点禁忌签名、禁忌卡片签名状态消失、docResult、singleModuleRevision、hasOwnDoc、effectiveDocSignature、评估分层、评分结果分层、pingfenjg、risk_bands_source、configuredBandInfo、parseRiskBandsLegend、isBandEnabled、normalizeBands、极高危、非高危、自定义颜色、SURGERY_BLEEDING、评分分组、分组单选、分组多选、单选分组不互斥、selectMode、pingfenfz、scale_groups_source、禁忌卡片勾选数量、条目自动/手工来源标识、自动标识、手工标识、xuanzefs、zidongxzsm、修订重存丢失自动来源、重存后自动变手工、templateItemId 读回对不上、数值条目来源、年龄自动来源没变成手工、数值项改数仍存自动、数值项取消勾选、numericItemAnswer、daZt no、suggestStateByScale、智能评估提示未清除、buildConsentCards、CONSENT_KINDS、同意书顺序互换、vte-risk-band、时间线节点卡、同评估时机新增分卡、独立评估链、独立成卡、节点卡被吞、previousAssessmentId、节点卡选中隔离、同时机两张卡、data-assessment-ids、timeline-one-card-per-timing、互斥分卡、Caprini/Padua 分卡、同大类量表不并卡、节点卡评估单顺序、CATEGORY_ORDER、rowCategoryRank、同节点共用评估记录、targetAssessmentId、单张删除、单模块删除、moduleId、assessment-delete、activeAssessmentDeletable、禁忌删除残留、clearDeletedRevisionState、detailRevisions、activeDetailCacheKey、activeSummaryModuleId、量表切换缓存串分、notifyHostDocumentChanged、vteDocumentChanged、通知文书刷新、refreshEventsOnReturn、registerEventsRefreshHandler、切回工作台事件提醒不刷新、重激活患者事件不刷新、changeActiveCaiDan、IntersectionObserver、0分保存、无异常保存、canSaveEmptyUnassessed、DRAFT_NOT_SAVEABLE、draft.disabledReason、liveSaveReason、ensureDraftMode、编辑态新增确认、dirtyGuard、request-create、openCreateDialog、reuseDictionaries、readWorkbench、切量表保存清理、切量表残留待保存、默认 Caprini 切 Padua、clearLocalScaleDraft、OTHER_SCALE_PENDING、多量表部分保存、保存后退回未评、lastSavedAssessmentId、先扣本次量表再清同大类、量表编码规范化、长条目换行、dd55f0f、d0f3aaa、64eb707、48c74b0、3e6f951、02e26fb、8f56f02、9c17e03、6956a0a、affe4ed、bac738a、08b4577、b344e7f、e007382、9284b0d、a0b7e45、062e6d3、5c293e9、df-web-vte。",
+      "refsOut": [
+        "dfhis-ca-signature-chain",
+        "dfhis-cross-app-patient-context",
+        "dfhis-frontend-async-loading",
+        "dfhis-vte-system",
+        "vision"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-weicai-faliao-auto-execute",
+      "layer": "L2-HIS",
+      "lines": 84,
+      "isRedirect": false,
+      "description": "设计、修改或排查 DFHIS 卫材（卫生材料）自动发料/二级库核销联动时使用。覆盖参数【卫材_发料自动执行】两位语义、门诊 RDS_Z13 链路（MzChuFangSupport → LcMenZhenMessagePublisher → MenZhenCaiLiaoHxListener → ejkHeXiaoByMenZhen）、住院 RDS_Z11 定时任务链路（zhuYuanCaiaoJiFeiTask/zhuYuanCaiaoFaTuiLiaoTask → zhuYuanCaiLiaoHeXiaoTcc）、发料幂等由 getListDffWp 的 faYaoBz=未发药 过滤保证、\"医技执行时漏发检验检查带出的卫材\"根因（yiZhuFl==14 守卫过窄）。来源 DFHIS-25179（2025-12-12 交付，洛宁复测未达预期）、DFHIS-32798（2026-10-19 继续处理）、DFHIS-24612（商丘市立，反方向：发料→自动执行）。触发词：卫材发料、自动发料、卫材核销、二级库核销、ejk_hexiao、卫材_发料自动执行、yiZhuFl 14、RDS_Z13、RDS_Z11、容器费卫材、执行后未自动发料、sendWeiCaiZiDongFlMessage、kuCunGlBz。",
+      "refsOut": [
+        "dfhis-special-medication-dispensing",
+        "dfhis-tuiyao-qingling-chain",
+        "dfhis-weicai-zero-billing",
+        "dfhis-yiji-huajia-weicai-shuliang-sanyuan"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-weicai-zero-billing",
+      "layer": "L2-HIS",
+      "lines": 51,
+      "isRedirect": false,
+      "description": "DFHIS 门诊卫材\"不计费/0价计费\"（计费模式 正常收费/不计费）链路口径。用于卫材按0元开立、输液器等耗材不计费但照常扣库存核销、zeroMs 零收费模式字段、医技携带材料零费用、收费划价0价保护、门诊医生站/村医工作站卫材开立 cmpJianChaCz、卫材计费模式下拉、批次价格置0、DFHIS-25766 零耗费用登记相关需求或排障。来源 DFHIS-32288（2026-09-03）。",
+      "refsOut": [
+        "dfhis-outpatient-amount-consistency",
+        "dfhis-reopen-lessons",
+        "dfhis-special-medication-dispensing",
+        "dfhis-yizhu-kaili",
+        "his-workflow-harness"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-wenshu-signature-dialog",
+      "layer": "L2-HIS",
+      "lines": 50,
+      "isRedirect": false,
+      "description": "DFHIS 病历文书签名格/签名确认弹窗归属与回车事件改造。用于住院医生站病历文书（健康教育评估单等 EMR 文书）签名格交互类需求：签名确认、职工验证、回车确定、CA 签名选人弹窗；触发词：签名框、签名格、签名确认、职工验证、回车、selectZhiGong、checkUserVerify、bingLiWenShu、病历文书签名。设计/修改/评审签名相关改动前先读本技能，避免按组件名改到 df-web-bui ca-sign 或 df-web-biaodanbjq df-ca-sign 等同名组件。",
+      "refsOut": [
+        "dfhis-ca-signature-chain",
+        "dfhis-company-environment",
+        "dfhis-dumajing-tongyishu",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-reopen-lessons",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-xiyao-chufangquan",
+      "layer": "L2-HIS",
+      "lines": 31,
+      "isRedirect": false,
+      "description": "开发或排障 DFHIS 西药处方权控制（中医不能开西医医嘱、资质字典新增处方权、批量开立处方权拦截）时使用。覆盖参数启用口径、资质字典 01010219/01010220、yaoPinLx=1 西药口径、getYaoPingKlQx 收口位置、批量接口失败原因标记、ZiZhiEnum 契约发布。来源 DFHIS-32587（2026-09-24 白鸟湖）。触发词：西药处方权、中医开西医、资质字典新增处方权、getYaoPingKlQx、01010219、01010220、处方权限控制。",
+      "refsOut": [
+        "dfhis-antimicrobial-yueji",
+        "dfhis-shared-api-contract",
+        "dfhis-zhushujugl-zizhi"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-yaofang-yifayao-click-perf",
+      "layer": "L2-HIS",
+      "lines": 69,
+      "isRedirect": false,
+      "description": "DFHIS 住院草药发药\"已发药\"列表点击右侧卡顿（df-web-yaofang ZhuYuanFaYao/children/yiFaYao.vue）的根因口径与性能验证配方。 用于药房工作站（/apps/05，中草药房/住院发药-已发药）行点击卡顿、大数据量 dx 表格渲染性能优化、row-prepared 逐行日志、 filterValueByKey 字典线性翻译、selectAll 全选重渲、component.repaint 无条件重绘、本地 mock 拦截测 t_render 基线、 真实链路 MODE=real 拆 t_net/t_total 瓶颈归因（BFF 聚合固定成本 vs 前端渲染）、测量判据假超时、 药房工作站 E2E 交互链（药房窗口设置弹窗/选定按钮/审核人弹窗/已发药页签）等场景。来源 DFHIS-32974（塔城人民医院，2026-11-01）。",
+      "refsOut": [
+        "dfhis-e2e-reuse",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-yewusuo-cleanup",
+      "layer": "L2-HIS",
+      "lines": 63,
+      "isRedirect": false,
+      "description": "DFHIS 业务锁（gy_yewudj / YeWuSuo）加锁、解锁、残留锁清理链路口径。用于业务锁弹窗、程序退出后业务锁仍在、门诊/住院收费页面解锁、按 MAC 或占用时长清理、WebSocket 断开自动解锁、参数“公用_不强制结束业务锁类型”、统一业务锁管理入口、活动锁保护与解锁审计等需求或排障。含 df-mic-jichufw/mic-gy-jichufw、df-mic-message WebSocket、df-web-main 主壳、df-web-guahaosf/df-web-zhuyuansf 既有页面与 df-his-api 共享契约位置。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-menzhenysz-frontend-map",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-yibao-dmdz",
+      "layer": "L2-HIS",
+      "lines": 108,
+      "isRedirect": false,
+      "description": "DFHIS 新医院医保目录对照初始化。用于根据已维护的国家医保编码（gy_shoufeixm.guojiaxmdm / gy_yaopinmccd.guojiaypbm），批量生成 yb_zhenliaodmdz（诊疗对照）和 yb_yaopindmdz（药品对照）的 INSERT 语句。当需要为新医院初始化医保对照数据、医保对码、目录对照时使用。",
+      "refsOut": [],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-yiji-huajia-bufei-lie",
+      "layer": "L2-HIS",
+      "lines": 70,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 医技划价门诊「补费」列、补费行状态文案（未执行/已执行）、「更多」下拉，或排查新增费用「执行人」默认值时使用。记录住院划价已有补费列（蓝字「补」+ 费用状态「未记账」）这一参照实现、门诊划价现有状态文案、MZ_yizhu 双执行人字段 zhixingrnm/ZHIXINGREN、补费标识 shuJuLy=55、新增费用执行人被默认成开单医生的前端根因与改点、DFHIS-32865 的已交付实现（hotfix-DFHIS-32865 / 26c12e5）、补费执行按钮必须按 dtoState 判保存态而非 yiZhuBh，以及需求截图红箭头落点与需求文字所指列不一致时的取证口径。注意区分近似名技能：补录费用新增行的默认开单人/开单科室走 dfhis-yiji-huajia-bulufei-moren，本技能只管「补费」列展示、补费行状态与补费执行/取消执行。触发词：补费列、补费行状态、未执行/已执行、补费执行、补费取消执行、更多下拉、执行人默认、ZHIXINGREN、zhiXingRen、未保存行可执行、dtoState、DFHIS-32865。",
+      "refsOut": [
+        "dfhis-yiji-huajia-bulufei-moren",
+        "dfhis-yiji-huajia-weicai-shuliang-sanyuan",
+        "dfhis-yiji-jin-xian-xianshi"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-yiji-huajia-bulufei-moren",
+      "layer": "L2-HIS",
+      "lines": 50,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 医技划价/检查划价/门诊费用补录的费用录入新增行默认开单人、开单科室（参数「医技划价_补录费用默认开单人/开单科室」），以及费用执行科室默认值（参数「住院手术费用录入_执行科室取法」与收费项目默认执行科室守卫，DFHIS-32918）。覆盖 menZhenFeiYongLr 共用组件的多入口影响面、门诊与住院两套参数体系边界、参数化默认值的验证口径与身份可区分要求。注意区分近似名技能：医技划价「补费」列展示、补费行状态与补费执行/取消执行走 dfhis-yiji-huajia-bufei-lie，本技能只管补录新增行的默认开单人/开单科室。",
+      "refsOut": [
+        "dfhis-yiji-huajia-bufei-lie",
+        "dfhis-yiji-jin-xian-xianshi",
+        "dfhis-yiji-patient-group-pagination",
+        "dfhis-yuanqu-cross-campus-leak"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-yiji-huajia-scroll-performance",
+      "layer": "L2-HIS",
+      "lines": 61,
+      "isRedirect": false,
+      "description": "排查或修复 DFHIS 医技划价（df-web-yijigl）滚动条滚动卡顿、掉帧、需多次滑动、横向滚动条拖动反复回弹（\"抽抽\"）类性能与交互缺陷。覆盖住院/门诊病人列表与执行项目明细表的 pageSize 999 全量、column-auto-width 逐行测量、DfTippy 挂载即建 tippy 实例、standard+模拟滚动最差配置、df-dx-table action 列绑定 scroll updateDimensions 300ms 反向回写 scrollLeft 与 column-rendering-mode=\"virtual\" 跨列分页回弹双根因及 detachActionScrollUpdateDimensions 解绑模式，视频帧差分定位滚动主区与 scrollLeft setter 抓栈/同页 A/B 排查方法，以及 FPS 改前/改后对比测量配方与 headless/RAF 停帧、dx-datagrid-headers 选择器坑。触发词：滚动卡顿、滚动慢、掉帧、横向滚动抽抽、滚动条回弹、scrollLeft 回写、df-dx-table action 列、updateDimensions、column-rendering-mode=\"standard\"、detachActionScrollUpdateDimensions、虚拟滚动、FPS、性能对比测量、headless、zyHuaJiaBingRenLb、zyHuaJiaMingXi、mzHuaJiaMingXi4ZhiXingXm、zyHuaJiaMingXi4ZhiXingXm、df-patient-info-popover、DfTippy、DFHIS-32925、海宁皮城。",
+      "refsOut": [
+        "devextreme-diagnostics",
+        "dfhis-devextreme-keepalive-mosaic",
+        "dfhis-dx-table-focused-operation",
+        "dfhis-frontend-scroll-boundaries",
+        "dfhis-yiji-huajia-taocan",
+        "dfhis-yiji-patient-group-pagination"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-yiji-huajia-taocan",
+      "layer": "L2-HIS",
+      "lines": 100,
+      "isRedirect": false,
+      "description": "DFHIS 医技划价（df-web-yijigl）「套餐」入口与套用链路口径。用于门诊/住院划价增加或排查套餐按钮、套餐弹窗套用后不生效、taoYongHandler 事件、shouFeiTc/护理费用组套、df-web-zhushujugl 跨应用回调、门诊与住院 tab 同时挂载导致事件串台，以及 zhuYuanFeiYongLr/menZhenFeiYongLr 套餐开立能力差异。触发词：医技划价套餐、住院划价套餐按钮、套餐套用、套餐明细落错页、套餐窗口空白、检查划价与医技划价串台、taoYongHandler、taoCanKaiLi、shouFeiTc、护理费用组套、DFHIS-32958。",
+      "refsOut": [
+        "dfhis-e2e-reuse",
+        "dfhis-yiji-huajia-bufei-lie",
+        "dfhis-yiji-huajia-bulufei-moren",
+        "dfhis-yiji-huajia-scroll-performance",
+        "dfhis-yiji-huajia-weicai-shuliang-sanyuan"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-yiji-huajia-weicai-shuliang-sanyuan",
+      "layer": "L2-HIS",
+      "lines": 37,
+      "isRedirect": false,
+      "description": "诊断 DFHIS 医技管理住院划价\"医嘱执行数量与收费项目列表卫材数量不一致\"类缺陷时使用。覆盖三源数量口径（yiciyl/fy.shuLiang/收费库净额）、saveYiZhuFy 费用行并发守卫、医嘱复核链路绕过 31315 守卫、秒级 xiuGaiSj 比较、站点\"缺陷+程序未更新叠加\"结论模式。来源 DFHIS-32668（2026-09-30 南阳南石）＋DFHIS-31315（2024 昌吉）。触发词：卫材数量不一致、医嘱执行数量 收费项目列表、yiciyl、yz_bingrenyzfy、费用行并发、医嘱复核 覆盖、已被他人修改。",
+      "refsOut": [
+        "dfhis-weicai-faliao-auto-execute",
+        "dfhis-weicai-zero-billing",
+        "dfhis-yiji-jin-xian-xianshi",
+        "dfhis-yiji-patient-group-pagination",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-yiji-jin-xian-xianshi",
+      "layer": "L2-HIS",
+      "lines": 31,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 医技划价门诊里无给药方式费用的西药成药仅显示行，以及执行/取消执行后状态列不刷新。覆盖按天计费后多组输液只有一组有费用、给药执行科室、主药归组、jinXianXianShiBz、类型显示药品、zhuangTaiMc 与 menZhenZtMc。触发词：医技划价看不到输液、给药方式没有费用、仅显示、jinXianXianShiBz、执行后状态不刷新、取消执行成功状态不变、DFHIS-32657。",
+      "refsOut": [
+        "dfhis-grid-row-watch-batch-stale-ui",
+        "dfhis-shuye-execution-sync"
+      ],
+      "refsIn": 9
+    },
+    {
+      "name": "dfhis-yiji-patient-group-pagination",
+      "layer": "L2-HIS",
+      "lines": 40,
+      "isRedirect": false,
+      "description": "设计、修改或评审 DFHIS 医技管理检查划价、检验执行的患者列表分页、分组键、组内申请单完整性与就诊身份保真。用于 df-web-yijigl、df-bff-lingchuanggy、df-mic-shengqingdan 及共享 df-his-api 相关改动。",
+      "refsOut": [
+        "dfhis-yiji-huajia-bulufei-moren",
+        "dfhis-yiji-huajia-scroll-performance",
+        "dfhis-yiji-jin-xian-xianshi"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "dfhis-yizhu-kaili",
+      "layer": "L2-HIS",
+      "lines": 461,
+      "isRedirect": false,
+      "description": "DFHIS 住院医生站医嘱开立（yiZhuKaiLi，df-web-zhuyuanysz / df-mic-lc-zhuyuan）核心链路口径与改动铁律。用于开立/编辑/保存/删除医嘱、医嘱费用（bingRenYzFyList）、药品/辅药/给药方式、诊疗医嘱、成组医嘱（zuHao/主辅药）、皮试、医嘱提交等任何医嘱开立相关改动；也用于医嘱开立页签打开慢/白屏/性能优化（打开链路并行化已落地 DFHIS-32938 勿回退、DFHIS-29241 历史优化勿重做、YiZhuKaiLi 必须同步 import 陷阱）；含\"改动必须编写测试用例\"硬性规则、医嘱费用 dtoState 状态机与重复计费防护（洛宁 8.11 事故根因）、交付前强制校验场景矩阵；以及复制医嘱编辑勾选自费/加急标识不刷新（复制链清零/New 重建行绕过同步/费用控制尾部覆盖三层根因 + 费用控制空数组静默中断显性化，DFHIS-33150）与 RC 线全量套件既有失败漂移判别；以及卫材/药品开立单价与物品核销不一致（动态方案价 vs 属性接口字典价，DFHIS-32856）的三端覆盖口径；以及卫材保存/提交库存校验误报\"库存不足\"（父页面 checkKuCun 只取归属库房、漏实际二级库 kuCunYyId，与子表单 checkWeiCaiKuCun 优先链分裂，DFHIS-32995）的双字段及 UDI/SPD 显式选库口径、缺库存上下文回退传递；以及\"已复核医嘱 XX 字段不允许修改\"类编辑禁改需求（给药执行科室 geiYaoFsZhiXingKs 禁用矩阵 DFHIS-32981、formItemDisable *_inEdit、yiZhuZtEnum 双形态）；以及给药科室/执行科室跨院区候选过滤口径（参数\"住院医嘱_允许跨院区开立医嘱\"、inputs.js 科室半区联动放开、YUANQUID 严格相等、DFHIS-32317/zhiXingKsYuanQuFilter、现场跨院区异常四项取证归因，DFHIS-33009）；以及卫材选择后执行科室下拉空白（DFHIS-33293 初版 58dacc0a5 审核驳回、修正 db7d4c99d 复审通过、2c818f83d 补套餐同族类型失配：字典回参 kuCun1XxList/KUCUN1XXLIST 浅层大写契约与库存刷新，过滤回退不得绕过“不包含无库存”，名称补全不得静默换执行科室）。也用于右键合理用药点击无反应、审查结果弹窗、美康 Web/C# 回包分级（jinJiDj/jinJi）排障，以及 VTE 独立检验医嘱导入的组号与申请单关联（taoCan_jianYan）；以及输血/备血医嘱删除联动交叉配血检验医嘱（shuJuLy=22、已复核 2/3/4 名称提示阻断、未复核并入待删按 yiZhuId 去重、异常/插件失败不假成功、BFF 空撤销原因兜底，DFHIS-33230）；以及草药套用默认代煎的生效参数口径（只读“医嘱开立_草药代煎默认方式”，参数“医嘱开立_套用草药饮片医嘱默认代煎”无代码读取、配了不生效，现场与 199 表现不一致先比参数值再怀疑版本，DFHIS-33334）；以及护士站开立的医嘱在住院医生站医嘱开立、批量停止/提交/暂停/启用里仍显示或被误停（参数“医嘱开立_护士站开立卫材显示”、yz_bingrenyz.yingyongid 前两位 12、五处列表入口共用过滤纯函数、参数晚于列表返回的竞态，DFHIS-33343）；以及住院成组临时医嘱打印/续打顺序变动、主药被排至组尾（df-his-api mic-lc-zhuyuan-api LcZhuYuanUtil.yiZhuDySort 与界面 RefreshGridViewInfo 对齐、整组共用组首主医嘱顺序号 + fuYiZiD 空优先 + yiZhuId 兜底，DFHIS-33353）。",
+      "refsOut": [
+        "dfhis-consultation-orders",
+        "dfhis-devextreme-context-menu-clip",
+        "dfhis-e2e-reuse",
+        "dfhis-frontend-async-loading",
+        "dfhis-guominshi-luru",
+        "dfhis-reopen-lessons",
+        "dfhis-rule-cache-consistency",
+        "dfhis-shared-api-contract",
+        "dfhis-tuiyao-qingling-chain",
+        "dfhis-zhuyuanhsz-haocai-kucun-tishi",
+        "his-release-merge",
+        "his-workflow-harness"
+      ],
+      "refsIn": 27
+    },
+    {
+      "name": "dfhis-yizhu-zhixing-chaxun-moshi",
+      "layer": "L2-HIS",
+      "lines": 91,
+      "isRedirect": false,
+      "description": "DFHIS 住院医嘱执行/病区护士站医嘱查询的科室范围口径与【医嘱执行_医嘱查询模式】参数（0/1/2），以及【医嘱开立_用药科室使用方式】门控。用于医嘱执行列表漏查、按执行科室或给药执行科室查询、当前病区对应科室、扩展查询模式、参数说明 SQL 维护、模式 0/1/2 回归（df-mic-lc-zhuyuan YiZhuZxDslRepositoryImpl）；也覆盖首次执行标志 shoucizx 与领药位 zhiXingFl 位语义、长嘱首次执行后再次产生的执行医嘱显示异常、长嘱/持续医嘱展开重复标记首次执行、首次执行过滤参数、DFHIS-31015/32913 回归链。",
+      "refsOut": [
+        "dfhis-canshu-getlist-cache",
+        "dfhis-java-unit-test-guide",
+        "dfhis-yizhu-kaili"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-yuanqu-cross-campus-leak",
+      "layer": "L2-HIS",
+      "lines": 73,
+      "isRedirect": false,
+      "description": "诊断 DFHIS 多院区客户在 HIS 页面看到其他院区数据（就诊记录、手术记录串院区）时使用。覆盖前端漏传 yuanQuId、后端 populateQuanXianReq 只填查询权限不填院区、getJiuZhenXxByConditions 的可选院区过滤、门诊费用补录 menZhenFeiYongBl 同页双查询对照、补录页 13/27/1/2 四类入口与 shouShuDanId 外部入口、手术查询无院区参数时的改法边界、Node 直跑真实 handleChange 的诊断验证。触发词：其他院区、跨院区、院区过滤、yuanQuId、门诊费用补录、选择接诊病人、就诊记录串院区、能搜出别的院区、laiYuan=27、shouShuDanId。",
+      "refsOut": [
+        "dfhis-bingan-yuanqu-query-pattern",
+        "dfhis-yiji-huajia-bulufei-moren",
+        "dfhis-yiji-jin-xian-xianshi",
+        "dfhis-yizhu-kaili",
+        "ygt"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-yujian-bingzhong",
+      "layer": "L2-HIS",
+      "lines": 60,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 急诊预检分诊（df-web-pishisy /apps/27）在预检报告、门诊病人列表、门诊病历上的展示与页面可用性。覆盖病种标签、预检等级文案、组织属性第 31 位急诊分诊科室、作废标记和颜色、无权限提示后整页锁死/遮罩范围与职工等级校验口径、读卡切换病人后体征/主诉被上一位病人顶替、新旧版预检报告（yuJianBaoGao / yuJianBaoGaoNew）识别。触发词：预检病种、胸痛标签、预检自费标识、特殊标识、医嘱自费状态锁定、急诊分诊科室、预检等级、分诊科室院区、分诊去向、无权限无法修改、整页无法点击、cannotEdit、职工等级、预检分诊体征默认显示、读卡后体征有值、体征带出上一位病人、门诊体征同步、DFHIS-32600、DFHIS-32677、DFHIS-32793、DFHIS-32796、DFHIS-32861。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-zhenjian-guahao",
+      "layer": "L2-HIS",
+      "lines": 46,
+      "isRedirect": false,
+      "description": "DFHIS 门诊医生站诊间挂号（诊间_代挂号模式参数）改造要点。用于诊间挂号、代挂号、快速建档自动挂号、挂号校验、男性不能挂女性专科、GuiZeYqGz/jiaoYan、daiGuaHao/daiGuaHaoV2/daiGuaHao4/daiGuaHao6、V1–V6 模式、诊间挂号不占号源、统一支付/院内账户诊间缴费、诊间挂号报「服务端错误」/businessStackTraces/orElseThrow 排障相关需求或排障。",
+      "refsOut": [
+        "dfhis-reopen-lessons",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-zhenjian-payment-shake",
+      "layer": "L2-HIS",
+      "lines": 49,
+      "isRedirect": false,
+      "description": "诊断或修改 DFHIS 门诊医生站诊间支付弹窗晃动、费用主从表高度来回变、血压超范围后弹窗出现滚动条。覆盖 df-zhen-jian-jie-suan 明细表 height auto、结算步剩余高度。触发词：诊间支付晃动、诊间结算晃、费用明细追高、血压红字撑出弹窗、zhen-jian-jie-suan。",
+      "refsOut": [
+        "dfhis-devextreme-keepalive-mosaic",
+        "dfhis-menzhenysz-frontend-map"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-zhushujugl-daoru-moban",
+      "layer": "L2-HIS",
+      "lines": 68,
+      "isRedirect": false,
+      "description": "DFHIS 主数据统一导入模板（GY_DAORUZDGL）与收费项目病案费用分类链路口径。用于收费项目模板导出/导入支持西医病案大类/小类、中医病案大类/小类，或排查统一导入缺列、导入不做业务校验、大小类关系错、\"其他\"/空值落库不一致、导入后详情不回显。触发词：收费项目导入、统一导入模板、GY_DAORUZDGL、gy_daoruzdgl、renYuanDr、bingAnFyDl、bingAnFyXl、病案费用大类、病案费用小类、病案费用分类、DFHIS-32847。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-shoufeixm-import-yizhuxm",
+        "dfhis-zhushujugl-zizhi",
+        "his-evidence-prompt-guide"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dfhis-zhushujugl-zizhi",
+      "layer": "L2-HIS",
+      "lines": 35,
+      "isRedirect": false,
+      "description": "开发或验证 DFHIS 主数据管理（df-web-zhushujugl）资质域（资质维护/资质发放/资质组）功能时使用，含本地 UI 验证配方与 mic-gy-jichufw 后端验证坑。覆盖 ziZhiZd/ziZhiFf/ziZhiPlFf 组件族、df-split-pane、手术级别过滤数据源判定、faFangZiZhiByQuery 批量发放、152 登录与 devDebug 子应用覆盖、总线喂菜单、坏测试排除。来源 DFHIS-32669/32670（2026-09-30 巩留医共体）。触发词：资质维护、资质发放、全部发放、ziZhiFf、手术准入 过滤、teShuSsBz、faFangZiZhiByQuery、主数据 本地UI验证、zhushujugl。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-ruke-yiliaozu-moren",
+        "dfhis-shared-api-contract"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "dfhis-zhuyuan-pishi-sync",
+      "layer": "L2-HIS",
+      "lines": 44,
+      "isRedirect": false,
+      "description": "DFHIS 住院病区护士站皮试结果录入、皮试批次号修改与同药品医嘱有效天数同步链路口径。用于皮试结果录入（piShiJgLr）、修改皮试批次号串改/联动其他医嘱、参数「医嘱处理_皮试结果录入同步相同药品有效天数」（piShiYiZhuYxTs）设为 0 仍同步或 1 天内同步近 48 小时超期医嘱、piShiJgTbYzId 同步绑定机制、piShiJieGuo.vue、df-mic-lc-zhuyuan YiZhuZxServiceImpl.piShiJgLr 相关需求或排障。来源 DFHIS-33344（2026-11-27，商南中医院）。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "dfhis-zhuyuanhsz-haocai-kucun-tishi",
+      "layer": "L2-HIS",
+      "lines": 52,
+      "isRedirect": false,
+      "description": "DFHIS 住院护士站「医嘱处理」开立耗材保存时误弹「库存不足」或提示库房名不对的链路口径。用于 df-web-zhuyuanhsz 的 YiZhuChuLi/YiZhuGuanLiVxe、GuanLiTable buildYiZhu 解析 kuCunYyId、ejk_keshidz（EJK_KeShiDz 二级库科室对照）缺行导致 fallback 用病区ID当库房ID、panDuanYaoPinKc 返回 dangQianKcSl=0、弹框固定取 ejkKsDzList[0].ejkMc 显示错误，\"开立耗材提示库存不足\"\"库房指向别的病区\"\"库存不足提示显示不正确\"类需求或排障时使用。来源 DFHIS-32850（2026-10-22，海宁皮城康复医院）。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-data-change-sql",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-menzhen-yuzhan-price-filter",
+        "dfhis-weicai-faliao-auto-execute",
+        "dfhis-yizhu-kaili",
+        "dfhis-zhuyuanysz-weicai-kucun-koujing"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "dfhis-zhuyuanysz-weicai-kucun-koujing",
+      "layer": "L2-HIS",
+      "lines": 12,
+      "isRedirect": true,
+      "description": "DFHIS 住院医生站卫材开立保存误报「库存不足」旧技能入口。已并入 dfhis-yizhu-kaili（2026-11-10）；遇到父子库存校验库房不同源、kuCunYyId、一科室多二级库、UDI/SPD 显式选库、DFHIS-32995/DFHIS-33003 时，读正本「卫材保存库存校验库房口径」节。",
+      "refsOut": [
+        "dfhis-yizhu-kaili",
+        "dfhis-zhuyuanhsz-haocai-kucun-tishi"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "dingtalk-group-notify",
+      "layer": "L1",
+      "lines": 88,
+      "isRedirect": false,
+      "description": "向钉钉群发送通知消息（自定义机器人 webhook）。用于 HIS 发版合并推送完成后必须发群通知的场景，也用于用户要求“发消息通知到群里”“合并完发钉钉”“推送后通知群”“发个群消息”“群里说一声”“at 某人/杜萍”等。含默认 webhook（东昉HIS智能体技术问答-代码提交助手）、合并通知内容规范、发送校验、@ 人限制（云效 userId 不能用于钉钉@）和失败处理。",
+      "refsOut": [
+        "his-release-merge",
+        "his-workflow-harness"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "gitlab-network-delivery",
+      "layer": "L1",
+      "lines": 167,
+      "isRedirect": false,
+      "description": "通用 GitLab 网络、认证、clone/fetch/push 恢复与安全交付。遇到 gitlab.df-mic.com 解析为 198.18.x.x、SSH Connection closed、HTTPS TLS/SSL unexpected EOF、Privoxy/代理失败、GitLab 无法访问或推送失败时使用；在本机已授权情况下切换 http://192.168.1.206/，复用 DFHIS Setup 凭据但禁止令牌进入 remote/argv/日志，执行显式 refspec、upstream 与远端 SHA 回读。适用于任意 GitLab 项目，不局限于某个 DFHIS 需求。",
+      "refsOut": [
+        "agent-credential-safety",
+        "dfhis-defect-triage-daily",
+        "his-release-merge",
+        "his-repo-change-inventory",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "his-agent-platform-architecture",
+      "layer": "L1",
+      "lines": 343,
+      "isRedirect": false,
+      "description": "设计、实现或审查 HIS 智能体平台、病历质控平台化、中央控制面、医院执行节点、HIS 应用凭据、产品能力授权、统一调用网关、初始化种子、硬编码配置、Trace 与审计、医院资料检索相关性门禁与引用归因时使用；覆盖单院临床数据边界、双层授权和 PHI 零落盘；含 HIS 智能化域覆盖口径（能回答/能执行/能分析决策）、his-ops/his-knowledge 域工具版本史与 199 MCP 目录缺列排障、注册型（外部地址）MCP 插件与「未下发/空版本」现场排障。",
+      "refsOut": [],
+      "refsIn": 4
+    },
+    {
+      "name": "his-agent-platform-turns",
+      "layer": "L1",
+      "lines": 432,
+      "isRedirect": false,
+      "description": "开发或运维 HIS 智能体平台（qc-ai 仓库 qc-server/qc-web-vue3/platform-server）。用于 qc-server assistant turns 协议开发与客户端工具目录、llm-replay fixture、ADR 编写、deepseek-harness 借鉴清单、qc-web-vue3 平台控制台移植、192.168.1.54 发布/升级/烟测/回滚、arm64 离线镜像包构建与现场升级、LLM 上游配置（DB ai_service_config 覆盖 env）、HIS 源码库智能体工具通道/患者绑定/AI 质控调用链/启动器对接、Electron 桌面 App 打包、以及向 HIS 团队仓库推送代码。",
+      "refsOut": [
+        "dfai-deploy",
+        "dfhis-qc-rule-mapping-scoring",
+        "dfhis-qc-rule-source-integrity",
+        "his-agent-platform-architecture",
+        "qc-ai-desktop-client",
+        "vision"
+      ],
+      "refsIn": 6
+    },
+    {
+      "name": "his-ai-release",
+      "layer": "L2-HIS",
+      "lines": 129,
+      "isRedirect": false,
+      "description": "Compile, test, package, publish, and verify the HIS AI assistant and its QC backend. Use when asked to rebuild/repackage/release HIS AI小助手, upload macOS or Windows installers to the download center, or perform the complete one-stop release flow. Server-only requests route to qc-ai-199-preprod for 3199/192.168.5.178, or qc-deploy for the production QC stack; they do not require rebuilding desktop installers.",
+      "refsOut": [
+        "qc-ai-199-preprod",
+        "qc-ai-kuerle-release",
+        "qc-deploy"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "his-deliver",
+      "layer": "L0",
+      "lines": 88,
+      "isRedirect": false,
+      "description": "在 Antigravity CLI（agy）中按多模型流水线交付云效需求（/his-deliver、his-deliver）：当前 Gemini 负责分析与验收合同，后台固定由 GLM-5.4 编码、Kimi 3.1 Pro 独立两轮评审，并校验真实网关回执与隔离沙箱测试证据。支持 doctor 环境自检、status 查询与 resume 断点接续。",
+      "refsOut": [
+        "his-workflow-harness",
+        "vision",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "his-evidence-prompt-guide",
+      "layer": "L0",
+      "lines": 78,
+      "isRedirect": false,
+      "description": "东昉 HIS/DFHIS 证据化质量层。任何提及 DFHIS-数字、ORIGIN-数字、云效工作项或 devops.aliyun.com/projex 链接，以及要求分析、修改、修复、实现、验证或交付 HIS/DFHIS 需求或缺陷的请求，都必须自动加载本技能；覆盖六维对照（角色、对象、流程、场景、规则、能力）、需求与缺陷同一骨架、一次完成少返工、证据分级、边界声明、失败处理与交付关门。与 yunxiao-requirement-archiver 及领域技能配合，不替代具体业务规则。",
+      "refsOut": [
+        "dfhis-data-change-sql",
+        "dfhis-reopen-lessons",
+        "his-mcp-knowledge",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 6
+    },
+    {
+      "name": "his-mcp-knowledge",
+      "layer": "L1",
+      "lines": 168,
+      "isRedirect": false,
+      "description": "通过 HIS MCP（192.168.1.10:9020，服务名 his-knowledge）给其他智能体用东昉 HIS 知识库。用于查表结构、标准事实卡、报表、Graphify 摘要和只读 SQL，也用于排查工具可见数与 allowlist 配置（knowledge-external 19 / knowledge 48 / 服务端全量 75）；禁止把 df-knowledge 当文件系统外接，禁止默认走 dfhis_agent_chat。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-mcp-knowledge-allowlist",
+        "his-agent-platform-architecture"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "his-qc-rule-integration",
+      "layer": "L2-QC",
+      "lines": 70,
+      "isRedirect": false,
+      "description": "对接HIS与qc-ai两库规则，执行院内配置导入、语义匹配、计分对照、版本校验、映射发布和回读；适用于新医院接入、规则变更及映射升级，不用于直接保存患者正式评分。",
+      "refsOut": [
+        "vision"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "his-release-merge",
+      "layer": "L1",
+      "lines": 779,
+      "isRedirect": false,
+      "description": "HIS 发版分支间按需求 cherry-pick 合并。用于根据钉钉/Excel 合并清单，把多个 HIS 服务或前端包的指定需求分支合并到 release/RC 分支；也用于用户口头指定单个需求合并到版本线、没有合并清单的请求（「feature-xxx 这个需要合并 15.3 分支」「代码合并到 16.1 分支上 提交推送」）——同属发布线合并交付，先加载本技能走全流程（隔离副本、只挑需求实际提交、按目标线验证、推后 ls-remote 回读、钉钉群通知），不当普通 git 快进/merge 处理；feature 分支快进进发布线还会把依赖升级等非需求提交一并带入（2026-10-21 DFHIS-32800 合 16.1 只做快进推送、未发群通知，补合 15.3 才走全流程）；必须先按服务分类、复制或克隆到隔离工作区，禁止直接修改原始仓库目录；合并推送成功后必须向钉钉群发送合并通知（见 dingtalk-group-notify）。当不能整体 merge 长生命周期分支、需要跨分支合并提交、发版合并、需求合并到 release、合并后发群通知时使用；也用于用户说\"合入 dev\"但需先核对 dev 是否为真实发版线（df-web-mobanbjq/df-mic-mobanku 的 dev 为 2022/2024 陈旧占位；医保线无目标 ref 时的 dev 例外口径）；以及\"先合后补表\"清单的等价性判定；也用于合并后复验漏合（原提交新增行命中率、import/export 链、多文件提交只落一部分）、冲突中断后续跑、清单全覆盖审计（未执行项误判已包含、cherry-pick 溯源解析、与参考发布线对照补漏）、Excel 原表双 sheet 回写（合并成功/合并失败）、集成分支 merge/* 推送后必须快进落地清单目标发布线（只推集成分支、目标线零提交会被用户在 GitLab 判为没合并；回答\"都推送了吗\"与发钉钉通知都以目标线远端 tip 为准）与执行/验收/静态复核多会话分工；也用于反向把发布线（SP19/SP20/15.3/16.1）整并回短生命周期的 feature 需求分支；以及缺陷 hotfix 已推但客户所在发布线仍带缺陷、需要把 hotfix 合入该线（先判该线是否接受 merge 合入）的场景；以及撤销已 cherry-pick 进多条发布线的 commit（同一改动各线 SHA 不同，须逐线定位并 revert，revert 冲突只删被撤特性、保留目标线后续演进）；也用于客户现场版本分支（如 release_2.15.3_hnxx_260122）为基线开发、同一缺陷并行覆盖多条发布线（SP19/SP20/15.3/16.1）的交付（每线独立 clone 与提交，推送直接回发布线；只推 hotfix 过程分支会被用户判为没做）；也用于现场模块停在主线旧提交（版本信息弹窗给出 SHA）、要求「单独拉分支」再把某单号修复合入的客户分支场景（以弹窗 SHA 为基线、按客户简称命名、旧基线上写死行号的测试适配、旧锁文件私有包下架导致无法本地构建）。按单号把缺陷修复合入发布线时，合并前必须先用云效工单「服务端变更/客户端变更/数据变更」三字段核对目标仓库与数据变更全集——hotfix 分支世系只是候选池，曾漏护士站前端被用户纠正（§0.3）。另含 RC 存量失败套件（他机绝对路径、断言未跟上已文档化契约）按用户要求本轮修掉、而不是推给原需求的口径，以及零冲突 pick 仍可能把目标线测试改红的判别。也用于大批量双线预检（等价判定链且须核文件清单覆盖、票号最终态缺口核对、清单分支在远端已删除时从源仓残留引用恢复或跨线补合、可复用预检脚本），以及同批的大批量执行（机器跑净 pick、冲突后余量标 BLOCKED 待执行、按仓分组解冲突、空提交按成因分类），以及乱序跨线 cherry-pick（先合修改提交、后合建文件提交）导致目标线文件静默缺中间改动须做终态树 diff 对齐；不适用于「十个原 agg 服务 → df-agg-service 的 15.3 单需求稀疏移植」，该场景改用共用技能 dfhis-agg-requirement-merge。",
+      "refsOut": [
+        "dfhis-agg-requirement-merge",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-java-unit-test-guide",
+        "dfhis-reopen-lessons",
+        "dfhis-shared-api-contract",
+        "dfhis-tuifei-shenqingdan-jifeibz",
+        "dfhis-vte-system",
+        "dingtalk-group-notify",
+        "gitlab-network-delivery",
+        "his-workflow-harness",
+        "his-workspace-batch-pull",
+        "requirement-delivery-flow",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 16
+    },
+    {
+      "name": "his-repo-change-inventory",
+      "layer": "L1",
+      "lines": 39,
+      "isRedirect": false,
+      "description": "盘点某需求（DFHIS-/ORIGIN- 编号）在本机跨了多少仓库、落在哪些分支、各提交多少次。用于用户说\"拉取最新的仓库代码，看看这个需求改了哪些仓库和分支，每个仓库提交了几次代码\"\"统计一下这次需求改了哪些仓\"\"哪些仓还没推送\"\"改动量盘点\"时；含本机两套代码位置（_git-cache 共享 clone + orca/workspaces 任务 worktree）的枚举与按 gitdir 去重、只 fetch 不 pull 的理由、净提交/原始提交双口径与 patch-id 去重、多条发布线 cherry-pick 重复的说明口径。",
+      "refsOut": [
+        "dfhis-vte-system",
+        "gitlab-network-delivery",
+        "his-release-merge",
+        "his-workspace-batch-pull"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "his-workflow-harness",
+      "layer": "L0",
+      "lines": 320,
+      "isRedirect": false,
+      "description": "Run deterministic, evidence-driven HIS and DFHIS verification and release workflows. Use for HIS repository intake, Node/JDK/package-manager selection, local builds, parameter-switched test path preparation & cache eviction/restore (--param / param-verify / param-prepare / param-restore via dfhis-company-environment), read-only database checks, Jenkins compilation, deployment commands, online smoke checks, release verification, qiankun/iframe E2E 排障（子应用挂载探测、弹窗 DOM 脱钩、导航重试、route 拦截差分验收）, or any request to carry a HIS change from code through environment validation. 也用于发布线构建失败的归因（先看 yarn install 日志的 404 再谈 node 版本；私服版本下架 vs node 版本的可复现证据清单，references/runtime-toolchain.md「发布线构建失败归因」节）。",
+      "refsOut": [
+        "dfhis-company-environment",
+        "dfhis-data-change-sql",
+        "dfhis-e2e-reuse",
+        "dfhis-java-unit-test-guide",
+        "dfhis-menzhenysz-frontend-map",
+        "dfhis-ui-test-delivery",
+        "dfhis-yizhu-kaili",
+        "his-release-merge",
+        "requirement-delivery-flow",
+        "ui-spec-review",
+        "ygt",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 39
+    },
+    {
+      "name": "his-workspace-batch-pull",
+      "layer": "L1",
+      "lines": 78,
+      "isRedirect": false,
+      "description": "HIS 多仓聚合工作区定时批量 git pull 更新（batch-pull-repos.sh）。用于执行 \"Every run, update the HIS multi-repository workspace\" 类定时任务、更新 dongfang/his 聚合代码目录、跑 his代码拉取 脚本、解读 Summary ok/failed/skipped/total 计数、定位失败仓库、处理 couldn't find remote ref 陈旧分支失败、untracked working tree files would be overwritten by merge 本地脏文件阻塞失败、Not possible to fast-forward 分叉失败（远端强推/历史重写，或本地独有提交与未提交改动）、\"does not appear to be a git repository\" 本地 bundle/路径 remote 失效失败、整轮几乎全部失败 ok=0 的全局连接故障（Connection closed by 198.18.x.x port 22、Could not read from remote repository）、单仓 HTTP remote 无非交互凭据失败（could not read Username terminal prompts disabled 切 SSH）、后台运行时完成通知退出码与脚本真实退出码不一致、用户授权后按“以服务端为准”清障（核查本地未推送新提交、备份对齐与重跑复测验收）时使用。",
+      "refsOut": [
+        "his-release-merge",
+        "his-repo-change-inventory"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "multi-agent-wave-dispatch",
+      "layer": "L0",
+      "lines": 144,
+      "isRedirect": false,
+      "description": "多智能体在同一仓库按波次并行开发时的派单纪律、总控监工纪律与只读审查工位方法。用于编排器把大需求拆给多工位并行编码、划分写集、裁定接口级契约归属、担任第N审查工位做事前/收工审查、编写验收矩阵与禁写完成清单、规划下一波分工、给空闲工位续派、处理回执断链与执行通道 429 限流、判定假活工位、收口后回归、工位交付物落盘自保（untracked 交付物被会话外清理无声删除）、禁写 git 索引/禁止回滚命令时回执前盘上复核、「有测试无实现」假交付判读时。触发词：审查工位、派单、写集、写集越界交付、字面授权、跨工位产物路径、SKIPPED-WAITING、波次、验收矩阵、禁写完成、事前审查、越界检查、worktree 巡查、收工对账、多工位并行、总控、空闲工位续派、回执补投、假活工位、收口后回归、worker_done 被拒收、429、交付物消失、sha256 回读、台账引用链、dispatch 归属校验、worker_identity_changed、派单误投、禁止回滚命令、工作区铁律、有测试无实现、回执前盘上复核、push 被拒、non-fast-forward、远端分支被重写、纯子集历史、派单书 HEAD 过时、cherry-pick 到远端 tip。",
+      "refsOut": [
+        "dfhis-vte-system",
+        "his-evidence-prompt-guide",
+        "qc-ai-199-preprod",
+        "qc-ai-vte-rules",
+        "requirement-delivery-flow",
+        "vision"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "qc-ai-199-preprod",
+      "layer": "L2-QC",
+      "lines": 472,
+      "isRedirect": false,
+      "description": "qc-ai 的 192.168.1.54:3199 预生产与 192.168.5.178（DF-5178）镜像构建、发布、回滚、Compose持久化和镜像包交付流程；用于“发布最新镜像到3199”“5.178也更新”“两套环境同步发布”。同时提供199实连PG识别、ETL/外部视图边界（文书对象回读率低、文书越多越易整例 `BATCH_ETL_MATERIAL_INCOMPLETE`、B/C 类选真实患者前先验对象可读）、批量质控连环失败四根因（遗留 systemd ETL timer 盲区、worker 泛化终态码、ETL_VTE 表合同两侧漂移、评估层 transport 回退 legacy）、HIS 状态轮询 409 `HIS_QC_ETL_MATERIAL_INCOMPLETE`（页面停在「后台处理中」，新回执未透传结果校验，ee80dcc1；同日续修复用状态 partial receipt 被当完整回执、补采完整性回执缺失或身份不匹配、完整冻结回执快速取用，9ef30c72）、批量质控材料不完整按就诊级 fail 隔离与字段预检 manifest 校验按回执声明域（catalog-scoped sync 的有意裁剪不再误报 `SOURCE_MANIFEST_SNAPSHOT_MISMATCH`，e2a8d5b6）、his-ops 与 df-his-mcp（原 his-knowledge 已下线返回 404；含 qc199-df-his-mcp Bearer 服务令牌隔离、locked visit_id 锁界防篡改、MCP_RESULT_SCOPE 受保护键重写与 199 BFF 兜底）发布与现场排障，以及库尔勒现场（172.21.43.0/24，经 119.3.123.58 Windows 跳板 +2288/RDP 7470）ARM64 离线镜像包构建与交付通道（含 Windows SFTP /C:/ 路径坑、现场网络断点）。VTE worker 日志为空／Docker unhealthy 的只读取证（pg_stat_activity 双采样、轮询活动与任务成功分开判定）；VTE producer 回执断言（`assert_producer_receipt` / G-B1）；ACL 属主通道（q199.sh df_waibujk vs q199w.sh df_zhushuju）、REVOKE 需属主账号、错库 0 行不等于对象不存在、152 无 medqc 目标库、嵌套 SSH $var 本地提前展开、凭据走 SSH stdin 不入 argv；HIS 199 发布前核对实际 K8s 集群与 Nacos 发现源（同名 context 不代表同集群，1.54 默认 kubectl 曾指向 152）；HIS 侧跨 schema 读授权三件套（表 SELECT + schema USAGE + 视图 SELECT）；生产8001/3002和桌面安装包走各自专项技能；199 门户侧连通性与门户事实（BFF/mic NodePort 9015/9041 本机不可达、探针只走门户 8015→网关 9000、VTE 菜单与 152 同号同形且已开通 82020001/2/3、gy_yingyong 820102 停用致门户下拉无 VTE 应用需直跳 /apps/82/、199 VTE 前端为陈旧占位构建、查菜单须用 df_zhushuju 通道）。",
+      "refsOut": [
+        "dfhis-canshu-getlist-cache",
+        "dfhis-company-environment",
+        "dfhis-qc-rule-mapping-scoring",
+        "dfhis-qc-rule-source-integrity",
+        "his-agent-platform-architecture",
+        "his-agent-platform-turns",
+        "qc-ai-desktop-client",
+        "qc-ai-evidence-fidelity",
+        "qc-ai-his-naming-normalization",
+        "qc-ai-kuerle-release",
+        "qc-ai-vte-review-station",
+        "qc-ai-vte-rules",
+        "vision"
+      ],
+      "refsIn": 17
+    },
+    {
+      "name": "qc-ai-client-release",
+      "layer": "L2-QC",
+      "lines": 75,
+      "isRedirect": false,
+      "description": "qc-ai HIS 智能体桌面客户端的自动更新管线与平台化发布。用于 electron-updater 下载停滞/无进度排障、手写 latest.yml/latest-mac.yml feed、版本号规则、mac 通道 ad-hoc 构建；以及平台控制台「客户端发布」（上传/发布/灰度 stable-beta/下载统计/节点下发/种子镜像导入）的链路口径与部署坑。触发词：检查更新、下载进度不显示、正在后台下载、客户端发布、灰度、latest.yml、update feed、客户端上传更新功能。桌面端本地构建/打包/安装排障见 [[qc-ai-desktop-client]]。",
+      "refsOut": [
+        "his-ai-release",
+        "qc-ai-desktop-client"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "qc-ai-deployment-sizing",
+      "layer": "L2-QC",
+      "lines": 72,
+      "isRedirect": false,
+      "description": "qc-ai（智能病历质控平台）新医院/新环境部署的服务器容量规划与配置清单。用于“部署 qc-ai 大概要什么配置”“50 人并发用多大机器”“整理一份简洁的服务器配置清单”“做一份可分享的配置清单页面”“磁盘多大够”“要不要 GPU”“PG 连接数/uvicorn worker 怎么配”。含单机 Compose 组件与端口、50 并发 16 vCPU/32 GB 基线、worker×连接池换算、磁盘 2 TB 口径（2026-11-18 用户定稿）、交付形态（终端表格 + 单文件 HTML 页）与“估算不是压测结论”的边界表述。不含具体环境发布（现场发布走 qc-deploy / qc-ai-199-preprod / qc-ai-kuerle-release；新医院离线首装走 qc-ai-hospital-first-install）。",
+      "refsOut": [
+        "qc-ai-199-preprod",
+        "qc-ai-desktop-client",
+        "qc-ai-hospital-first-install",
+        "qc-ai-kuerle-release",
+        "qc-deploy"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "qc-ai-desktop-client",
+      "layer": "L2-QC",
+      "lines": 546,
+      "isRedirect": false,
+      "description": "qc-ai 桌面客户端（code-qc-client-vue3 / HIS智能体助手，Electron）本地构建、打包、安装与运行排障。用于 mac 上 App 被系统杀/闪退/exit 137/Gatekeeper AMFI 拦截、安装包环境装错（外网 vs 192.168.1.54 内网）、prod 包直连报 401（X-QC-Client-Key 集成密钥口径）、直连鉴权三层链 400/403（X-Platform-App-Id/X-Hospital-Id）、qcClientEnv 烧录环境与演练包、医院专属 Windows 安装包（hospital-packs/dist:hospital）、electron-builder 打 DMG/目录包、asar extract-file 校验内嵌配置、1.10 下载中心手工发布（latest.json）、品牌图标可配置（render-app-icons.js/signAndEditExecutable:false）、本地测试桥端口 17888。electron-updater 更新管线与平台「客户端发布」/灰度/feed 链路正本在 qc-ai-client-release，勿在本技能找发布细节。门诊推荐诊断必须同一张卡同时给出西医 ICD 和中医病名加证候，只有「只给出中医诊断」或「不要推荐西医」才只出中医。",
+      "refsOut": [
+        "dfhis-menzhenysz-frontend-map",
+        "his-agent-platform-turns",
+        "qc-ai-199-preprod",
+        "qc-ai-client-release",
+        "qc-ai-evidence-locator",
+        "qc-ai-unified-catalog",
+        "vision",
+        "ygt"
+      ],
+      "refsIn": 11
+    },
+    {
+      "name": "qc-ai-evidence-fidelity",
+      "layer": "L2-QC",
+      "lines": 160,
+      "isRedirect": false,
+      "description": "qc-ai 病案质控证据链完整性与原生语义保真口径（2026-10-26 qc-evidence 发布多轮返工提炼）。设计、修改、评审或排障 qc-server/medqc-etl 的质控证据抽取与消费、质控问题原文定位时使用：reviewed source facts、临界值/诊断/手术证据、门诊勾选框、共享绑定义书、签名与提交时钟、LLM 质控漏项重试、ETL-only 规则集成与本地规则目录、external_views_v2 透传视图与队列别名、elementCode/Name/Path 锚点解析与 qc-problem-locate IPC；也覆盖病历生成 HIS 模板字段语义契约（字段 code 随机不可信、按 display_name 映射临床语义、legacy 现病史_出院变体、字段回填）。触发词：质控证据、证据不完整、布尔推断、原生语义、时钟精度、勾选框、绑定义书、规则目录重复、qri_external、缺证零行、定位原文、问题定位、锚点、elementCode、qc-problem-locate、历史问题 title-only 定位、住院 df-web-zhuyuanysz 定位线、savedNavigation、已保存文书导航、patient bridge、患者桥、moBanLx、文书类型码、outpatient_record、LOCATE_DOCUMENT_MISMATCH、定位选不中文书、病历生成、模板字段语义、字段回填、现病史_出院、合同无效、整单被拒、validateAssessments、等了半天没有结果、首页字段扣分、BFF 验收。本技能为**完整口径**；定位 IPC 契约（`qc.evidence.locate.local` / `qc-problem-locate`）速查见 `qc-ai-evidence-locator`。",
+      "refsOut": [
+        "his-evidence-prompt-guide",
+        "qc-ai-199-preprod",
+        "qc-ai-desktop-client",
+        "qc-ai-evidence-locator",
+        "vision"
+      ],
+      "refsIn": 4
+    },
+    {
+      "name": "qc-ai-evidence-locator",
+      "layer": "L2-QC",
+      "lines": 60,
+      "isRedirect": false,
+      "description": "qc-ai 质控问题→HIS 原生病历原文定位契约（his-qc-local-locate.v1 / qc.evidence.locate.local / qc-problem-locate IPC）。用于医生点击质控问题定位原文、title-only 历史问题定位、定位被拒（HIS_QC_LOCATE_*、HIS_QC_EVIDENCE_INVALID、STALE_PATIENT_CONTEXT）、住院定位丢在途请求、定位到别的患者、原生文书类型代码不匹配、服务端证据锚点解析（element_anchors、excerptAnchor、问题挂原生模板锚点、未知节不造锚 fail-closed）、code-qc-client-vue3 与 df-web-zhuyuanysz/menzhenysz 的 dfai* 定位服务联调或新增定位能力时使用。本技能是**定位 IPC 契约速查**；证据抽取与原生语义保真的完整口径见 `qc-ai-evidence-fidelity`，改动定位契约须两处同步。",
+      "refsOut": [
+        "dfhis-cross-app-patient-context",
+        "qc-ai-199-preprod",
+        "qc-ai-desktop-client",
+        "qc-ai-evidence-fidelity"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "qc-ai-his-naming-normalization",
+      "layer": "L2-QC",
+      "lines": 81,
+      "isRedirect": false,
+      "description": "qc-ai 侧医院命名归一匹配契约：HIS 动态模板字段语义角色解析（display_name 优先于内部 name、字段 code/模板 ID 不可依赖、出院记录 legacy 模板「手术内容/病理诊断」重指派三守卫）、⟦DFNODE⟧ 结构占位回填契约（编辑器整批拒绝、不可修复回退结构模板不猜）、统一目录按临床名变体召回（剥离检查/检验/测定/检测/试验/分析尾部后缀 + X线摄影成像词序重排）、语音医嘱推荐类别白名单（order_options.categories fail-closed、lab/exam 划分、血常规与CRP归lab）与项目身份等价（非药品规范化后全等非子串、药品只认目录行自身别名、当前处方以本轮 prescription.list 实时为准）。也用于一键智能匹配、默认提示词升级与模型辅助文书用途分类。用于改 medical_record_generation_service 模板字段契约、his_template_semantic_contract / his_template_structure_contract、catalog_search_service 目录召回、assistant_turn_service 医嘱推荐/投影回填，或排查病历生成字段内容串位/留空/编造、目录召回为空、医嘱推荐越类/错类/错项回填类问题。",
+      "refsOut": [
+        "dfhis-bingli-course-locate",
+        "qc-ai-199-preprod"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "qc-ai-hospital-first-install",
+      "layer": "L2-QC",
+      "lines": 97,
+      "isRedirect": false,
+      "description": "qc-ai 新医院离线包首装与 HIS 侧部署的三坑根治、官方打包工具链（deploy/offline-hospital/build_hospital_bundle.py、issue_license.py、qc-offline.sh、authorize-offline.sh、verify_bundle.sh、deploy/package_image_release.py）和跨平台向导安装器（deploy/installer-app / qc-installer）。用于新医院安装/首装/离线包现场部署、qc-offline.sh、install-offline.sh、his-init.sh（--init-his-vte、VTE 院区/租户码自动探测、MinIO 桶自动回填排除 DCMB、[5/5] ETL 契约与 VTE manifest 预检及旧 etl.sh 参数透传兼容）、deploy-his-side.sh、070_widen_etl_target_text、ETL 全量被 VTE_SOURCE_VIEW_MISSING 整轮阻断、逐表 permission denied for table（HIS 后建表漏授权与 schema 内混有非当前属主对象）、value too long for type character varying（目标表列宽不够）、首装命名卷 UID 10001 权限不足（secret-init 修正 qc_logs/qc_uploads/etl_logs/etl_run）、扩展视图裸 DROP/CREATE VIEW 与 VTE 种子 01b/07 重跑幂等（ON CONFLICT DO NOTHING、jsonb_typeof='object' 兜底）、默认初始管理员密码 INITIAL_ADMIN_PASSWORD 与 bootstrap-admin-credentials.txt 清卷刷新、内置 df-his-mcp 离线首装编排与 app-init 自动注册发布（BUILTIN_HIS_MCP_ENABLED、DF_HIS_MCP_ALLOW_LOCAL_GATEWAY、旧 Java 镜像卡死 app-init/qc-web、旧 secrets 卷缺服务令牌）、ETL_VTE_ENABLED 开关怎么定、已采购 VTE 新医院的 his-vte-init-manifest.json 先于 his-init.sh 执行顺序、客户端集成认证/License 读取 401（QC_CLIENT_INTEGRATION_KEY）、安装包默认地址漏端口、migrate_runner.py 与 qc-installer 迁移执行器 BEGIN/COMMIT 事务块 25P02（current transaction is aborted）逐句幂等重放（image-release-executor 仍缺重放）及现场规则集成、docker exec 看不到 entrypoint export、to_regclass 必须带 schema、qc-installer 独立 HIS/VTE 初始化（/api/jobs/his-init、initHisVte）及升级模式无 bootstrap-admin-credentials.txt 透传 QC_ADMIN_USER/QC_ADMIN_PASSWORD 与非 VTE MinIO 配置外提、升级包 his-scripts.tar 与 df-his-mcp 4 服务纳入后和 platform-server 白名单双分叉（缺 --df-his-mcp 触发 partial 静默丢 medqc-migrations.tar 须加 --auto-medqc-migrations、--no-his-scripts）、容器内 image-release-executor 相对 bind mount 须透传 --project-directory、现场 Web 终端贴长 heredoc 丢字符等场景。容量规划走 qc-ai-deployment-sizing；库尔勒现场发布走 qc-ai-kuerle-release；Windows 客户端专属包走 qc-ai-desktop-client。2026-11-27 已并入原 ~/.gemini/skills/qc-ai-offline-hospital-delivery，为其唯一正本。",
+      "refsOut": [
+        "qc-ai-199-preprod",
+        "qc-ai-deployment-sizing",
+        "qc-ai-desktop-client",
+        "qc-ai-kuerle-release",
+        "qc-ai-vte-rules"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "qc-ai-hospital-license-chain",
+      "layer": "L2-QC",
+      "lines": 45,
+      "isRedirect": false,
+      "description": "qc-ai 医院授权全链路——199(3199) 导出授权申请 → 1.10:18790 厂商授权控制台签发 .lic → 3199 导入续期。用于 license/授权/.lic/签发/续期/授权控制台/授权台账/enable_vte 产品开关/machine_code/deployment_id 相关的开发、排障与续期操作。",
+      "refsOut": [
+        "qc-ai-199-preprod"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "qc-ai-kuerle-release",
+      "layer": "L2-QC",
+      "lines": 78,
+      "isRedirect": false,
+      "description": "发布、升级、回滚和验收新疆库尔勒医共体 HIS 智能体平台（172.21.43.50，ARM64）及独立七镜像离线包。用于“发布/更新库尔勒”“库尔勒 ARM64 镜像包”“119.3.123.58 跳板”“病历生成来源过多/173项”“门诊/住院质控或文书范围错误”“模型 TRANSPORT/事件循环”“核对线上是否已更新”。含线上切换、父子文书映射、模型客户端生命周期、按用途来源修复、Compose 持久化和七镜像回读；不用于 3199/5.178 通用发布、VTE、首页质控、APG 或桌面客户端发布。",
+      "refsOut": [
+        "dfhis-qc-rule-source-integrity",
+        "his-qc-rule-integration",
+        "qc-ai-199-preprod",
+        "qc-ai-deployment-sizing",
+        "qc-ai-evidence-fidelity",
+        "vision"
+      ],
+      "refsIn": 6
+    },
+    {
+      "name": "qc-ai-record-context-budget",
+      "layer": "L2-QC",
+      "lines": 87,
+      "isRedirect": false,
+      "description": "病历生成（record generation）prompt 上下文组成、截断口径与预算判据，以及\"正文为空只有标题＋病历生成中断\"的排障（2026-11-06 根治已落地：修复后若后端日志\"病历生成成功\"但页面仍弹\"生成中断\"，问题已移到前端结果映射阶段，勿再回头查预算）。评估\"病历生成丢了多少依据\"或能否换小上下文模型（千问 2.5 70B / 30K / qwen 语境窗口）时使用；含调 LOCAL_LLM_MAX_TOKENS、DEFAULT_MAX_TOKENS、做上下文预算器的落点。触发词：病历生成中断、只有标题、病程记录生成失败、病历生成上下文、prompt 长度、丢依据、30K、千问、小上下文模型、token 预算、max_tokens 下调、上下文预算器、来源二次注入、生成成功但页面中断。",
+      "refsOut": [
+        "qc-ai-desktop-client",
+        "qc-ai-evidence-fidelity",
+        "qc-ai-kuerle-release"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "qc-ai-unified-catalog",
+      "layer": "L2-QC",
+      "lines": 55,
+      "isRedirect": false,
+      "description": "qc-ai 统一开单目录（medqc_catalog_item / catalog.match）的数据管线、召回与身份口径。用于助手开单/医嘱推荐、catalog.match 召回 0 行或召回错行、检验与影像类别错分（血常规被归 exam）、X 线/检验项目名称对不上、医院专属目录命名差异、目录数据修复后不生效、medqc-etl 目录字典任务（dict_drug/lab/exam/treatment/material/diagnosis）排障、推荐卡片 item_id 校验被剔除等场景。",
+      "refsOut": [
+        "qc-ai-199-preprod",
+        "qc-ai-desktop-client"
+      ],
+      "refsIn": 1
+    },
+    {
+      "name": "qc-ai-voice-diarization",
+      "layer": "L2-QC",
+      "lines": 64,
+      "isRedirect": false,
+      "description": "qc-ai 门诊语音病历 ASR 说话人分离（s2s pyannote/Whisper）：Web 端与桌面端双遍方案均已落地（桌面 0a37afc 开关 + a125da8 录音双遍重转/并行归档），含实现坑与剩余第 2~6 步路线。用于排查\"分离无响应/标签丢失\"或继续做 LLM 角色/声纹/双声道时。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "qc-ai-vte-review-station",
+      "layer": "L2-QC",
+      "lines": 191,
+      "isRedirect": false,
+      "description": "DFHIS-32963 VTE 多工位开发的第五审查工位（只读总审/质量门）工作法。用于担任工位5 做只读审查、收工对账、Gate 验收报告、下一波派单建议、CSV/台账状态核对、写集越界检查、钉钉完成播报判定时使用；覆盖回报双段制（先发 status 全文再发 worker_done 三句摘要）、完成宣称红线（代码交付≠部署完成、dry-run≠已执行、外部门禁未闭合不可发完成播报）、台账证据双向过期须回核实代码、跨仓契约巡检与合并态审查、门禁登记刷新与巡检/稽核双跑、非生产实执授权与对外发送通道、W75 四档验收基线（REAL_CLOSED/FRONTEND_ONLY/MOCK_ONLY/CONTRACT_ONLY）、目标库推导链与「表存在≠指标可发布」。触发词：工位5、第五审查工位、只读审查、收工对账、派单建议、写集越界、GATE_A_ACCEPTANCE、FINAL_WAVE_AUDIT、EXTERNAL_GATE_REGISTER、check_vte_crossrepo_contract、audit_vte_evidence_claims、vte_gate_patrol、worker_done、钉钉完成播报、门禁巡检、W75 四档验收、REAL_CLOSED、表不存在、目标库推导链、表存在≠指标可发布、可发布性门禁、publishability。",
+      "refsOut": [
+        "multi-agent-wave-dispatch",
+        "qc-ai-199-preprod",
+        "qc-ai-vte-rules"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "qc-ai-vte-rules",
+      "layer": "L2-QC",
+      "lines": 441,
+      "isRedirect": false,
+      "description": "DFHIS-32963 VTE 评分规则与执行域的归属分工、鉴权口径、执行栈与排障路径。用于 VTE 规则维护界面归属（df-web-vte 系统82 ↔ qc-ai 平台分工）、HIS 调 qc-ai 无共享密钥（仅 X-Operator-Id/Role/Hospital-Id 头）、exec_type=sql/json/llm 执行引擎与 exec_mode 判定、试跑四态（命中/未命中/数据不足/不适用NA）、规则 SQL 表映射（mr_disease/mr_operation）、qc_rule_exec_config/qc_rule_sys/vte_qc_worker 落库形态、VTE 入口不可见三连排查、152 vte_* 表与 medqc 落地表现状、RLS/domain_scope 隔离、is_enabled 未启用导致全量 0 条假通过、21 项指标 SQL 状态与派生修复、医院阈值缺失 NO_DATA、成熟队列分母与 observation_cutoff_at 口径裁决（W95/W97/W103）、工作台九端点 VTE_WORKBENCH_READ_UNAVAILABLE 根因=df_bingli 数据源账号缺 vte_% 表授权（pg_stat_activity+has_table_privilege 排障、按表属主分通道 GRANT、读响应防泄漏契约）。触发词：VTE、vte_rule、biz_domain=VTE、enable_vte、vte_guizebd、规则管理、na_hits、qc_rule_exec_config、vte_sql_compiler、vte_qc_worker、qc-server/.venv、apply_migrations.sh、-k vte 回归汇总行、无关 ETL 用例判读、ResponseMessage 解包、encounterRef 映射、VTE_WORKBENCH_MISSING_VISIT、vte_chufagz、vte_pgshiji、vte_trigger_config_source、触发规则配置、NO_TIMING_ROW、W96、W104、时机时限派生、df_yiliaogl 越层、指标 recompute、recompute_indicators、SQL_ERROR、SOURCE_UNBUILT、NO_DATA、vte_indicator_dict、指标字典、W95、W97、indicator_parameters、宽分母窄分母、authProvider、getAuthorization、qiankun 挂载鉴权转发、apiBase、/api/<服务名> 路径形态、winbff-binglizk、lc-binglizk 差分、懒加载 chunk 校验、MethodArgumentNotValidException、NET-SENT、W100、W101、CHECK 约束加宽、ck_vte_pgrz_lx、vte_pgrz、约束名不符、23514、迁移回滚验证、W103、VTE_WORKBENCH_READ_UNAVAILABLE、df_bingli 数据源、has_table_privilege、GRANT 授权矩阵、run_152_owner、响应防泄漏、JdbcVteWorkbenchReadRepository；199 门户真实端点探针（门户→网关链路、apiBase 未解析不得中止、前缀扫描+actuator 对照组、ROUTE-ABSENT 判定词表、看门狗预算、跨环境证据标注、门户直跳 /apps/82/）；VTE 外部视图与 ETL 租户/院区双语义、ETL_VTE_SOURCE_CAMPUS_ID、VTE_SOURCE_HOSPITAL_CODE_UNKNOWN、QCTEST tenantid 回滚与量表复合唯一键冲突、规则 SQL 全量核对误判陷阱（正则抽表别名误取、布尔 IN 列表里的 '0' 字面量假阳性、active+inactive 都要扫、「0 处需改」也是结论）；智能评估页面报 ValueError 但规则试跑命中（ETL_VISIT_REFRESH_UNAVAILABLE、id:invalid_integer、doc_id 映射自增 id、就诊补采失败）；手术 ETL 视图 medqc_inpatient_surgery_info_view 状态过滤 zhuangtaibz IN (1,6,7)；纯 HIS 侧 VTE 发布包与 qc-installer 联动顺序（his-vte-init-manifest.json、02a/02b/02c 拆分、08b 院区 `__YUANQU_ID__` 与 08c 桶别名 `__OSS_BUCKET_ALIAS__` 参数化、sync-v2-templates-to-oss.sh、先于 his-init.sh 探测 vte_pingfenmb 执行、新医院上线防踩坑清单/8仓联动/his-vte-nginx.conf.template）。",
+      "refsOut": [
+        "dfhis-bingrenlb-vte-display",
+        "dfhis-canshu-getlist-cache",
+        "dfhis-company-environment",
+        "dfhis-data-change-sql",
+        "dfhis-vte-metrics-embed",
+        "dfhis-vte-system",
+        "multi-agent-wave-dispatch",
+        "qc-ai-199-preprod",
+        "qc-ai-desktop-client",
+        "qc-ai-hospital-first-install",
+        "qc-ai-vte-review-station",
+        "vision",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 7
+    },
+    {
+      "name": "qc-deploy",
+      "layer": "L2-QC",
+      "lines": 276,
+      "isRedirect": false,
+      "description": "Safely deploy the 病案质控 qc-server or qc-web project to 192.168.1.54 using versioned Docker releases with health checks and automatic backend rollback. Use when the user asks to publish, deploy, release, or update the QC service, qc-server, qc-web, port 8001, or port 3002. Never use the DFAI deployment workflow for these requests.",
+      "refsOut": [
+        "qc-ai-199-preprod",
+        "qc-ai-deployment-sizing",
+        "qc-ai-kuerle-release"
+      ],
+      "refsIn": 3
+    },
+    {
+      "name": "requirement-contract-gate",
+      "layer": "L0",
+      "lines": 121,
+      "isRedirect": false,
+      "description": "Gate unclear, complex, or high-risk product requirements by converting them into a concise Requirement Contract, asking 1-3 blocking decision questions before implementation, and escalating to independent review agents only when objective risk triggers are met. Use for requirements, PRDs, Yunxiao/Linear/Jira work items, architecture/design decisions, multi-repo changes, UI/interaction changes, API/database/permission/release-impacting work, or when the user asks to have other agents review the plan.",
+      "refsOut": [
+        "requirement-delivery-flow",
+        "vision"
+      ],
+      "refsIn": 0
+    },
+    {
+      "name": "requirement-delivery-flow",
+      "layer": "L0",
+      "lines": 196,
+      "isRedirect": false,
+      "description": "Controlled, evidence-driven workflow for carrying a complex requirement from intake to delivery. Use when a requirement involves external system integration, multi-module codebase investigation, black-box API reverse engineering, or needs structured verification before handoff. Provides gate-based phase control, parallel sub-agent exploration strategy, Requirement Contract state machine, and honest evidence classification.",
+      "refsOut": [
+        "his-workflow-harness",
+        "vision",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 11
+    },
+    {
+      "name": "requirement-quality-audit",
+      "layer": "L1",
+      "lines": 264,
+      "isRedirect": false,
+      "description": "云效客户需求（ORIGIN-*）质量自动审核（v2 — PG持久化 + HIS Agent AI分析）。 用于批量拉取 HIS客户需求反馈 空间下近 7 天创建且未关闭的客户诉求， 按 7 个维度（需求描述/目标/截图/科室/材料/系统/可开发性）自动评分（满分100，达标线60）， 对分数 >= 60 的需求调 HIS MCP（192.168.1.10:9020）的 dfhis_agent_chat 工具， 由东昉HIS Agent 做业务分析（涉及模块/业务风险/补充建议）， 结果持久化到 PostgreSQL（通过 SSH 到 192.168.1.10）， 基于 PG audit_notifications 表去重后发不达标整改评论、邮件通知及达标需求 AI 分析评论， 生成按人归类的汇总报告。支持手动触发和定时任务自动执行。",
+      "refsOut": [],
+      "refsIn": 0
+    },
+    {
+      "name": "skill-memory",
+      "layer": "L1",
+      "lines": 83,
+      "isRedirect": false,
+      "description": "经验教训自动沉淀机制。在 HIS/DFHIS/医共体(YGT) 等需求交付收尾、bug 修复完成、发生返工/需求重打开/测试打回、用户纠正做法、或发现可复用的业务口径与排障路径时自动触发，无需用户显式要求；也用于用户要求\"吸取教训/记住这个教训/沉淀成技能/更新技能包/同步团队技能池\"时。负责判断经验是否值得沉淀、归属哪个技能（更新现有还是新建）、写入并交叉引用，保证单一来源不重复维护。新建或更新跨 agent 技能时，以当前主机 ~/.agents/skills 为正本，核对已发现入口，避免同名副本漂移。",
+      "refsOut": [
+        "dfai-deploy",
+        "dfhis-company-environment",
+        "dfhis-data-change-sql",
+        "dfhis-e2e-reuse",
+        "dfhis-frontend-unit-test-guide",
+        "dfhis-reopen-lessons",
+        "dfhis-yibao-dmdz",
+        "dfhis-yizhu-kaili",
+        "his-ai-release",
+        "his-release-merge",
+        "his-workflow-harness",
+        "qc-ai-199-preprod",
+        "qc-deploy",
+        "requirement-delivery-flow",
+        "ui-spec-review",
+        "ygt",
+        "yunxiao-contacts",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 2
+    },
+    {
+      "name": "ui-spec-review",
+      "layer": "L1",
+      "lines": 103,
+      "isRedirect": false,
+      "description": "\"Review HIS frontend code (Vue/React/CSS/SCSS) against the 28 UI specifications — layout background #E9E9EC, 8px spacing, 4px radius, Dx tables, form grid 12px gutter, text color #1A1A1A, line height 22px/18px, button-group alignment, and modal 90%×80% sizing. Use as the UI gate for HIS frontend requirements before claiming completion, or when reviewing tables, forms, modals, colors, typography, buttons, or layout for compliance.\"",
+      "refsOut": [
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 7
+    },
+    {
+      "name": "vision",
+      "layer": "L1",
+      "lines": 81,
+      "isRedirect": false,
+      "description": "Give the base model image recognition capability by sending images to OpenCode Go deepseek-v4.1-flash and returning text descriptions. Use for reading, describing, analyzing, or recognizing local image files or image URLs when the current model lacks native vision: screenshots, photos, diagrams, UI captures, charts, or any image the user shares or references. Triggers include \"识图\", \"describe/analyze this image\", \"look at this screenshot\", \"图片里是什么\", and \"Saved attachments\" images, as well as reading Yunxiao requirement attachment screenshots (attachments/NN-image.png), extracting frames from Yunxiao requirement attachment screen-recording videos (.wmv 录屏抽帧), or OCR-ing 截图文字 with no vision model available.",
+      "refsOut": [],
+      "refsIn": 21
+    },
+    {
+      "name": "ygt",
+      "layer": "L2-YGT",
+      "lines": 189,
+      "isRedirect": false,
+      "description": "Use when a request is about the YGT / 医共体 platform, df-ygt repositories, repository sync, YGT page layout issues, visual/E2E verification, YGT bugs or requirements, Jenkins rollout, smoke checks, or multi-project df-ygt work. Confirm platform ownership first; 医共体 in a customer name or a ygt-harness claim alone is not sufficient. Confirmed YGT work routes through df-ygt-main/scripts/harness/ygt-workflow.mjs before implementation.",
+      "refsOut": [
+        "dfhis-company-environment",
+        "his-workflow-harness",
+        "yunxiao-requirement-archiver"
+      ],
+      "refsIn": 14
+    },
+    {
+      "name": "yunxiao-contacts",
+      "layer": "L1",
+      "lines": 225,
+      "isRedirect": false,
+      "description": "云效组织通讯录。用于查找云效工作项负责人、参与者、评审人的 userId。 当需求涉及工作项分配、状态流转、负责人指派、参与者添加时使用。 智能体可自主根据姓名、地区、角色匹配选择合适的联系人。 陆继勇、陈洁已离职，禁止再分配为负责人、参与者或评审人。",
+      "refsOut": [],
+      "refsIn": 2
+    },
+    {
+      "name": "yunxiao-requirement-archiver",
+      "layer": "L0",
+      "lines": 163,
+      "isRedirect": false,
+      "description": "Archive, analyze, report on, locate code for, implement, verify, or deliver Aliyun Yunxiao/DFHIS work items with Orca's direct Yunxiao scripts. Use for DFHIS IDs, ORIGIN customer-request child lookups, devops.aliyun.com/projex links, Yunxiao requirements/bugs/attachments, requirement code fixes, Yunxiao completion writeback, or rewriting a requirement description as a product/implementation-facing sample (需求描述模板/样例、产品/实施视角).",
+      "refsOut": [
+        "dfhis-data-change-sql",
+        "dfhis-e2e-reuse",
+        "dfhis-reopen-lessons",
+        "his-deliver",
+        "his-evidence-prompt-guide",
+        "his-workflow-harness",
+        "requirement-delivery-flow",
+        "vision",
+        "ygt",
+        "yunxiao-contacts"
+      ],
+      "refsIn": 47
+    }
+  ]
+}

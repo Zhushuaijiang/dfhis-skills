@@ -1,0 +1,6 @@
+interface:
+  display_name: "HIS 质控规则整合"
+  short_description: "完成本院规则导入、语义匹配、计分对照、版本校验与受控发布回读"
+  default_prompt: "使用 $his-qc-rule-integration 核验当前医院来源，完成HIS与qc-ai规则导入、匹配和对照，并在已授权范围内校验发布及回读结果。"
+policy:
+  allow_implicit_invocation: true

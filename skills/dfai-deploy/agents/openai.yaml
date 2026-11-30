@@ -1,0 +1,4 @@
+interface:
+  display_name: "DFAI Deploy"
+  short_description: "Run the DFAI remote build and deploy"
+  default_prompt: "Use $dfai-deploy to run the DFAI remote deployment."
