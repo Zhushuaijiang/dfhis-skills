@@ -58,7 +58,7 @@ description: qc-ai 侧医院命名归一匹配契约：HIS 动态模板字段语
 
 ## 5. 连续病程子文书的生成与零节点回填（2026-10-29）
 
-- **层级**：HIS“病程记录”是可连续容纳首次病程、查房、日常病程、阶段小结等多份文书的聚合视图。每份记录有独立 bingLiJlId；相同文书名不是同一实例。回填必须同时绑定 record_id/template_id/section_code/document_fingerprint，不能按整个编辑器或“病程记录”父类跨 section 批量匹配。定位实现参见 [dfhis-bingli-course-locate](../dfhis-bingli-course-locate/SKILL.md)。
+- **层级**：HIS“病程记录”是可连续容纳首次病程、查房、日常病程、阶段小结等多份文书的聚合视图。每份记录有独立 bingLiJlId；相同文书名不是同一实例。回填必须同时绑定 record_id/template_id/section_code/document_fingerprint，不能按整个编辑器或“病程记录”父类跨 section 批量匹配。定位实现参见 [dfhis-bingli-course-locate](../dfhis-domain-bingli-bingan/references/dfhis-bingli-course-locate.md)。
 - **实证根因**：阶段小结已有正文却回填0节点，实际 HIS 动态字段是“入院情况_内容/入院诊断/诊疗经过/目前病情/目前诊断/诊疗计划”等；服务端最后指令要求配置节点，模型改用“阶段病情总结/诊断变化”，导致按真实字段解析为空。不能仅修改默认提示词，也不能以全文塞首字段或模糊代码猜测凑数。
 - **输出契约**：有有效 HIS 动态字段时，实际模板字段是唯一输出格式，section_config 同步取实际字段，不再追加竞争的配置节点输出任务；文书专用临床任务仍保留。无 HIS 模板时按配置节点生成。签名/无依据字段保持空，结构控件占位规则不能绕过。 系统提示词也要追加同一格式优先级，防自定义系统格式覆盖用户消息中的协议。重复显示名仅在生成线协议使用带序号且防碰撞的标签，解析后仍返回原 code/name/display_name；不得把未区分归属的一段内容复制给多个同名字段。
 - **结果校验**：没有非签名的非空回填内容应 success=false，返回可核查/重试错误及字段计数，不能“生成成功+0节点”。保留原文草稿供排查；不额外增加一次模型调用。

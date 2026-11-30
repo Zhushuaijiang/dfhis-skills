@@ -58,7 +58,7 @@ description: DFHIS/HIS 需求重打开经验教训与交付前自查清单。用
 
 ## 关联技能
 
-- DevExtreme 跨表布局故障的根因未证实、多轮返工与回调契约取证：[dfhis-devextreme-render-callback-safety](../dfhis-devextreme-render-callback-safety/SKILL.md)。
+- DevExtreme 跨表布局故障的根因未证实、多轮返工与回调契约取证：[dfhis-devextreme-render-callback-safety](../dfhis-domain-frontend-ui/references/dfhis-devextreme-render-callback-safety/SKILL.md)。
 - 医嘱开立核心链路铁律与医嘱费用 dtoState 强制校验：`dfhis-yizhu-kaili`
 - 交付流程与云效回写规则：`yunxiao-requirement-archiver`
 - Orca/Codex 派发会话读取，以及「主会话压缩摘要可能落后于派发会话最终用户口径」：`codex-session-resume`

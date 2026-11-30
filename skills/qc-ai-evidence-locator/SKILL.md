@@ -48,7 +48,7 @@ description: qc-ai 质控问题→HIS 原生病历原文定位契约（his-qc-lo
 ## 关联技能
 
 - [qc-ai-desktop-client](../qc-ai-desktop-client/SKILL.md)（客户端构建、桥通道审计）
-- [dfhis-cross-app-patient-context](../dfhis-cross-app-patient-context/SKILL.md)（HIS 微前端患者上下文；本契约的代际/槽位校验是 Electron 桥上的同类问题）
+- [dfhis-cross-app-patient-context](../dfhis-domain-frontend-ui/references/dfhis-cross-app-patient-context.md)（HIS 微前端患者上下文；本契约的代际/槽位校验是 Electron 桥上的同类问题）
 - [qc-ai-199-preprod](../qc-ai-199-preprod/SKILL.md)（联调环境）
 - [qc-ai-evidence-fidelity](../qc-ai-evidence-fidelity/SKILL.md)（同链教训完整版：文书身份/患者 bridge 路由 4 轮返工的「错误做法→正确做法」、MinIO 锚点、已保存文书导航守卫；本技能是契约速查，两技能同链维护，改定位契约须两处同步）
 

@@ -84,7 +84,7 @@ PostgreSQL 对同一列的多条 CHECK 取交集，`DROP CONSTRAINT IF EXISTS <�
 - 凭实体或旧脚本重写视图容易改变 `UNION`、`DISTINCT`、类型转换或关联口径。先用 `select pg_get_viewdef('<schema>.<view>'::regclass, true)` 取得目标库定义。调整筛选时只改目标分支，逐个核对同名变体（如 `_sg`）的既有语义。
 - `CREATE OR REPLACE VIEW` 要求原有列的名称、顺序和类型一致，新增列只能追加到末尾。新增投影会参加 `UNION` 和 `DISTINCT` 判重。对照新旧查询，并用原先等价的多条来源记录和需要保留差异的记录各做一组回归。
 - 脚本头部标明库、schema 和属主，视图变更按属主权限执行，文末以注释提供回滚。只改筛选时可用原定义替换。若回滚需删除新增末列，按依赖关系重建旧结构并恢复属主、授权和注释。DML 种子回滚逐表删除，先子表后父表。
-- DFHIS-33285 中，两份病案导入视图放宽 `jiluly` 筛选即可读到目录行，病案同步还需要传递并保存来源。SQL 的只读差分覆盖了原有行数和合成去重样例，现场迁移及回滚需另行验证。[过敏史录入与病案同步](../dfhis-guominshi-luru/SKILL.md#3-病案首页导入)
+- DFHIS-33285 中，两份病案导入视图放宽 `jiluly` 筛选即可读到目录行，病案同步还需要传递并保存来源。SQL 的只读差分覆盖了原有行数和合成去重样例，现场迁移及回滚需另行验证。[过敏史录入与病案同步](../dfhis-domain-zhuyuan-yizhu/references/dfhis-guominshi-luru.md#3-病案首页导入)
 
 **8. 发布包整合不能照搬开发期累积的脚本：以现网参考库为准，按「目标库＋执行账号」拆文件，首装与增量分场景。**
 2026-11-25 DFHIS-32963（VTE）实证：要把 HIS 侧 `docs/sql/01..16` 和 qc-ai 侧 `qc-server/migrations` 里 17 个 VTE 迁移打成一套发布包。
