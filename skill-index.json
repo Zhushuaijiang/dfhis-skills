@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30 11:27",
-  "totalSkills": 215,
+  "generatedAt": "2026-11-30 11:28",
+  "totalSkills": 216,
   "skills": [
     {
       "name": "agent-credential-safety",
@@ -11,7 +11,8 @@
       "description": "跨项目凭据、令牌、密码、Authorization/PRIVATE-TOKEN/Basic 认证头的安全使用与排障。涉及 token/secret/凭据不落盘、进程环境注入、避免 argv/remote/日志泄露、认证头脱敏、内网 HTTP 例外、凭据来源优先级时使用；适用于 GitLab、HTTP API、发布脚本和 agent 工具调用，不替代各产品的登录与授权流程。",
       "refsOut": [
         "gitlab-network-delivery",
-        "his-workflow-harness"
+        "his-workflow-harness",
+        "orca-secret-token-filling"
       ],
       "refsIn": 2
     },
@@ -877,6 +878,7 @@
         "dfhis-ui-test-delivery",
         "dfhis-vte-system",
         "his-release-merge",
+        "orca-secret-token-filling",
         "requirement-delivery-flow",
         "vision"
       ],
@@ -2602,6 +2604,15 @@
         "requirement-delivery-flow",
         "vision"
       ],
+      "refsIn": 2
+    },
+    {
+      "name": "orca-secret-token-filling",
+      "layer": "L1",
+      "lines": 45,
+      "isRedirect": false,
+      "description": "Orca 工位/分派 worker 环境下写含 {{SECRET_xxx}} 占位符 token 文件时的工具链坑。触发词：占位符 token、{{SECRET_、token 落盘、token 字面量、SyntaxError Invalid left-hand side in assignment、填充注册表、Write 写入 token 没替换、Bash argv token 被替换、grep -c token 计数、heredoc 写测试文件、协调器简报里的占位名、od -c 看真名、显示层遮蔽的类名。适用于测试 worker、实现 worker 在 Orca 会话里把\"以实码为准\"的任务转成含 token 的代码/测试/报告文件时。",
+      "refsOut": [],
       "refsIn": 2
     },
     {

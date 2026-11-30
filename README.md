@@ -3,7 +3,7 @@
 本仓库托管东昉 HIS / DFHIS、病案质控 AI（qc-ai）、医共体（YGT）以及云效需求/缺陷端到端交付相关的全部 Agent Skills。
 
 - **同步时间**：2026-11-30 11:27
-- **收录技能**：**215** 个（共 778 个文件），结构详见 [SKILL_INDEX.md](SKILL_INDEX.md) 与 [skill-index.json](skill-index.json)
+- **收录技能**：**216** 个（共 779 个文件），结构详见 [SKILL_INDEX.md](SKILL_INDEX.md) 与 [skill-index.json](skill-index.json)
 
 ## 目录结构
 
