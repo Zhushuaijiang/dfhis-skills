@@ -95,12 +95,15 @@ python3 .agents/skills/qc-ai-client-universal-release/scripts/publish_universal_
    - `HEAD /downloads/his-ai-assistant/windows` 返回 `200 OK`，`Content-Disposition` 含新文件名，`Content-Length` 与本地字节数一致。
    - `HEAD /downloads/his-ai-assistant/macos` 保持 `200 OK`（未破坏 macOS 条目）。
    - `GET /static/downloads/his-ai-assistant/update/win/latest.yml` 版本号与 `sha512`（单行 Base64）一致。
+3. **发布完成钉钉通知（强制自动发送）**：
+   - 上述线上回读验收全部通过后，**立即按 `dingtalk-group-notify` 技能向钉钉群发送版本更新通知**（写明最新版本号/`displayVersion`、本次更新要点、已生效环境列表及下载入口），无需等待用户提醒；`--dry-run` 或仅本地构建未上传时不发。
 
 ---
 
 ## 六、脚本自检与交叉引用
 
 - 本技能单元测试：`python3 -m unittest discover -s .agents/skills/qc-ai-client-universal-release/tests -p 'test_*.py' -v`
+- 发布完成群通知：见 `dingtalk-group-notify`
 - 服务端/前端镜像发布（`3199` / `5.178`）：见 `qc-ai-199-preprod`
 - 凭据安全规范：见 `agent-credential-safety`
 - 来源实证：2026-12-01 `0.2.2612012`（零配置 `--qc-<token>--` + `bootstrap-config.json`，`4011ae8f`）与 `0.2.2612013`（三合一通吃包多载荷兼容清单核验与四环境上线，`134555e1`）。

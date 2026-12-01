@@ -14,6 +14,7 @@ description: qc-ai 的 192.168.1.54:3199 预生产与 192.168.5.178（DF-5178）
 - `scripts/verify_code_objects.py`：在目标Python中对源码与运行pyc做代码对象比较。
 - `scripts/switch_containers.py`：默认dry-run；执行时核Docker daemon/容器/镜像/预检绑定，站点互斥，保留回滚容器和落盘日志。
 - 脚本回归：`python3 -m unittest discover -s /ABS_SKILL/tests -p 'test_*.py' -v`。脚本测试不替代业务验收；2026-10-30 已用该执行器在3199完成一次Web-only真实切换，其他服务/站点路径的实战边界见标准发布流程。
+- 发布完成自动钉钉通知：线上站点（`3199` / `5.178`）容器切换及业务验收全部通过后，立即按 `dingtalk-group-notify` 技能向钉钉群发送版本更新通知（含生效站点、版本号/镜像 tag 与更新摘要，无需等用户提醒；`dry-run` 或纯离线导包未上线不发）。
 
 环境定位、MCP维护或数据排障按下面相关章节读取，不必加载整套发布说明。
 

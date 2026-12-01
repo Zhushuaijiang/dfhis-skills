@@ -315,6 +315,7 @@ When a command is blocked, classify the exact failure and consult the environmen
 - A Jenkins job with `branchMode: fixed` must match the current branch. A job with `branchMode: unknown` is blocked unless a supervised run explicitly passes `--allow-unverified-jenkins-branch`.
 - Interrupted Jenkins monitoring resumes from its persisted queue/build URL. Interrupted deployment requires `deployCheckCommand`; post-deployment smoke exhaustion invokes `rollbackCommand` when configured and otherwise leaves an explicit rollback-required gate.
 - Use `his-release-merge` before this harness when the task is a release-branch cherry-pick batch.
+- When executing a formal release/deployment rollout that passes online smoke verification, immediately send a concise DingTalk release notification (version/branch, key changes, verified target environment) per the `dingtalk-group-notify` skill without waiting to be asked (skip for single-item local dev debugging or dry-run checks).
 - For login gates, prove system/tenant/site selection, required fields, account response, and active application before retrying. Do not guess passwords or manufacture only a token; use the approved environment lookup or an existing authorized session.
 - Clean up temporary browsers, test shims, servers, and occupied ports after verification. Do not leave a passing screenshot backed by a stale process or package.
 - Run `selftest` after changing this skill:

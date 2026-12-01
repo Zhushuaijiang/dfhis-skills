@@ -75,6 +75,7 @@ For 192.168.1.54:3199 or 192.168.5.178, follow the [qc-ai-199-preprod image rele
    ```
 
    Confirm the public manifest version, both file sizes and SHA-256 values, and both download endpoints. Inspect the packaged `app.asar` to ensure deprecated forced model names are absent when this release includes model-routing changes.
+7. Notify the team on DingTalk: immediately after live backend health/ready and download-center manifest verification pass, automatically send a DingTalk release notification (version, key changes, verified endpoints/download links) per the `dingtalk-group-notify` skill without waiting for user prompting (skip for dry-run or local-only builds).
 
 ## Deliverable report
 

@@ -48,7 +48,8 @@ may use `/ready=404`, and then only when health, database, Redis, and dependency
 probes all pass.
 
 4. Smoke-test the changed endpoint through `http://192.168.1.54:8001`.
-5. Report commit, image tag, container state, health result, and smoke-test result.
+5. Automatically send a DingTalk release notification (deployed service/image tag, key changes, verified target environment) per the `dingtalk-group-notify` skill immediately after online health, contract-identity, and smoke verification pass — do not wait for user prompting (skip for dry-run or preflight-only probes).
+6. Report commit, image tag, container state, health result, smoke-test result, and DingTalk receipt.
 
 ### Proxy-safe host smoke test
 
