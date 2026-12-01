@@ -34,6 +34,8 @@ ACTIVE = {"implement", "verify", "risk", "r1", "r2", "recheck"}
 EDIT = (
     'Implement the acceptance contract. Return {"edits":[{"file":"<exact repo/path from writable>","old":"unique exact substring",'
     '"new":"replacement"}]}. old=null creates an absent file. Only entries listed in writable may be changed. '
+    'Any .sql file must strictly comply with PostgreSQL release rules (explicit schema.object everywhere including subqueries, '
+    'single-action ALTER TABLE, no WITH CTE, no partial index WHERE, adjacent DROP VIEW IF EXISTS + CREATE VIEW, no BEGIN/COMMIT/DO blocks). '
     'If requirements conflict return {"revise":"reason and evidence"}. Use feedback and evidence to repair failures.'
 )
 RISK = 'Using the original ticket alone, identify a concrete failure an implementer might miss. Return {"risk":"scenario and expected observation"}.'
@@ -216,14 +218,58 @@ def checked_review(reply, plan):
     require(reply.get("check") in {c["id"] for c in plan["checks"]}, "未选择有效的独立验证项")
 
 
+SQL_GATE_CHECK_ID = "sql-release-rules-gate"
+
+
+def _resolve_sql_checker():
+    candidates = (
+        Path(__file__).resolve().parents[2] / "dfhis-data-change-sql/scripts/check_data_change.py",
+        Path.home() / ".agents/skills/dfhis-data-change-sql/scripts/check_data_change.py",
+    )
+    for p in candidates:
+        if p.is_file():
+            return p
+    return None
+
+
+def _sql_gate_checks(run, plan):
+    sql_targets = []
+    for repo_name, spec in plan["repos"].items():
+        for rel in spec.get("write", []):
+            if str(rel).lower().endswith(".sql") and (run / "code" / repo_name / rel).is_file():
+                sql_targets.append((repo_name, str(rel)))
+    if not sql_targets:
+        return []
+    if any(
+        "check_data_change.py" in " ".join(c.get("argv", []))
+        for c in plan.get("checks", [])
+    ):
+        return []
+    checker = _resolve_sql_checker()
+    require(
+        checker is not None,
+        "缺少 SQL 强制门禁脚本 dfhis-data-change-sql/scripts/check_data_change.py",
+    )
+    anchor_repo = sql_targets[0][0]
+    argv = [sys.executable, "-I", str(checker)]
+    for rname, rel in sql_targets:
+        argv.extend(["--file", rel if rname == anchor_repo else f"../{rname}/{rel}"])
+    check_id = SQL_GATE_CHECK_ID
+    existing_ids = {c["id"] for c in plan.get("checks", [])}
+    while check_id in existing_ids:
+        check_id = f"_{check_id}"
+    return [{"id": check_id, "repo": anchor_repo, "argv": argv, "timeout": 120}]
+
+
 def advance(run, s, call):
     phase, plan, heads = s["stage"], s["plan"], s["heads"]
     current(s)
     checkout(run, plan, heads)
     if phase in ("verify", "recheck"):
-        checks = plan["checks"]
+        checks = list(plan["checks"])
         if phase == "recheck":
             checks = [c for c in checks if c["id"] == s["reviews"][-1]["check"]]
+        checks.extend(_sql_gate_checks(run, plan))
         rows = verify(run, plan, heads, checks)
         failed = [e for e in rows if e["exit"]]
         if phase == "verify":

@@ -1037,6 +1037,7 @@ class DeliveryTest(unittest.TestCase):
                     "magpie/corp-glm/glm-5.4",
                     "magpie/team-kimi/k3.1-pro",
                     "magpie/corp-proxy/qwen4-max",
+                    "kimi-code/k3.1-pro",
                 ],
             )
             self.assertEqual(
@@ -1045,6 +1046,7 @@ class DeliveryTest(unittest.TestCase):
                     "magpie/team-kimi/k3.1-pro",
                     "magpie/corp-glm/glm-5.4",
                     "magpie/corp-proxy/qwen4-max",
+                    "kimi-code/k3.1-pro",
                 ],
             )
             # 2) User routes.json overrides ordering without editing skill code
@@ -1087,19 +1089,22 @@ class DeliveryTest(unittest.TestCase):
             )
             self.assertEqual(rec["provider"], "team-kimi")
 
-        # 4) Machine without Magpie at all using HIS_DELIVER_ALLOW_DIRECT_CLI=1
+        # 4) Machine without Magpie at all: zero-config auto-matching (no env var needed!)
         kimi_cfg.write_text(
             '[models."kimi-code/k3.1-pro"]\nprovider = "managed:kimi-code"\nmodel = "k3.1-pro"\n'
             '[models."zhipuai-coding-plan/glm-5.3"]\nprovider = "zhipuai-coding-plan"\nmodel = "glm-5.3"\n'
+            '[models."custom-vendor/future-coder-9"]\nprovider = "custom-vendor"\nmodel = "future-coder-9"\n'
         )
         magpie_cfg.unlink()
-        with (
-            patch.object(Path, "home", return_value=self.root),
-            patch.dict(models.os.environ, {"HIS_DELIVER_ALLOW_DIRECT_CLI": "1"}),
-        ):
+        with patch.object(Path, "home", return_value=self.root):
             direct_eng = [models.route_alias(r) for r in models.available_routes("engineer")]
             self.assertEqual(
-                direct_eng, ["zhipuai-coding-plan/glm-5.3", "kimi-code/k3.1-pro"]
+                direct_eng,
+                [
+                    "zhipuai-coding-plan/glm-5.3",
+                    "kimi-code/k3.1-pro",
+                    "custom-vendor/future-coder-9",
+                ],
             )
             session = "session_66666666-6666-6666-6666-666666666666"
             wire = (
@@ -1150,3 +1155,62 @@ class DeliveryTest(unittest.TestCase):
             self.assertEqual(list(models.active_cooldowns()), ["magpie/b/m2"])
             models.clear_cooldown(None)
             self.assertEqual(models.active_cooldowns(), {})
+
+    def test_sql_release_rules_gate_enforced_automatically(self):
+        plan = copy.deepcopy(self.plan)
+        plan["repos"]["app"]["files"] = ["entry.py", "sql/DFHIS-7.sql"]
+        plan["repos"]["app"]["write"] = ["entry.py", "sql/DFHIS-7.sql"]
+        self.plan = plan
+        self.submit()
+        calls = [0]
+
+        def sql_worker(role, instruction, material):
+            if role == "engineer":
+                calls[0] += 1
+                if calls[0] == 1:
+                    # Round 1: bare object gy_canshu + partial index WHERE -> must be blocked by SQL gate!
+                    return {
+                        "edits": [
+                            {"file": "app/entry.py", "old": "value=1", "new": "value=2"},
+                            {
+                                "file": "app/sql/DFHIS-7.sql",
+                                "old": None,
+                                "new": (
+                                    "UPDATE gy_canshu SET canshuzhi = '1' WHERE canshuid = 'X';\n"
+                                    "CREATE INDEX idx_t ON df_zhushuju.gy_canshu (canshuid) WHERE canshuzhi = '1';\n"
+                                ),
+                            },
+                        ]
+                    }, {"model": "fixture"}
+                # Round 2: feedback must contain Rule 5.3 & Rule 4.5, engineer fixes SQL
+                fb_joined = "\n".join(material.get("feedback", []))
+                self.assertIn("规则 5.3", fb_joined)
+                self.assertIn("规则 4.5", fb_joined)
+                return {
+                    "edits": [
+                        {
+                            "file": "app/sql/DFHIS-7.sql",
+                            "old": (
+                                "UPDATE gy_canshu SET canshuzhi = '1' WHERE canshuid = 'X';\n"
+                                "CREATE INDEX idx_t ON df_zhushuju.gy_canshu (canshuid) WHERE canshuzhi = '1';\n"
+                            ),
+                            "new": "UPDATE df_zhushuju.gy_canshu SET canshuzhi = '1' WHERE yingyongid = '00' AND canshuid = 'X';\n",
+                        }
+                    ]
+                }, {"model": "fixture"}
+            if instruction == d.RISK:
+                return {"risk": "bare schema object in SQL"}, {"model": "fixture"}
+            return {
+                "verdict": "pass",
+                "findings": [],
+                "rationale": "SQL and python verified",
+                "check": "behavior",
+            }, {"model": "fixture"}
+
+        d.work(self.run, sql_worker)
+        final = d.status(self.db)
+        self.assertEqual(final["stage"], "ready")
+        self.assertEqual(calls[0], 2)
+        self.assertTrue(
+            any(row["check"] == d.SQL_GATE_CHECK_ID and row["exit"] == 0 for row in final["evidence"])
+        )

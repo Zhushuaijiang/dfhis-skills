@@ -369,22 +369,20 @@ def _discover_magpie_routes(role, cfg, providers_by_id):
         if not isinstance(p, dict):
             continue
         chat = p.get("chat")
-        if not isinstance(chat, str) or not chat.strip():
-            # Auto-discovery prefers HTTP providers with deterministic host receipts;
-            # built-in plugin providers can still be explicitly enabled via routes.json.
-            continue
+        endpoint = chat.rstrip("/") if isinstance(chat, str) and chat.strip() else None
         declared = p.get("models")
         if declared is not None and (not isinstance(declared, list) or model not in declared):
             continue
         tier = _model_tier(role, provider, model)
         if tier >= 100:
-            continue
-        route = (provider, model, chat.rstrip("/"))
+            tier = 80
+        plugin_penalty = 0 if endpoint else 1
+        route = (provider, model, endpoint)
         if route not in seen:
             seen.add(route)
-            found.append((tier, alias, route))
-    found.sort(key=lambda item: (item[0], item[1]))
-    return [route for _, _, route in found]
+            found.append((plugin_penalty, tier, alias, route))
+    found.sort(key=lambda item: (item[0], item[1], item[2]))
+    return [route for _, _, _, route in found]
 
 
 def _discover_direct_routes(role, cfg):
@@ -400,7 +398,7 @@ def _discover_direct_routes(role, cfg):
             continue
         tier = _model_tier(role, str(entry.get("provider") or ""), model_name)
         if tier >= 100:
-            continue
+            tier = 80
         found.append((tier, alias, ("__direct__", alias, None)))
     found.sort(key=lambda item: (item[0], item[1]))
     return [route for _, _, route in found]
@@ -416,24 +414,21 @@ def _resolve_direct_alias(alias, cfg):
 
 def available_routes(role, avoid_families=None, respect_cooldowns=True):
     cfg = _load_kimi_config()
-    overrides, override_src = _load_user_route_overrides(role)
-    allow_direct = os.environ.get("HIS_DELIVER_ALLOW_DIRECT_CLI", "").strip().lower() in (
+    overrides, _override_src = _load_user_route_overrides(role)
+    strict_magpie = os.environ.get("HIS_DELIVER_STRICT_MAGPIE", "").strip().lower() in (
         "1",
         "true",
         "yes",
     )
     has_magpie = _has_local_magpie(cfg)
-    direct_requested = allow_direct or any(
-        not a.startswith("magpie/") for a in overrides
-    )
+    direct_candidates = _discover_direct_routes(role, cfg) if not strict_magpie else []
 
-    if not has_magpie and not direct_requested:
+    if not has_magpie and not overrides and not direct_candidates:
         raise ValueError(
-            "本机 Magpie 网关地址不符（若无 Magpie 网关，可设置 HIS_DELIVER_ALLOW_DIRECT_CLI=1 "
-            "或在 ~/.config/his-deliver/routes.json 配置 Kimi CLI 直连模型别名）"
+            "未检测到本机 Magpie 网关或可用的 Kimi CLI 直连强模型，请先在 ~/.kimi-code/config.toml 中配置至少一个模型"
         )
 
-    providers = _load_magpie_providers(required=has_magpie and not direct_requested)
+    providers = _load_magpie_providers(required=has_magpie)
     providers_by_id = {
         p["id"]: p for p in (providers or []) if isinstance(p, dict) and p.get("id")
     }
@@ -446,7 +441,7 @@ def available_routes(role, avoid_families=None, respect_cooldowns=True):
             seen.add(route)
             ordered.append(route)
 
-    # 1) Explicit overrides (env / ~/.config/his-deliver/routes.json)
+    # 1) Optional explicit overrides (env / ~/.config/his-deliver/routes.json)
     if overrides:
         for alias in overrides:
             if alias.startswith("magpie/"):
@@ -456,7 +451,7 @@ def available_routes(role, avoid_families=None, respect_cooldowns=True):
             else:
                 add_route(_resolve_direct_alias(alias, cfg))
 
-    # 2) Auto-discovered Magpie routes (portable across any machine)
+    # 2) Auto-discovered Magpie routes (prioritized for full ledger receipts)
     if has_magpie and providers is not None:
         default_route = ROUTES[role]
         default_alias = route_alias(default_route)
@@ -475,18 +470,17 @@ def available_routes(role, avoid_families=None, respect_cooldowns=True):
                 first_err = exc
         for r in _discover_magpie_routes(role, cfg, providers_by_id):
             add_route(r)
-        if not ordered and not allow_direct:
+        if not ordered and not direct_candidates:
             raise first_err or ValueError(f"未找到可用 {role} Magpie 路由")
 
-    # 3) Optional direct Kimi CLI fallback when explicitly enabled or on Magpie-less hosts
-    if allow_direct:
-        for r in _discover_direct_routes(role, cfg):
-            add_route(r)
+    # 3) Zero-config direct Kimi CLI fallback (automatically available on Magpie-less hosts
+    #    or as secondary backup after Magpie routes unless HIS_DELIVER_STRICT_MAGPIE=1)
+    for r in direct_candidates:
+        add_route(r)
 
     if not ordered:
         raise ValueError(
-            f"未找到可用 {role} 路由：请配置 Magpie 网关、~/.config/his-deliver/routes.json "
-            "或设置 HIS_DELIVER_ALLOW_DIRECT_CLI=1"
+            f"未找到可用 {role} 路由，请在 ~/.kimi-code/config.toml 中配置 Magpie 或直连强模型"
         )
 
     avoid = {str(f).lower() for f in (avoid_families or ()) if f}
@@ -496,9 +490,9 @@ def available_routes(role, avoid_families=None, respect_cooldowns=True):
         idx, route = item
         alias = route_alias(route)
         in_cooldown = 1 if alias in cooldowns else 0
+        direct_tier = 1 if (has_magpie and route[0] == "__direct__" and not overrides) else 0
         same_family = 1 if model_family(route[1]) in avoid else 0
-        # Keep explicit env/config single-route override first unless cooled down
-        return (in_cooldown, same_family, idx)
+        return (in_cooldown, direct_tier, same_family, idx)
 
     return [route for _, route in sorted(enumerate(ordered), key=rank)]
 
@@ -509,7 +503,7 @@ def describe_routes():
     info = {
         "routes_file": str(_user_routes_file()),
         "routes_file_exists": _user_routes_file().is_file(),
-        "allow_direct_cli": os.environ.get("HIS_DELIVER_ALLOW_DIRECT_CLI", "").strip().lower()
+        "strict_magpie": os.environ.get("HIS_DELIVER_STRICT_MAGPIE", "").strip().lower()
         in ("1", "true", "yes"),
         "roles": {},
     }

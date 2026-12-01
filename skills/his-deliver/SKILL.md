@@ -26,16 +26,10 @@ python3 "$SCRIPT" apply-edits <工单号> --edits <edits.json> --reason "<原因
 ## 前置依赖与跨机器路由体系
 
 - 本机需具备 Python 3.11+、`git`、`kimi` CLI（推荐配本机 Magpie 网关以启用账本级回执核验）；macOS 默认通过 `sandbox-exec` 执行写隔离验证，非 macOS 机器若需在临时目录运行验证须显式设置 `HIS_DELIVER_UNSANDBOXED_VERIFY=1`（证据自动标注 `sandbox: "disabled-by-env"`，默认绝不静默跳过隔离）。
-- **零个人硬编码的三层路由解析**（不绑死单台机器的 provider 账号名，换机器开箱即用）：
-  1. **L1 显式配置（最高优先）**：通过环境变量 `HIS_DELIVER_ENGINEER_ROUTES` / `HIS_DELIVER_REVIEWER_ROUTES`（逗号分隔）或本机 `~/.config/his-deliver/routes.json` 自定义顺序，例如：
-     ```json
-     {
-       "engineer": ["magpie/<glm-provider>/glm-5.4", "magpie/<kimi-provider>/k3.1-pro"],
-       "reviewer": ["magpie/<kimi-provider>/k3.1-pro", "magpie/<glm-provider>/glm-5.4"]
-     }
-     ```
-  2. **L2 本机 Magpie 自动发现（默认）**：自动扫描 `~/.kimi-code/config.toml` 与 `~/.config/magpie/providers.json`，优先标准首选（编码 `zhipu/glm-5.4`，评审 `kimi-code-cn/k3.1-pro`），并按能力梯队自动纳入本机其他强编码/评审模型（任意 provider 命名下的 GLM-5.4/5.3、Kimi K3.1-Pro/K3、Gemini 4、Claude、Qwen4-Max、GPT、DeepSeek-Pro 等），自动过滤 `group/*`、`auto/*` 及 `*-free`/`*-flash`/`*-air` 弱模型。每条 Magpie 路由均强制核验 `~/.config/magpie/usage.jsonl` 账本回执（`receipt_mode: "magpie-ledger"`）。
-  3. **L3 无 Magpie 直连 CLI 模式（可选）**：在未安装 Magpie 网关的机器上，可设置 `HIS_DELIVER_ALLOW_DIRECT_CLI=1` 或在 `~/.config/his-deliver/routes.json` 指定非 `magpie/` 前缀的 Kimi CLI 原生模型别名（如 `kimi-code/k3.1-pro`、`zhipuai-coding-plan/glm-5.3`）；系统核验原生 `wire.jsonl` 步骤回执并显式标注 `receipt_mode: "kimi-wire-only"`，绝不伪造网关账本。
+- **零配置全自动智能匹配（默认无需任何手工配置或点击向导）**：
+  1. **自动发现本机 Magpie 全部强模型（优先）**：直接扫描 `~/.kimi-code/config.toml` 与 `~/.config/magpie/providers.json`，优先标准首选（编码 `zhipu/glm-5.4`，评审 `kimi-code-cn/k3.1-pro`），并按能力梯队自动纳入本机任意 provider 命名下的强模型（GLM/Kimi/Gemini/Claude/Qwen/GPT/DeepSeek/未来新强模型及内置插件 provider），自动过滤 `group/*`、`auto/*` 与 `*-free`/`*-flash`/`*-air` 弱模型。每条 Magpie 路由强制核验 `~/.config/magpie/usage.jsonl` 账本回执（`receipt_mode: "magpie-ledger"`）。
+  2. **自动发现直连 CLI 强模型（无 Magpie 机器开箱即用 & 二级兜底）**：在未装 Magpie 网关的新机器上（或当 Magpie 路由全部冷却/不可用时），无需设置环境变量或手写配置文件，系统自动扫描 `~/.kimi-code/config.toml` 中已配置的直连强模型（如 `kimi-code/k3.1-pro`、`zhipuai-coding-plan/glm-5.3` 等）无缝接管，核验原生 `wire.jsonl` 步骤回执并显式标注 `receipt_mode: "kimi-wire-only"`（如确需强制仅走 Magpie 账本，可设 `HIS_DELIVER_STRICT_MAGPIE=1`）。
+  3. **可选自定义覆盖（仅高级需要）**：仅当需要人工固定顺序时，才可通过 `HIS_DELIVER_ENGINEER_ROUTES` / `HIS_DELIVER_REVIEWER_ROUTES` 或 `~/.config/his-deliver/routes.json`（可选 `deliver.py init-routes --write` 导出模板）覆写顺序，平时无需干预。
 - **动态异构避让 + 冷却记忆 + 超时/截断切异构**：
   - 评审阶段自动读取最近一次 `implement` 的模型家族并将其降到候选末尾，防止同模自审（仅当所有异构家族均不可用时回落，并在回执标注 `same_family_review: true`）。
   - 遇 **HTTP 429 额度耗尽（`APIProviderQuotaExhaustedError`）或 502/503/504** 时，按当前 worker 精确 `cwd` 定位 `wire.jsonl` 解析重置时刻并写入 `~/.cache/his-deliver/cooldowns.json` 冷却，后续阶段/工单自动跳过冷却账号并顺次切换下一候选路由，在 `receipt` 记录 `fallback: true` 与 `attempted` 明细。
@@ -47,14 +41,15 @@ python3 "$SCRIPT" apply-edits <工单号> --edits <edits.json> --reason "<原因
 
 1. **环境检查 / 查询 / 恢复**：收到 `doctor`、`status <工单号>` 或 `resume <工单号>` 时直接执行对应子命令并汇报 `stage`、`running`、`heads`、`reason`、`report` 及证据路径。
 2. **工单取证与快照**：首次接单按 `yunxiao-requirement-archiver` 核对最新正文、评论与附件，整理仅含本单必要信息的**脱敏需求快照**（去掉患者隐私与凭据）写入工单目录，运行 `prepare`。若已有运行，先核对 `revision` 和阶段，不重复分析。
-3. **分析与验收合同**：由当前 Gemini 阅读关联业务技能、真实用户入口、基线仓与既有测试（HIS 验证命令可参考 `his-workflow-harness`）。区分明确要求与待澄清冲突；关键口径冲突先暂停澄清。
+3. **分析与验收合同**：由当前 Gemini 阅读关联业务技能、真实用户入口、基线仓与既有测试（HIS 验证命令可参考 `his-workflow-harness`；凡涉及数据库结构、参数 `gy_canshu`、字典 `gy_daima`、视图、索引或修复 SQL 的需求，必须同步加载 `dfhis-data-change-sql` 并严格对照 [sql-release-developer-rules.md](../dfhis-data-change-sql/references/sql-release-developer-rules.md) 规则 1.1~6.4 设计 SQL）。区分明确要求与待澄清冲突；关键口径冲突先暂停澄清。
 4. **提交结构化计划**：将计划写入工单目录后调用 `submit`，提交后立即回读 `status` 确认进入后台执行。
    - `repos.<name>.path` 为本机基线仓绝对路径，`base` 为 40 位完整 commit SHA。
    - `files` 为传给外部模型的最小文本上下文，`write` 为允许修改的子集（允许列尚未创建的新文件）；对数千行的 HIS 大单体文件（如 `ServiceImpl.java` / 大型 `.vue`）及**数百行既有大测试类**，均建议用可选 `ranges: {"path": [[start, end], ...]}` 只提供关键行段与插入点上下文（`edit` 仍作用于完整文件，避免上下文过大导致单轮推理超时或触碰 500KB 上限）。涉及新建 Java/前端单测文件时，建议在 `files` 中附带 1 个同仓既有测试切片，或在验收说明里注明测试框架版本（如 JUnit 4 `org.junit.Test`）与关键 DTO getter。
    - **验收涉及特定框架调用时，必须给生产真实样例，不能只写测试目标**（2026-12-01 病程记录需求实证）：`files` 只有 DTO、实体和测试夹具，缺少生产仓储的 import/投影段，编码模型把 `DfProjections` 猜成不存在的包；随后把测试退化为「查实体 + 手工转换」，虽全绿却被 R1 判定没有覆盖约定的投影路径，恢复投影断言时又猜错同一个包名。正确做法：把对应生产文件及其 import、关键调用段加入 `files/ranges`，在 `acceptance` 固定真实 API 包名和最小调用骨架；测试只能补夹具，不能换成更弱的另一路径。出现「测试绿但未测约定路径」时先补齐计划上下文并重新 `submit`，不要只把上一回失败日志反复交给编码模型。
    - `checks` 为可区分正确/错误行为的真实命令（以 `argv` 执行，各命令在干净浅克隆 + `sandbox-exec` 写隔离临时目录运行，退出码与日志 SHA-256 自动落盘）。执行器会自动为存在 `node_modules` 的前端仓挂载只读软链，并自动放行 `~/.gradle`、`~/.m2` 缓存及注入 `GRADLE_USER_HOME` / `-Djava.io.tmpdir=<tmp>`；Gradle 单测命令建议追加 `--offline --no-daemon --info`（让失败栈直接落盘给编码模型排错）；如需注入 `JAVA_HOME`、`PATH`（如 Node 18）、`TZ` 等只读环境变量，可在单条 check 中配置可选 `env`（禁止覆盖 `HOME`/`TMPDIR`/`DYLD_*`/`LD_*`）与 `timeout`（1–3600 秒）。多文件 Java 仓建议使用 `wait --timeout 1800`。
+   - **SQL 强制门禁自动注入**：只要 `plan.repos.*.write` 中包含 `.sql` 文件，`deliver.py` 的 `verify` / `recheck` 阶段会自动在隔离沙箱内追加执行 `dfhis-data-change-sql/scripts/check_data_change.py --file`（强制校验规则 1.1~6.4：所有对象含子查询显式带 `schema.object`、严禁 `WITH` CTE、单列单句 `ALTER`、严禁 `WHERE` 部分索引、严禁重复列序索引、`DROP VIEW IF EXISTS` 与 `CREATE VIEW` 紧邻配对等），违规直接打回 `feedback` 要求修复；工单若仅在工单目录生成不入代码仓的独立 SQL，也必须在交付回写前跑通 `check_data_change.py`（退出码 0）。
 5. **等待完成与 Gemini 全仓终审（交付前必做）**：自动化任务或需整单闭环时，提交后调用 `wait <工单号>` 等待后台完成（勿手写轮询脚本）。到达 `stage=ready` 表示最终候选已完成单测/验收、`risk`、R1、R2 与复验，且工作区（含被忽略文件）、日志和 `delivery.json` 哈希均通过完整性校验。推送前由当前 Gemini 读取 `report`（`delivery.json`）与 `his-deliver/code/<repo>` 相对 `base` 的完整 `git diff`，结合全仓源码、关联 HIS 业务技能与云效最新评论做一次**全仓业务与影响面终审**：
-   - 核查是否遗漏 `plan.files` 之外的关联调用方、变体页、前后端配对或数据变更 SQL；
+   - 核查是否遗漏 `plan.files` 之外的关联调用方、变体页、前后端配对或数据变更 SQL（凡有数据变更 SQL，必须确认已 100% 通过 `dfhis-data-change-sql` 的 `sql-release-developer-rules.md` 1.1~6.4 与 `check_data_change.py` 退出码 0）；
    - 核查实现与工单最新口径完全一致、验收测试无水分、差异无无关文件或凭据/患者数据泄露。
    - 若终审发现阻断问题，不得绕过 `his-deliver` 手改业务仓，应补全 `files`/`write`/`checks` 重新 `submit` 闭环。
 6. **自动提交推送与云效回写**：Gemini 全仓终审通过后，按 `yunxiao-requirement-archiver` 的 `references/delivery-workflow.md` 将 `his-deliver/code/<repo>` 中已验候选的精确差异落入工单交付工作区（`prepare_local_worktree.py` + `guard_code_edit.py`），核对最终 diff 与测试一致后执行提交、推送远端、上传附件/SQL、发表云效评论、回写结构化字段、流转 `开发测试` 并回读确认。模型回执缺失或 CLI 报错绝不可视作通过。
