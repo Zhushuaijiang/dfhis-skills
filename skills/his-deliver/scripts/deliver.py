@@ -155,6 +155,50 @@ def failure(s, findings):
     s["faults"].append(key)
 
 
+RECOVERABLE_EDIT_MARKERS = (
+    "待替换片段匹配",
+    "新增文件已存在",
+    "替换参数无效",
+    "edits 必须为数组",
+    "文件路径需为 repo/path 格式",
+)
+
+
+def _last_engineer_families(s):
+    for rec in reversed(s.get("receipts") or []):
+        if isinstance(rec, dict) and rec.get("stage") == "implement" and rec.get("model"):
+            fam = models.model_family(rec["model"])
+            return [fam] if fam and fam != "unknown" else []
+    return []
+
+
+def apply_host_edits(db, run, edits, reason):
+    s = load(db)
+    current(s)
+    require(
+        s["stage"] in ("implement", "blocked", "revision"),
+        "当前阶段不允许应用兜底补丁",
+    )
+    require(isinstance(reason, str) and reason.strip(), "必须说明兜底原因")
+    plan, heads = s["plan"], s["heads"]
+    checkout(run, plan, heads)
+    new_heads = edit(run, plan, edits)
+    receipt = {
+        "mode": "host-agent-fallback",
+        "provider": "host-agent",
+        "model": "current-session",
+        "alias": "host-agent/current-session",
+        "fallback": True,
+        "reason": reason.strip()[:300],
+        "stage": "implement",
+        "input_versions": heads,
+    }
+    s["receipts"].append(receipt)
+    s["heads"] = new_heads
+    s.update(stage="verify", rounds=s["rounds"] + 1, reason="")
+    save(db, s, "apply_host_edits", {"receipt": receipt, "heads": new_heads})
+
+
 def checked_review(reply, plan):
     require(
         reply.get("verdict") in ("pass", "fix")
@@ -234,9 +278,14 @@ def advance(run, s, call):
         else phase.upper() + " " + REVIEW
     )
     role = "engineer" if phase == "implement" else "reviewer"
+    avoid_families = _last_engineer_families(s) if role == "reviewer" else None
     if call is None:
         reply, receipt = models.dispatch(
-            run / "dispatch" / str(s["version"]), role, instruction, material
+            run / "dispatch" / str(s["version"]),
+            role,
+            instruction,
+            material,
+            avoid_families=avoid_families,
         )
     else:
         reply, receipt = call(role, instruction, material)
@@ -248,7 +297,7 @@ def advance(run, s, call):
             try:
                 s["heads"] = edit(run, plan, reply["edits"])
             except ValueError as exc:
-                if "待替换片段匹配" in str(exc):
+                if any(marker in str(exc) for marker in RECOVERABLE_EDIT_MARKERS):
                     s["rounds"] += 1
                     failure(s, [f"edit failed: {exc}"])
                     return {"reply": reply, "receipt": receipt, "heads": s["heads"]}
@@ -299,35 +348,76 @@ def _notify_ready():
 
 
 def doctor():
+    sandbox_path = shutil.which("sandbox-exec")
+    allow_unsandboxed = os.environ.get(
+        "HIS_DELIVER_UNSANDBOXED_VERIFY", ""
+    ).strip().lower() in ("1", "true", "yes")
     checks = {
         "python": {
             "ok": sys.version_info >= (3, 11),
             "version": sys.version.split()[0],
         },
         "git": {"ok": bool(shutil.which("git")), "path": shutil.which("git") or ""},
-        "sandbox": {
-            "ok": bool(shutil.which("sandbox-exec")),
-            "path": shutil.which("sandbox-exec") or "",
-        },
+        "sandbox": (
+            {"ok": True, "mode": "sandbox-exec", "path": sandbox_path}
+            if sandbox_path
+            else {
+                "ok": allow_unsandboxed,
+                "mode": "disabled-by-env" if allow_unsandboxed else "missing",
+                "path": "",
+                **(
+                    {}
+                    if allow_unsandboxed
+                    else {
+                        "error": "未找到 macOS sandbox-exec（非 macOS 机器可显式设置 HIS_DELIVER_UNSANDBOXED_VERIFY=1）"
+                    }
+                ),
+            }
+        ),
     }
     try:
         checks["kimi"] = {"ok": True, "path": models.kimi_bin()}
     except Exception as exc:
         checks["kimi"] = {"ok": False, "error": str(exc)}
+    cooldowns = models.active_cooldowns()
     for role in ("engineer", "reviewer"):
         try:
-            checks[f"route_{role}"] = {"ok": True, "alias": models.check_route(role)}
+            routes = models.available_routes(role)
+            aliases = [models.route_alias(r) for r in routes]
+            checks[f"route_{role}"] = {
+                "ok": True,
+                "alias": aliases[0],
+                "candidates": aliases,
+                "cooldowns": {a: cooldowns[a] for a in aliases if a in cooldowns},
+            }
         except Exception as exc:
             checks[f"route_{role}"] = {"ok": False, "error": str(exc)}
     try:
         checks["gateway"] = {"ok": True, "address": models.check_gateway()}
     except Exception as exc:
-        checks["gateway"] = {"ok": False, "error": str(exc)}
+        if any(
+            checks.get(f"route_{r}", {}).get("ok")
+            and all(
+                not a.startswith("magpie/")
+                for a in checks[f"route_{r}"].get("candidates", [])
+            )
+            for r in ("engineer", "reviewer")
+        ):
+            checks["gateway"] = {
+                "ok": True,
+                "mode": "direct-cli",
+                "note": "未启用 Magpie 网关，当前使用直连 CLI 模式（仅核验原生 wire.jsonl 回执）",
+            }
+        else:
+            checks["gateway"] = {"ok": False, "error": str(exc)}
     ledger = Path.home() / ".config/magpie/usage.jsonl"
-    checks["ledger"] = {
-        "ok": ledger.is_file() and os.access(ledger, os.R_OK),
-        "path": str(ledger),
-    }
+    if checks["gateway"].get("mode") == "direct-cli":
+        checks["ledger"] = {"ok": True, "mode": "direct-cli", "path": str(ledger)}
+    else:
+        checks["ledger"] = {
+            "ok": ledger.is_file() and os.access(ledger, os.R_OK),
+            "path": str(ledger),
+        }
     return {"ok": all(v["ok"] for v in checks.values()), "checks": checks}
 
 
@@ -430,6 +520,18 @@ def status(db):
     result["running"] = (
         result["stage"] in ACTIVE and directory is not None and _worker_alive(directory)
     )
+    if result["running"] and directory is not None:
+        live_file = directory / "dispatch" / str(s["version"]) / "live.json"
+        if live_file.is_file():
+            try:
+                live = json.loads(live_file.read_text())
+                if isinstance(live, dict):
+                    started = live.get("started_at")
+                    if isinstance(started, (int, float)):
+                        live["elapsed_sec"] = max(0, int(time.time() - started))
+                    result["active_dispatch"] = live
+            except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+                pass
     try:
         current(s)
     except (OSError, ValueError):
@@ -472,11 +574,27 @@ def main():
     p.add_argument("--root", type=Path, default=ROOT)
     p.add_argument(
         "op",
-        choices=("doctor", "prepare", "submit", "status", "resume", "wait", "worker"),
+        choices=(
+            "doctor",
+            "routes",
+            "init-routes",
+            "clear-cooldown",
+            "prepare",
+            "submit",
+            "status",
+            "resume",
+            "wait",
+            "worker",
+            "apply-edits",
+        ),
     )
     p.add_argument("issue", nargs="?")
     p.add_argument("--source", type=Path)
     p.add_argument("--plan", type=Path)
+    p.add_argument("--edits", type=Path)
+    p.add_argument("--reason", default="")
+    p.add_argument("--write", action="store_true")
+    p.add_argument("--force", action="store_true")
     p.add_argument("--expected-version", type=int)
     p.add_argument("--revision")
     p.add_argument("--timeout", type=int, default=1800)
@@ -486,6 +604,35 @@ def main():
         print(json.dumps(report, ensure_ascii=False, indent=2))
         if not report["ok"]:
             sys.exit(1)
+        return
+    if args.op == "routes":
+        print(json.dumps(models.describe_routes(), ensure_ascii=False, indent=2))
+        return
+    if args.op == "init-routes":
+        cfg = models.suggested_routes_config()
+        target = models._user_routes_file()
+        out = {"target": str(target), "written": False, "routes": cfg}
+        if args.write:
+            if target.exists() and not args.force:
+                raise ValueError(f"{target} 已存在，如需覆盖请追加 --force")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            models.on_disk(target, cfg)
+            out["written"] = True
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return
+    if args.op == "clear-cooldown":
+        target_alias = args.issue or None
+        models.clear_cooldown(target_alias)
+        print(
+            json.dumps(
+                {
+                    "cleared": target_alias or "all",
+                    "remaining": models.active_cooldowns(),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return
     require(bool(args.issue) and ISSUE_RE.fullmatch(args.issue), "无效工单号")
     root = args.root.resolve()
@@ -522,6 +669,11 @@ def main():
                             args.expected_version,
                             args.revision,
                         )
+                    elif args.op == "apply-edits":
+                        require(args.edits and args.reason.strip(), "apply-edits 需提供 --edits 与 --reason")
+                        raw_edits = json.loads(args.edits.read_text())
+                        edits_list = raw_edits["edits"] if isinstance(raw_edits, dict) and "edits" in raw_edits else raw_edits
+                        apply_host_edits(db, run, edits_list, args.reason)
                     else:
                         s = load(db)
                         current(s)
@@ -538,6 +690,8 @@ def main():
                             save(db, s, "resume")
             except BlockingIOError:
                 busy = True
+                if args.op == "apply-edits":
+                    raise ValueError("后台 worker 运行中，无法应用兜底补丁")
                 if args.op == "prepare":
                     s = load(db)
                     path = (args.source or run.parent / "requirement.md").resolve()
@@ -556,7 +710,7 @@ def main():
                     )
             if (
                 not busy
-                and args.op in ("submit", "resume")
+                and args.op in ("submit", "resume", "apply-edits")
                 and load(db)["stage"] in ACTIVE
             ):
                 launch(run)

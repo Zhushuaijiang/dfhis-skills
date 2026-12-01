@@ -226,6 +226,14 @@ def edit(run, plan, edits):
         )
         path = safe_file(run / "code" / name, rel)
         old, new = e["old"], e["new"]
+        if new is None:
+            require(
+                old is None or (isinstance(old, str) and old in ("", "__DELETE__")),
+                f"替换参数无效: {e['file']}",
+            )
+            require(path.exists(), f"待删除文件不存在: {e['file']}")
+            path.unlink()
+            continue
         require(
             isinstance(new, str) and (old is None or isinstance(old, str) and old),
             f"替换参数无效: {e['file']}",
@@ -237,14 +245,30 @@ def edit(run, plan, edits):
         else:
             content = path.read_bytes().decode()
             count = content.count(old)
-            require(count == 1, f"{e['file']} 待替换片段匹配 {count} 次（需唯一匹配）")
+            if count != 1:
+                hint = ""
+                if count == 0 and "/* lines " in old:
+                    hint = "（请勿把切片行号注释 /* lines ... */ 包含在 old 中）"
+                elif count == 0 and "\r\n" in content and "\r\n" not in old:
+                    if content.replace("\r\n", "\n").count(old) == 1:
+                        hint = "（目标文件使用 CRLF 换行符）"
+                require(False, f"{e['file']} 待替换片段匹配 {count} 次（需唯一匹配）{hint}")
             path.write_bytes(content.replace(old, new, 1).encode())
     versions = {}
     for name in plan["repos"]:
         repo = run / "code" / name
         for rel in plan["repos"][name]["write"]:
-            if safe_file(repo, rel).exists():
+            p = safe_file(repo, rel)
+            if p.exists():
                 git(repo, "add", "-f", "--", rel)
+            else:
+                # Stage deletions for tracked writable files removed by edits.
+                tracked = subprocess.run(
+                    ["git", "-C", str(repo), "ls-files", "--error-unmatch", "--", rel],
+                    capture_output=True,
+                ).returncode == 0
+                if tracked:
+                    git(repo, "rm", "-q", "--", rel)
         if git(repo, "diff", "--cached", "--name-only"):
             git(
                 repo,
@@ -308,7 +332,20 @@ def verify(run, plan, versions, checks):
                 + ")"
             )
             sandbox = shutil.which("sandbox-exec")
-            require(sandbox, "本机测试需要 macOS sandbox-exec")
+            allow_unsandboxed = os.environ.get(
+                "HIS_DELIVER_UNSANDBOXED_VERIFY", ""
+            ).strip().lower() in ("1", "true", "yes")
+            if sandbox:
+                cmd = [sandbox, "-p", policy, *c["argv"]]
+                sandbox_mode = "sandbox-exec"
+            elif allow_unsandboxed:
+                cmd = list(c["argv"])
+                sandbox_mode = "disabled-by-env"
+            else:
+                require(
+                    False,
+                    "本机缺少 macOS sandbox-exec（非 macOS 环境若确认使用临时目录运行验证，可显式设置 HIS_DELIVER_UNSANDBOXED_VERIFY=1）",
+                )
             tmpdir_opt = f"-Djava.io.tmpdir={tmp}"
             user_env = dict(c.get("env", {}))
             java_opts = " ".join(
@@ -333,7 +370,7 @@ def verify(run, plan, versions, checks):
             }
             with (tmp / "output").open("w+b") as out:
                 proc = subprocess.Popen(
-                    [sandbox, "-p", policy, *c["argv"]],
+                    cmd,
                     cwd=tmp / c["repo"],
                     env=env,
                     stdout=out,
@@ -368,6 +405,7 @@ def verify(run, plan, versions, checks):
                     "versions": versions,
                     "log": str(target),
                     "sha256": file_hash(target),
+                    "sandbox": sandbox_mode,
                     "tail": tail,
                 }
             )

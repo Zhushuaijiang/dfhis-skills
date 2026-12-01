@@ -681,3 +681,472 @@ class DeliveryTest(unittest.TestCase):
         with patch.object(Path, "home", return_value=self.root):
             with self.assertRaisesRegex(ValueError, "未监听"):
                 models.check_gateway(timeout=0.5)
+
+    def test_route_failover_chain_and_receipt_audit(self):
+        kimi_cfg = self.root / ".kimi-code/config.toml"
+        kimi_cfg.parent.mkdir(parents=True)
+        kimi_cfg.write_text(
+            '[providers.magpie]\nbase_url = "http://127.0.0.1:3425"\n'
+            '[models."magpie/zhipu/glm-5.4"]\nprovider = "magpie"\nmodel = "zhipu/glm-5.4"\n'
+            '[models."magpie/135-glm/glm-5.4"]\nprovider = "magpie"\nmodel = "135-glm/glm-5.4"\n'
+            '[models."magpie/kimi-code-cn/k3.1-pro"]\nprovider = "magpie"\nmodel = "kimi-code-cn/k3.1-pro"\n'
+        )
+        magpie_cfg = self.root / ".config/magpie/providers.json"
+        magpie_cfg.parent.mkdir(parents=True)
+        magpie_cfg.write_text(
+            json.dumps(
+                {
+                    "providers": [
+                        {
+                            "id": "zhipu",
+                            "chat": "https://open.bigmodel.cn/api/coding/paas/v4",
+                            "models": ["glm-5.4"],
+                        },
+                        {
+                            "id": "135-glm",
+                            "chat": "https://open.bigmodel.cn/api/coding/paas/v4",
+                            "models": None,
+                        },
+                        {
+                            "id": "kimi-code-cn",
+                            "chat": "https://api.kimi.com/coding/v1",
+                            "models": ["k3.1-pro"],
+                        },
+                    ]
+                }
+            )
+        )
+        with (
+            patch.object(Path, "home", return_value=self.root),
+            patch.object(models, "check_gateway", return_value="127.0.0.1:3425"),
+        ):
+            routes = models.available_routes("engineer")
+            self.assertEqual(
+                [models.route_alias(r) for r in routes],
+                [
+                    "magpie/zhipu/glm-5.4",
+                    "magpie/135-glm/glm-5.4",
+                    "magpie/kimi-code-cn/k3.1-pro",
+                ],
+            )
+
+            # 1) Primary 429 -> automatic failover to 135-glm with explicit audit trail
+            calls = []
+
+            def fake_once(role, route, brief_text, ledger, timeout_sec):
+                alias = models.route_alias(route)
+                calls.append(alias)
+                if alias == "magpie/zhipu/glm-5.4":
+                    raise models._RouteFailoverError(
+                        "engineer (magpie/zhipu/glm-5.4) CLI 退出 1：APIProviderQuotaExhaustedError (429): 已达到 5 小时的使用上限"
+                    )
+                return {"edits": []}, {
+                    "session": "session_22222222-2222-2222-2222-222222222222",
+                    "provider": route[0],
+                    "model": route[1],
+                    "alias": alias,
+                    "responses": ["resp-135"],
+                }
+
+            with patch.object(models, "_invoke_once", side_effect=fake_once):
+                reply, receipt = models.invoke("engineer", "task", {"x": 1})
+            self.assertEqual(reply, {"edits": []})
+            self.assertEqual(calls, ["magpie/zhipu/glm-5.4", "magpie/135-glm/glm-5.4"])
+            self.assertTrue(receipt["fallback"])
+            self.assertEqual(receipt["provider"], "135-glm")
+            self.assertEqual(len(receipt["attempted"]), 1)
+            self.assertIn("429", receipt["attempted"][0]["reason"])
+
+            # 2) Both GLM routes exhausted/timed out -> automatic failover to Kimi 3.1 Pro
+            calls.clear()
+
+            def fake_twice(role, route, brief_text, ledger, timeout_sec):
+                alias = models.route_alias(route)
+                calls.append(alias)
+                if route[0] in ("zhipu", "135-glm"):
+                    raise models._RouteFailoverError(f"{alias} 429 quota exhausted")
+                return {"edits": []}, {
+                    "session": "session_33333333-3333-3333-3333-333333333333",
+                    "provider": route[0],
+                    "model": route[1],
+                    "alias": alias,
+                    "responses": ["resp-kimi"],
+                }
+
+            with patch.object(models, "_invoke_once", side_effect=fake_twice):
+                _, receipt2 = models.invoke("engineer", "task", {"x": 1})
+            self.assertEqual(
+                calls,
+                [
+                    "magpie/zhipu/glm-5.4",
+                    "magpie/135-glm/glm-5.4",
+                    "magpie/kimi-code-cn/k3.1-pro",
+                ],
+            )
+            self.assertTrue(receipt2["fallback"])
+            self.assertEqual(receipt2["provider"], "kimi-code-cn")
+            self.assertEqual(len(receipt2["attempted"]), 2)
+
+            # 3) All routes exhausted -> clear aggregated error with all attempts
+            def fake_all_fail(role, route, brief_text, ledger, timeout_sec):
+                raise models._RouteFailoverError(
+                    f"{models.route_alias(route)} APIProviderQuotaExhaustedError (429)"
+                )
+
+            with patch.object(models, "_invoke_once", side_effect=fake_all_fail):
+                with self.assertRaisesRegex(ValueError, "全部候选路由不可用.*已依次尝试 3 条"):
+                    models.invoke("engineer", "task", {"x": 1})
+
+            # 4) Fallback route receipt still strictly verified against ledger
+            session = "session_44444444-4444-4444-4444-444444444444"
+            wire = (
+                self.root
+                / ".kimi-code/sessions/project"
+                / session
+                / "agents/main/wire.jsonl"
+            )
+            wire.parent.mkdir(parents=True)
+            wire.write_text(
+                '{"event":{"type":"step.begin"}}\n{"event":{"type":"step.end","messageId":"alt-id"}}\n'
+            )
+            ledger = self.root / "usage_alt.jsonl"
+            alt_route = ("135-glm", "glm-5.4", "https://open.bigmodel.cn/api/coding/paas/v4")
+            ledger.write_text(
+                json.dumps(
+                    {
+                        "response_id": "alt-id",
+                        "status": 200,
+                        "provider": "135-glm",
+                        "host": "open.bigmodel.cn",
+                        "served": "glm-5.4",
+                        "req": "135-glm/glm-5.4",
+                    }
+                )
+                + "\n"
+            )
+            rec = models.receipts("engineer", session, ledger, 0, route=alt_route)
+            self.assertEqual(rec["provider"], "135-glm")
+            self.assertEqual(rec["alias"], "magpie/135-glm/glm-5.4")
+
+    def test_cross_family_review_avoidance_and_cooldown_memory(self):
+        kimi_cfg = self.root / ".kimi-code/config.toml"
+        kimi_cfg.parent.mkdir(parents=True)
+        kimi_cfg.write_text(
+            '[providers.magpie]\nbase_url = "http://127.0.0.1:3425"\n'
+            '[models."magpie/zhipu/glm-5.4"]\nprovider = "magpie"\nmodel = "zhipu/glm-5.4"\n'
+            '[models."magpie/kimi-code-cn/k3.1-pro"]\nprovider = "magpie"\nmodel = "kimi-code-cn/k3.1-pro"\n'
+            '[models."magpie/opencode-go-xiaolongq666666-gmail-com/gemini-4-argon"]\n'
+            'provider = "magpie"\nmodel = "opencode-go-xiaolongq666666-gmail-com/gemini-4-argon"\n'
+        )
+        magpie_cfg = self.root / ".config/magpie/providers.json"
+        magpie_cfg.parent.mkdir(parents=True)
+        magpie_cfg.write_text(
+            json.dumps(
+                {
+                    "providers": [
+                        {
+                            "id": "zhipu",
+                            "chat": "https://open.bigmodel.cn/api/coding/paas/v4",
+                            "models": ["glm-5.4"],
+                        },
+                        {
+                            "id": "kimi-code-cn",
+                            "chat": "https://api.kimi.com/coding/v1",
+                            "models": ["k3.1-pro"],
+                        },
+                        {
+                            "id": "opencode-go-xiaolongq666666-gmail-com",
+                            "chat": "https://opencode.ai/inference/go/openai/v1",
+                            "models": ["gemini-4-argon", "qwen4-max"],
+                        },
+                    ]
+                }
+            )
+        )
+        with patch.object(Path, "home", return_value=self.root):
+            # Reviewer avoids kimi family when engineer fell back to kimi
+            rev_routes = models.available_routes("reviewer", avoid_families=["kimi"])
+            self.assertEqual(
+                [models.route_alias(r) for r in rev_routes],
+                [
+                    "magpie/zhipu/glm-5.4",
+                    "magpie/opencode-go-xiaolongq666666-gmail-com/gemini-4-argon",
+                    "magpie/kimi-code-cn/k3.1-pro",
+                ],
+            )
+            # Recording cooldown pushes cooled route to the end, clearing restores priority
+            future_ts = models.time.time() + 1800
+            models.record_cooldown("magpie/zhipu/glm-5.4", future_ts, "429 quota")
+            rev_routes2 = models.available_routes("reviewer", avoid_families=["kimi"])
+            self.assertEqual(
+                models.route_alias(rev_routes2[0]),
+                "magpie/opencode-go-xiaolongq666666-gmail-com/gemini-4-argon",
+            )
+            self.assertEqual(
+                models.route_alias(rev_routes2[-1]),
+                "magpie/zhipu/glm-5.4",
+            )
+            models.clear_cooldown("magpie/zhipu/glm-5.4")
+            self.assertEqual(models.active_cooldowns(), {})
+
+            # Reset timestamp parsing from provider 429 message
+            now = 1796110800.0
+            parsed = models.parse_cooldown_until(
+                "APIProviderQuotaExhaustedError (429): quota exceeded", now=now
+            )
+            self.assertGreaterEqual(parsed, now + 599.0)
+
+    def test_extract_json_object_and_cwd_scoped_wire_diagnosis(self):
+        self.assertEqual(models._extract_json_object('{"edits":[]}'), {"edits": []})
+        self.assertEqual(
+            models._extract_json_object('好的，结果如下：\n```json\n{"ok": true}\n```'),
+            {"ok": True},
+        )
+        self.assertEqual(
+            models._extract_json_object('Result: {"verdict": "pass", "findings": []} done.'),
+            {"verdict": "pass", "findings": []},
+        )
+        with self.assertRaises(ValueError):
+            models._extract_json_object("not json at all")
+
+        # Concurrent workers must diagnose only their own cwd wire.jsonl
+        with patch.object(Path, "home", return_value=self.root):
+            base = self.root / ".kimi-code/sessions"
+            w_mine = base / "wd_his-worker-mine_111/session_aaaa/agents/main/wire.jsonl"
+            w_other = base / "wd_his-worker-other_222/session_bbbb/agents/main/wire.jsonl"
+            w_mine.parent.mkdir(parents=True)
+            w_other.parent.mkdir(parents=True)
+            w_mine.write_text(
+                json.dumps(
+                    {
+                        "type": "turn.ended",
+                        "error": {
+                            "name": "APIProviderQuotaExhaustedError",
+                            "message": "mine 429 limit",
+                            "details": {"statusCode": 429},
+                        },
+                    }
+                )
+                + "\n"
+            )
+            w_other.write_text(
+                json.dumps(
+                    {
+                        "type": "turn.ended",
+                        "error": {
+                            "name": "OtherError",
+                            "message": "other worker error",
+                            "details": {"statusCode": 400},
+                        },
+                    }
+                )
+                + "\n"
+            )
+            detail, failover, until = models._diagnose_kimi_failure(
+                "", "", models.time.time() - 10, cwd_name="his-worker-mine"
+            )
+            self.assertIn("mine 429 limit", detail)
+            self.assertTrue(failover)
+            self.assertGreater(until, models.time.time())
+
+    def test_apply_host_edits_and_live_dispatch_status(self):
+        self.submit()
+        # Host-agent fallback edits still enforce writable scope and flow through verify/review
+        d.apply_host_edits(
+            self.db,
+            self.run,
+            [{"file": "app/entry.py", "old": "value=1", "new": "value=2"}],
+            "all external coding routes exhausted; user authorized host fallback",
+        )
+        s = d.load(self.db)
+        self.assertEqual(s["stage"], "verify")
+        self.assertEqual(s["receipts"][-1]["mode"], "host-agent-fallback")
+        d.work(self.run, self.worker)
+        final = d.status(self.db)
+        self.assertEqual(final["stage"], "ready")
+        self.assertEqual(final["receipts"][0]["mode"], "host-agent-fallback")
+
+        # Live dispatch metadata appears while worker is running
+        d.prepare(self.db, self.run, self.source)
+        st_a = d.load(self.db)
+        st_a["stage"] = "analysis"
+        d.save(self.db, st_a, "reset")
+        self.submit()
+        cur = d.load(self.db)
+        live = self.run / "dispatch" / str(cur["version"]) / "live.json"
+        live.parent.mkdir(parents=True, exist_ok=True)
+        models.on_disk(
+            live,
+            {
+                "role": "engineer",
+                "alias": "magpie/135-glm/glm-5.4",
+                "started_at": models.time.time() - 12,
+                "attempted": [{"alias": "magpie/zhipu/glm-5.4", "reason": "429"}],
+            },
+        )
+        with patch.object(d, "_worker_alive", return_value=True):
+            st_live = d.status(self.db)
+        self.assertIn("active_dispatch", st_live)
+        self.assertEqual(st_live["active_dispatch"]["alias"], "magpie/135-glm/glm-5.4")
+        self.assertGreaterEqual(st_live["active_dispatch"]["elapsed_sec"], 10)
+
+    def test_portable_auto_discovery_user_config_and_direct_cli(self):
+        # 1) Another machine with completely different provider IDs (no zhipu / 135-glm / personal IDs)
+        kimi_cfg = self.root / ".kimi-code/config.toml"
+        kimi_cfg.parent.mkdir(parents=True)
+        kimi_cfg.write_text(
+            '[providers.magpie]\nbase_url = "http://127.0.0.1:3425"\n'
+            '[models."magpie/corp-glm/glm-5.4"]\nprovider = "magpie"\nmodel = "corp-glm/glm-5.4"\n'
+            '[models."magpie/team-kimi/k3.1-pro"]\nprovider = "magpie"\nmodel = "team-kimi/k3.1-pro"\n'
+            '[models."magpie/corp-proxy/qwen4-max"]\nprovider = "magpie"\nmodel = "corp-proxy/qwen4-max"\n'
+            '[models."magpie/corp-proxy/beam-free"]\nprovider = "magpie"\nmodel = "corp-proxy/beam-free"\n'
+            '[models."magpie/group/gemini"]\nprovider = "magpie"\nmodel = "group/gemini"\n'
+            '[models."kimi-code/k3.1-pro"]\nprovider = "managed:kimi-code"\nmodel = "k3.1-pro"\n'
+        )
+        magpie_cfg = self.root / ".config/magpie/providers.json"
+        magpie_cfg.parent.mkdir(parents=True)
+        magpie_cfg.write_text(
+            json.dumps(
+                {
+                    "providers": [
+                        {
+                            "id": "corp-glm",
+                            "chat": "https://open.bigmodel.cn/api/coding/paas/v4",
+                            "models": ["glm-5.4"],
+                        },
+                        {
+                            "id": "team-kimi",
+                            "chat": "https://api.kimi.com/coding/v1",
+                            "models": ["k3.1-pro"],
+                        },
+                        {
+                            "id": "corp-proxy",
+                            "chat": "https://proxy.example.com/v1",
+                            "models": ["qwen4-max", "beam-free"],
+                        },
+                    ]
+                }
+            )
+        )
+        with patch.object(Path, "home", return_value=self.root):
+            eng = [models.route_alias(r) for r in models.available_routes("engineer")]
+            rev = [models.route_alias(r) for r in models.available_routes("reviewer")]
+            self.assertEqual(
+                eng,
+                [
+                    "magpie/corp-glm/glm-5.4",
+                    "magpie/team-kimi/k3.1-pro",
+                    "magpie/corp-proxy/qwen4-max",
+                ],
+            )
+            self.assertEqual(
+                rev,
+                [
+                    "magpie/team-kimi/k3.1-pro",
+                    "magpie/corp-glm/glm-5.4",
+                    "magpie/corp-proxy/qwen4-max",
+                ],
+            )
+            # 2) User routes.json overrides ordering without editing skill code
+            routes_cfg = self.root / ".config/his-deliver/routes.json"
+            routes_cfg.parent.mkdir(parents=True)
+            routes_cfg.write_text(
+                json.dumps({"engineer": ["magpie/corp-proxy/qwen4-max", "magpie/corp-glm/glm-5.4"]})
+            )
+            eng_override = [models.route_alias(r) for r in models.available_routes("engineer")]
+            self.assertEqual(eng_override[0], "magpie/corp-proxy/qwen4-max")
+            routes_cfg.unlink()
+
+            # 3) Timeout/truncation skips same family and switches to cross-family model
+            calls = []
+
+            def fake_timeout(role, route, brief_text, ledger, timeout_sec):
+                alias = models.route_alias(route)
+                calls.append(alias)
+                if models.model_family(route[1]) == "glm":
+                    raise models._RouteFailoverError(
+                        f"{alias} 输出 JSON 不完整", timed_out=True
+                    )
+                return {"edits": []}, {
+                    "session": "session_55555555-5555-5555-5555-555555555555",
+                    "provider": route[0],
+                    "model": route[1],
+                    "alias": alias,
+                    "receipt_mode": "magpie-ledger",
+                    "responses": ["resp-kimi"],
+                }
+
+            with (
+                patch.object(models, "check_gateway", return_value="127.0.0.1:3425"),
+                patch.object(models, "_invoke_once", side_effect=fake_timeout),
+            ):
+                _, rec = models.invoke("engineer", "task", {"x": 1})
+            self.assertEqual(
+                calls,
+                ["magpie/corp-glm/glm-5.4", "magpie/team-kimi/k3.1-pro"],
+            )
+            self.assertEqual(rec["provider"], "team-kimi")
+
+        # 4) Machine without Magpie at all using HIS_DELIVER_ALLOW_DIRECT_CLI=1
+        kimi_cfg.write_text(
+            '[models."kimi-code/k3.1-pro"]\nprovider = "managed:kimi-code"\nmodel = "k3.1-pro"\n'
+            '[models."zhipuai-coding-plan/glm-5.3"]\nprovider = "zhipuai-coding-plan"\nmodel = "glm-5.3"\n'
+        )
+        magpie_cfg.unlink()
+        with (
+            patch.object(Path, "home", return_value=self.root),
+            patch.dict(models.os.environ, {"HIS_DELIVER_ALLOW_DIRECT_CLI": "1"}),
+        ):
+            direct_eng = [models.route_alias(r) for r in models.available_routes("engineer")]
+            self.assertEqual(
+                direct_eng, ["zhipuai-coding-plan/glm-5.3", "kimi-code/k3.1-pro"]
+            )
+            session = "session_66666666-6666-6666-6666-666666666666"
+            wire = (
+                self.root
+                / ".kimi-code/sessions/project"
+                / session
+                / "agents/main/wire.jsonl"
+            )
+            wire.parent.mkdir(parents=True)
+            wire.write_text(
+                '{"event":{"type":"step.begin"}}\n{"event":{"type":"step.end","messageId":"dir-1"}}\n'
+            )
+            rec_direct = models.receipts(
+                "engineer",
+                session,
+                self.root / "missing.jsonl",
+                0,
+                route=("__direct__", "kimi-code/k3.1-pro", None),
+            )
+            self.assertEqual(rec_direct["receipt_mode"], "kimi-wire-only")
+            self.assertEqual(rec_direct["alias"], "kimi-code/k3.1-pro")
+
+    def test_edit_delete_and_diagnostics_and_clear_cooldown(self):
+        ws.checkout(self.run, self.plan, {"app": self.base})
+        # Helpful diagnostic when model accidentally includes slice header in old
+        with self.assertRaisesRegex(ValueError, "切片行号注释"):
+            ws.edit(
+                self.run,
+                self.plan,
+                [{"file": "app/entry.py", "old": "/* lines 1-1 of 1 */\nvalue=1", "new": "value=2"}],
+            )
+        # Safe deletion of writable tracked file via new=None
+        versions = ws.edit(
+            self.run,
+            self.plan,
+            [{"file": "app/entry.py", "old": "__DELETE__", "new": None}],
+        )
+        self.assertNotEqual(versions["app"], self.base)
+        self.assertFalse((self.run / "code/app/entry.py").exists())
+
+        # Clear single or all cooldowns cleanly under lock
+        with patch.object(Path, "home", return_value=self.root):
+            future = models.time.time() + 1800
+            models.record_cooldown("magpie/a/m1", future, "429")
+            models.record_cooldown("magpie/b/m2", future, "429")
+            self.assertEqual(len(models.active_cooldowns()), 2)
+            models.clear_cooldown("magpie/a/m1")
+            self.assertEqual(list(models.active_cooldowns()), ["magpie/b/m2"])
+            models.clear_cooldown(None)
+            self.assertEqual(models.active_cooldowns(), {})
