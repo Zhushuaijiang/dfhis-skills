@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -47,7 +47,7 @@ function isReadOnlySql(sql) {
 }
 
 function parseArgs(argv) {
-  const options = { _: [], param: [] }
+  const options = { _: [], param: [], sqlFile: [] }
   const booleanFlags = new Set([
     'json',
     'allowMutations',
@@ -57,7 +57,8 @@ function parseArgs(argv) {
     'requireApiVerify',
     'resume',
     'allowUnverifiedJenkinsBranch',
-    'changedOnly'
+    'changedOnly',
+    'releaseFile'
   ])
   for (let index = 0; index < argv.length; index += 1) {
     const value = argv[index]
@@ -70,6 +71,8 @@ function parseArgs(argv) {
       options[key] = true
     } else if (key === 'param') {
       options.param.push(argv[++index])
+    } else if (key === 'sqlFile') {
+      options.sqlFile.push(argv[++index])
     } else {
       options[key] = argv[++index]
     }
@@ -159,6 +162,105 @@ function paramConsistencyScriptPath() {
   return path.resolve(__dirname, '../../dfhis-company-environment/scripts/his-param-consistency.mjs')
 }
 
+function dataChangeCheckerScriptPath() {
+  return path.resolve(__dirname, '../../dfhis-data-change-sql/scripts/check_data_change.py')
+}
+
+async function collectRequirementSqlFiles(context) {
+  const found = new Set()
+  for (const explicitFile of context.options.sqlFile ?? []) {
+    if (explicitFile) {
+      found.add(path.resolve(explicitFile))
+    }
+  }
+  const reqDir = context.options.requirementDir ?? process.env.YUNXIAO_REQUIREMENT_DIR
+  if (reqDir) {
+    const sqlDir = path.join(path.resolve(reqDir), 'sql')
+    if (existsSync(sqlDir)) {
+      for (const entry of readdirSync(sqlDir, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name.toLowerCase().endsWith('.sql')) {
+          found.add(path.join(sqlDir, entry.name))
+        }
+      }
+    }
+  }
+  if (existsSync(context.repo)) {
+    const st = await runCommand(['git', 'status', '--porcelain', '--untracked-files=all'], {
+      cwd: context.repo,
+      env: process.env,
+      capture: true
+    })
+    if (st.ok) {
+      for (const rawLine of st.stdout.split(/\r?\n/)) {
+        if (rawLine.length < 4) {continue}
+        const statusCode = rawLine.slice(0, 2)
+        if (statusCode.includes('D')) {continue}
+        let relPath = rawLine.slice(3).trim()
+        if (relPath.includes(' -> ')) {relPath = relPath.split(' -> ').pop().trim()}
+        relPath = relPath.replace(/^"|"$/g, '')
+        if (relPath.toLowerCase().endsWith('.sql')) {
+          const abs = path.resolve(context.repo, relPath)
+          if (existsSync(abs)) {found.add(abs)}
+        }
+      }
+    }
+    const branch = await gitBranch(context.repo)
+    if (/^(?:feature|hotfix)-/i.test(branch)) {
+      const committed = await runCommand(
+        ['git', 'show', '--pretty=', '--name-only', '--diff-filter=AM', 'HEAD'],
+        { cwd: context.repo, env: process.env, capture: true }
+      )
+      if (committed.ok) {
+        for (const relPath of committed.stdout.split(/\r?\n/).map((s) => s.trim()).filter(Boolean)) {
+          if (relPath.toLowerCase().endsWith('.sql')) {
+            const abs = path.resolve(context.repo, relPath)
+            if (existsSync(abs)) {found.add(abs)}
+          }
+        }
+      }
+    }
+  }
+  return [...found].sort()
+}
+
+async function runSqlReleaseGate(context, { requireAtLeastOne = false } = {}) {
+  const files = await collectRequirementSqlFiles(context)
+  if (files.length === 0) {
+    if (requireAtLeastOne) {
+      throw new Error(
+        'sql-gate found no .sql files; pass --sql-file <path>, --requirement-dir <dir>, or run in a worktree with modified .sql files.'
+      )
+    }
+    return []
+  }
+  const checker = dataChangeCheckerScriptPath()
+  if (!existsSync(checker)) {
+    throw new Error(`SQL release rules gate script is missing: ${checker}`)
+  }
+  const argv = ['python3', '-I', checker]
+  if (context.options.releaseFile) {argv.push('--release-file')}
+  for (const f of files) {
+    argv.push('--file', f)
+  }
+  const res = await runCommand(argv, { cwd: context.repo, env: process.env, capture: true })
+  if (!res.ok) {
+    const detail = (res.stdout || res.stderr || res.error || `exit ${res.code}`).trim()
+    throw new Error(
+      `SQL release rules gate (sql-release-developer-rules.md 1.1~6.4) blocked: ${detail}`
+    )
+  }
+  context.sqlGateCheckedFiles = files
+  return [
+    evidence(
+      'database',
+      'pass',
+      `SQL release rules gate (1.1~6.4) passed (${files.length} SQL file(s): ${files.map((f) => path.basename(f)).join(', ')}).`,
+      commandText(argv),
+      files[0]
+    )
+  ]
+}
+
 function evidence(type, result, summary, command = null, artifactPath = null) {
   return {
     id: `VE-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
@@ -237,10 +339,10 @@ async function doctor(context) {
 }
 
 async function verify(context) {
+  const results = await runSqlReleaseGate(context)
   const commands =
     context.service?.verifyCommands ?? detectVerifyCommands(context.repo, context.runtime)
   if (commands.length === 0) {throw new Error('No verification command was detected or configured.')}
-  const results = []
   for (const argv of commands) {
     const command = commandText(argv)
     const type = /\b(?:e2e|playwright|cypress|cy:run|test:e2e|test:playwright|screenshot|visual)\b/i.test(command)
@@ -375,6 +477,7 @@ async function databaseCommand(check, environment, repo) {
 
 async function jenkins(context) {
   if (!context.allowMutations) {throw new Error('Jenkins triggering requires --allow-mutations.')}
+  const sqlEvidence = context.sqlGateCheckedFiles ? [] : await runSqlReleaseGate(context)
   const config = {
     ...context.environment?.jenkins,
     ...context.service?.jenkins,
@@ -411,17 +514,20 @@ async function jenkins(context) {
     }
   )
   return [
+    ...sqlEvidence,
     evidence('jenkins', 'pass', `Jenkins ${config.job} #${build.number} succeeded.`, build.url)
   ]
 }
 
 async function deploy(context) {
   if (!context.allowMutations) {throw new Error('Deployment requires --allow-mutations.')}
+  const sqlEvidence = context.sqlGateCheckedFiles ? [] : await runSqlReleaseGate(context)
   const argv = context.service?.deployCommand
   if (!Array.isArray(argv) || argv.length === 0) {
     if (context.service?.jenkins?.performsDeployment) {
       const buildUrl = workflowStage(context.run, 'jenkins').external?.buildUrl ?? null
       return [
+        ...sqlEvidence,
         evidence(
           'deployment',
           'pass',
@@ -433,6 +539,7 @@ async function deploy(context) {
     throw new Error('No deployment command is configured for this service.')
   }
   return [
+    ...sqlEvidence,
     await commandEvidence(
       argv,
       context.repo,
@@ -722,12 +829,45 @@ async function selftest() {
     {throw new Error('ui-spec-review scanner is missing from the skill pack.')}
   if (!existsSync(paramConsistencyScriptPath()))
     {throw new Error('dfhis-company-environment his-param-consistency.mjs is missing.')}
+  if (!existsSync(dataChangeCheckerScriptPath()))
+    {throw new Error('dfhis-data-change-sql check_data_change.py is missing.')}
+  const sqlSelf = await runCommand(
+    ['python3', '-I', dataChangeCheckerScriptPath(), 'selftest', '--json'],
+    { cwd: __dirname, env: process.env, capture: true }
+  )
+  if (!sqlSelf.ok) {
+    throw new Error(`SQL release gate selftest failed: ${sqlSelf.stderr || sqlSelf.stdout}`)
+  }
+  const sqlTmpDir = await mkdtemp(path.join(tmpdir(), 'df-sql-gate-'))
+  const badSqlFile = path.join(sqlTmpDir, 'bad.sql')
+  await writeFile(badSqlFile, 'ALTER TABLE zy_feiyong1 ADD COLUMN x smallint;\n')
+  let blockedAsExpected = false
+  try {
+    await runSqlReleaseGate(
+      { repo: sqlTmpDir, options: { sqlFile: [badSqlFile] } },
+      { requireAtLeastOne: true }
+    )
+  } catch (err) {
+    blockedAsExpected = String(err).includes('规则 5.3')
+  }
+  if (!blockedAsExpected) {
+    throw new Error('SQL release gate failed to block bare object SQL in selftest.')
+  }
+  const goodSqlFile = path.join(sqlTmpDir, '15.3_SP20__01__df_jj_zhuyuan.sql')
+  await writeFile(
+    goodSqlFile,
+    'ALTER TABLE df_jj_zhuyuan.zy_feiyong1 ADD COLUMN IF NOT EXISTS x smallint;\n'
+  )
+  await runSqlReleaseGate(
+    { repo: sqlTmpDir, options: { sqlFile: [goodSqlFile], releaseFile: true } },
+    { requireAtLeastOne: true }
+  )
   await paramConsistencySelftest()
   return [
     evidence(
       'command',
       'pass',
-      'Harness runtime, read-only SQL gates, and dfhis-company-environment parameter consistency bridge passed.'
+      'Harness runtime, read-only SQL gates, CloudHIS 1.1~6.4 SQL release gate, and dfhis-company-environment parameter consistency bridge passed.'
     )
   ]
 }
@@ -763,6 +903,7 @@ async function runStage(stage, context) {
   if (stage === 'param-verify') {return paramVerify(context)}
   if (stage === 'param-prepare' || stage === 'param-apply') {return paramPrepare(context)}
   if (stage === 'param-restore') {return paramRestore(context)}
+  if (stage === 'sql-gate') {return runSqlReleaseGate(context, { requireAtLeastOne: true })}
   if (stage === 'verify') {return verify(context)}
   if (stage === 'ui-review') {return uiReview(context)}
   if (stage === 'ui-e2e-sandbox') {return uiE2eSandbox(context)}

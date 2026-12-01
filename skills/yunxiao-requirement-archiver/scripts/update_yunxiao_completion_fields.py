@@ -22,26 +22,36 @@ FIELD_DATA_CHANGE = "数据变更"
 
 
 
-DATA_CHANGE_CHECKER = Path.home() / ".agents/skills/dfhis-data-change-sql/scripts/check_data_change.py"
+def _resolve_data_change_checker() -> Path | None:
+    candidates = [
+        Path(__file__).resolve().parents[2] / "dfhis-data-change-sql/scripts/check_data_change.py",
+        Path.home() / ".agents/skills/dfhis-data-change-sql/scripts/check_data_change.py",
+    ]
+    for p in candidates:
+        if p.exists():
+            return p
+    return None
 
 
-def run_data_change_gate(text: str) -> int:
-    """回写「数据变更」字段前跑格式门禁；返回非 0 时禁止回写。"""
-    if not text or not DATA_CHANGE_CHECKER.exists():
+def run_data_change_gate(text: str, *, allow_function: bool = False) -> int:
+    """回写「数据变更」字段前强制跑 CloudHIS SQL 拦截规范与数据变更门禁；返回非 0 时禁止回写。"""
+    if not text:
         return 0
+    checker = _resolve_data_change_checker()
+    if checker is None:
+        print(
+            "error: 找不到 dfhis-data-change-sql/scripts/check_data_change.py，禁止在未通过 SQL 门禁的情况下回写「数据变更」字段。",
+            file=sys.stderr,
+        )
+        return 1
     import subprocess
-    import tempfile
 
-    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as fh:
-        fh.write(text)
-        tmp = fh.name
-    try:
-        proc = subprocess.run([sys.executable, str(DATA_CHANGE_CHECKER), "--field-text", text],
-                              capture_output=True, text=True)
-    finally:
-        os.unlink(tmp)
+    cmd = [sys.executable, "-I", str(checker), "--field-text", text]
+    if allow_function:
+        cmd.append("--allow-function")
+    proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
-        print("error: 数据变更门禁未通过，禁止回写该字段（先按 dfhis-data-change-sql 改写；确属超长/函数体等例外时加 --skip-data-change-gate）：\n"
+        print("error: SQL 规则门禁未通过（参照 dfhis-data-change-sql/references/sql-release-developer-rules.md 1.1~6.4），禁止回写该字段或流转（先按规范修复；确属超长/纯数据库函数体例外时传 --allow-sql-function 或 --skip-data-change-gate）：\n"
               + (proc.stdout or proc.stderr), file=sys.stderr)
         return 1
     return 0
@@ -97,6 +107,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--force-overwrite", action="store_true",
         help="Suppress overwrite warning when replacing non-empty fields. Use only when you have verified the old values are obsolete.",
+    )
+    parser.add_argument(
+        "--allow-sql-function", action="store_true",
+        help="Allow CREATE OR REPLACE FUNCTION for documented pure database-function work items while still checking quotes and schema.object.",
+    )
+    parser.add_argument(
+        "--skip-data-change-gate", action="store_true",
+        help="Emergency bypass only for documented >16,000-char or special legacy exceptions (must explain in comment).",
     )
     return parser
 
@@ -421,9 +439,16 @@ def main() -> int:
                 )
 
         if not getattr(args, "skip_data_change_gate", False):
-            gate_rc = run_data_change_gate((final_data or "").strip())
-            if gate_rc != 0:
-                return gate_rc
+            cleaned_final_data = (final_data or "").strip()
+            # If caller did not touch data-change field and existing value is legacy '无' or empty, do not block unrelated client/server updates.
+            # If caller DID pass data-change, or work item carries actual SQL in 数据变更, enforce 1.1~6.4 gate strictly!
+            if data_field_id in intended_fields or (cleaned_final_data and cleaned_final_data != DEFAULT_NONE_TEXT):
+                gate_rc = run_data_change_gate(
+                    cleaned_final_data,
+                    allow_function=bool(getattr(args, "allow_sql_function", False)),
+                )
+                if gate_rc != 0:
+                    return gate_rc
 
         handoff_assignee = args.handoff_assignee.strip()
         if handoff_assignee:

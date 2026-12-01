@@ -230,15 +230,15 @@ Include migration SQL or config records if known. If not known, write the exact 
 | --- | --- | --- | --- | --- | --- |
 |  |  |  |  |  |  |
 
-If the requirement adds or changes parameters, dictionaries, tenant seed data, menus, permissions, or config-table rows, create a real SQL/data patch file **and put its body into the Yunxiao `数据变更` field** — plain PostgreSQL DDL/DML only (`alter table ... add column if not exists`, `comment on`, `insert ... select ... where not exists`, `update`; assertions become trailing read-only `SELECT`s). No `begin/commit`, no `do $$`, no stored procedures/functions, no attachment-only pointers. Do not write `数据变更: 无` for these cases.
+If the requirement adds or changes tables, columns, indexes, constraints, views, parameters, dictionaries, tenant seed data, menus, permissions, or config-table rows, create a real SQL/data patch file **that strictly complies with CloudHIS `sql-release-developer-rules.md` (Rules 1.1~6.4 in `dfhis-data-change-sql`) and put its body into the Yunxiao `数据变更` field** — explicit `schema.object` everywhere (including subqueries), single-column/single-action `ALTER TABLE`, no `WITH` CTE, no partial index `WHERE`, no duplicate column-order index, adjacent `DROP VIEW IF EXISTS` + `CREATE VIEW` when rebuilding views, no `begin/commit`, no `do $$`, no stored procedures/functions, and no attachment-only pointers. Do not write `数据变更: 无` (leave the field empty when there is no database change).
 
-Before uploading anything or writing the field, run the gate and paste its result here:
+Before uploading anything, pushing release SQL, or writing the field, run the mandatory gate and paste its result here:
 
 ```bash
 python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --file <requirement_dir>/sql/<id>.sql
 ```
 
-- [ ] Gate exit 0. If the script exceeds the 16,000-character field cap, state the reason plus summary in the field and explain in the comment; that is the only case where the field may point at an attachment.
+- [ ] Gate exit 0 (complies with CloudHIS SQL rules 1.1~6.4). If the script exceeds the 16,000-character field cap, write `存在脚本，脚本在附件` in the field, attach the gate-verified `.sql` file, and explain in the comment; that is the only case where the field may point at an attachment.
 - [ ] Work-item types without a `数据变更` field: paste the SQL body into a comment instead.
 
 ### 6.5 API Contract

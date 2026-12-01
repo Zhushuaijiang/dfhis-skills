@@ -1,22 +1,44 @@
 ---
 name: dfhis-data-change-sql
-description: 编写、评审或回写 DFHIS/HIS/医共体需求的「数据变更」SQL 时使用；覆盖云效数据变更字段内容规范、PostgreSQL 简洁 DDL/DML 写法、字典/参数/规则种子脚本、附件与字段一致性、交付前自检与门禁脚本（check_data_change.py，发云效/上传附件前必须退出码 0）。出现「脚本在附件」「见附件 xxx.sql」「do $$ 匿名块」「begin/commit 包裹」「存储过程/函数套 SQL」等写法时，用本技能纠正为可直接执行、可读的普通 SQL。也用于「找出加过索引的需求」「索引清单/索引审计」「评估 create index 是否有问题」这类全量只读盘点。加宽/重建 CHECK 约束（约束名不符、SQLSTATE 23514、值域枚举扩容）时同样适用。跨 schema / 可选 schema DDL（如 ALTER TABLE IF EXISTS、多 owner 执行与锁提示、非超管只读校验用 pg_catalog 替代 information_schema.columns 防漏表）时同样适用。种子/字典落库验收（逐表 count 对账、消费方 SQL 原样 join、分组求和对账、「按设计跳过」与漏插的区分）同样适用。发布包整合/上线脚本打包（多库多账号拆分、自动段/医院个性手工段分离与机器可读 manifest、移交上游安装器的脚本去重、首装与增量分场景、与现网参考库逐表逐列校准、排除测试与一次性脚本、触发器省略补偿、授权矩阵比对与跨 schema 授权口径、验收 SQL 实列核对、参考库导出种子环境字面量参数化与消费方真实参数核对）同样适用。
+description: 编写、评审或回写 DFHIS/HIS/医共体需求的「数据变更」SQL 及发布脚本时必须强制使用；覆盖 CloudHIS 智能运维管理平台 PostgreSQL 数据库变更拦截规范（references/sql-release-developer-rules.md 规则 1.1~6.4：版本号__序号__schema名.sql 命名、禁空白/非 UTF-8、闭合引号与半角分号、严禁 WITH CTE、严禁非 PG 方言、一列一条单句 ALTER、严禁嵌套/孤立事务与 SAVEPOINT、严禁 DROP DATABASE/SCHEMA/OWNED、严禁无条件/恒真 DELETE 与 UPDATE、严禁 WHERE 部分索引、严禁同列序重复建索引、所有对象含子查询统一显式带 schema.object 禁裸对象、大表 CONCURRENTLY/NOT VALID 防锁表、显式命名约束、严禁 DROP VIEW CASCADE、视图 DROP VIEW IF EXISTS 与 CREATE VIEW 紧邻成对、同批次禁同列重复改类型）、云效数据变更字段内联规范与强制门禁脚本（check_data_change.py，任何含数据变更的需求在提交/发布/回写云效前必须退出码 0）。也用于索引清单审计、CHECK 约束扩容、跨 schema DDL、种子落库对账及多库发布包整合。
 ---
 
-# DFHIS 数据变更 SQL 规范
+# DFHIS 数据变更 SQL 与平台发布拦截规范
 
-来源：2026-10-22 用户明确要求——「SQL 变更不要写这么复杂，正常的 DDL/DML 语句就行了，不要一个 begin/commit 里套很多个 SQL、SQL 里套存储过程套函数，就是很普通的 update 的语句，包裹的看不懂」；「云效里的数据变更最好不要放附件，直接放数据变更字段里」。同一天连续三轮返工：先在 DFHIS-31833 上被指出，再被点名「这些类似需求都有这个问题」（32047 / 31946 / 32300 / 32270 / 32099），最后又要求「清理三份仓库 SQL 的 begin/commit」。**2026-10-27 再次复发**（DFHIS-32736/32724/32587/32171，用户原话「不要使用 begin ... 这种写法」「不能把脚本上传在附件里」），随后全量扫了近 2 个月 1357 条需求/缺陷、整改 68 条，配方见第五节。
+来源：
+1. **CloudHIS 智能运维管理平台硬门禁规范（2026-12-01 强制纳入）**：所有 HIS/DFHIS 相关需求凡涉及数据库变更（库表/字段/索引/约束/视图 DDL，或参数 `gy_canshu`、字典 `gy_daima`、菜单、规则等种子与数据修复 DML），**每个需求都必须强制通过 [《PostgreSQL 数据库变更 SQL 编写与平台拦截规范（研发参照版）》](references/sql-release-developer-rules.md)（规则 1.1 ~ 6.4，共 25 条）及门禁脚本 `scripts/check_data_change.py`（退出码必须为 0）**。2026-11-26 线上《SQL规则不通过清单》实证：大量工单在发版阶段命中平台硬拦截（高频集中在 **5.3 裸对象缺 `schema.` 前缀** 如 `gy_canshu` / `yb_*`、**4.5 带 `WHERE` 部分索引**、**4.6 同列序重复建索引与粘贴重复段**、**6.3.3 同列重复改两次类型**、**6.4 `DROP VIEW` 缺 `IF EXISTS` 或未与同视图 `CREATE VIEW` 紧邻成对**）。
+2. **云效字段内联与去复杂包裹规范（2026-10-22 / 2026-10-27 用户明确要求）**——「SQL 变更不要写这么复杂，正常的 DDL/DML 语句就行了，不要一个 begin/commit 里套很多个 SQL、SQL 里套存储过程套函数，就是很普通的 update 的语句，包裹的看不懂」；「云效里的数据变更最好不要放附件，直接放数据变更字段里」（DFHIS-31833 / 32047 / 31946 / 32300 / 32270 / 32099 / 32736 / 32724 / 32587 / 32171，近 2 个月扫描 1357 条整改 68 条，配方见第五节）。
 
-## 一、硬性规则
+## 一、硬性规则（平台 1.1~6.4 + 云效交付双门禁）
 
-1. **只写普通 DDL/DML**。允许：`alter table` / `create index` / `comment on` / `insert` / `update` / `delete` / 只读 `select`（校验）。禁止：`do $$ ... $$` 匿名块、`create function`、`create procedure`、触发器、`begin ... commit` 包裹、动态 `execute` 拼接 SQL。
-2. **目标是 PostgreSQL**。用 PG 语法：`add column if not exists`、`comment on column ... is '...'`、`current_timestamp`、`insert ... select ... where not exists`。不要写 Oracle/MySQL 方言（`number`、`varchar2`、`sysdate`、`dual`）。注释统一用 `--`。
-3. **云效「数据变更」字段直接写 SQL 正文**。禁止写「脚本在附件」「见附件 xxx.sql」「已上传云效附件」这类指针；字段必须让人一眼看出要执行什么。
-4. **附件只是备份**。内容必须与字段完全一致；旧附件不能删时，在评论里写明「以本字段 + 新附件为准，旧附件作废」。
-5. **三处一致**：`数据变更` 字段 = 附件 = 仓库内 `sql/` 或 `docs/sql/*.sql`。字段与附件不一致会被测试打回，见 `dfhis-reopen-lessons` 教训 1。
-6. **可重复执行**。用 `add column if not exists`、`insert ... select ... where not exists` 实现幂等；种子数据「不存在才插入」+ 必要时一条 `update` 收敛。
-7. **不越权写业务数据**。需求只要求加列/加参数/加字典项时，不要顺手 insert 业务行；业务数据维护写成注释里的示例 `update` 并注明「执行前替换为真实 ID」。
-8. **租户与命名**。主数据（字典/参数）按 `tenantid = '0'` 交付；表名带 schema（`df_zhushuju.gy_canshu`）时保持与现场一致，不确定就沿用需求已有脚本写法，不要臆造 schema。
+完整正反例见 [references/sql-release-developer-rules.md](references/sql-release-developer-rules.md)，核心红线如下（任一违反均被 `check_data_change.py` 与运维平台直接拦截）：
+
+1. **所有对象统一显式带 `schema.object` 前缀（规则 5.3，线上最高频硬拦截）**：表、视图、物化视图、`CREATE INDEX ... ON schema.table`、`DROP INDEX IF EXISTS schema.idx`、序列、函数、类型、`COMMENT ON COLUMN schema.table.col`、`REFERENCES schema.table`、`GRANT/REVOKE`、`ANALYZE`，以及 **`SELECT` / `INSERT ... SELECT` / `WHERE NOT EXISTS (SELECT 1 FROM schema.table)` / `UPDATE ... FROM` / `JOIN` 子查询内的所有对象**一律显式写 `schema.`（如 `df_zhushuju.gy_canshu`、系统目录写 `pg_catalog.pg_attribute`），**绝对禁止裸写表名/视图名**（注意 PostgreSQL 语法中仅 `CREATE INDEX <索引名> ON <schema>.<表名>` 的新建索引名本身不带 schema）。
+2. **只写平铺的普通 PostgreSQL DDL/DML，严禁 `WITH` CTE 与复杂包裹（规则 2.3、2.4、3.1~3.5）**：
+   - 允许：`alter table` / `create [unique] index` / `drop index if exists` / `create [or replace] view` / `drop view if exists` / `comment on` / `insert` / `update` / `delete` / 只读 `select`（校验）。
+   - **绝对禁止 `WITH` 语句（规则 2.3）**：包括 `WITH ... SELECT/INSERT/UPDATE/DELETE` 及 `WITH RECURSIVE`（含文末校验查询），一律改写为标准 `FROM (...)` 子查询或 `EXISTS`。
+   - **禁止事务与过程包裹（规则 3.1~3.5 & DFHIS 规范）**：禁止手写 `BEGIN / START TRANSACTION / COMMIT / ROLLBACK`（含嵌套事务、未闭合事务、孤立 `COMMIT`）、`SAVEPOINT`、`AND CHAIN`、`PREPARE TRANSACTION`、事务内 `CREATE INDEX CONCURRENTLY`，禁止 `do $$ ... $$` 匿名块、`raise exception`、`create function/procedure/trigger`、动态 `execute`。
+   - **禁止非 PG 方言（规则 2.4）**：禁止 `MODIFY`、`CHANGE`、`ADD (col1 ..., col2 ...)`、反引号、Markdown ```` ``` ```` 围栏、`varchar2`、`number(...)`、`sysdate`、`from dual`、`nvl/ifnull/decode`；**禁止在 `ALTER COLUMN ... TYPE` 同句混写 `NOT NULL` 或 `DEFAULT`**（须分句拆写）。
+3. **语法闭合与“一列一条、一事一条”（规则 2.1、2.2、2.5、2.6）**：
+   - 单引号、双引号、`$$`、`/* ... */` 严格闭合；每条语句必须以**英文半角分号 `;`** 结尾（禁中文 `；`、禁空语句 `;;`、禁漏分号粘连、禁 `ADD COLUMN` 漏写类型）。
+   - **单表多字段 `ALTER` 必须拆分（规则 2.5）**：严禁在单条 `ALTER TABLE` 中用逗号合并新增/修改多列或混写多个动作，严格做到一列一条语句、一事一条语句。
+   - 禁止 `SET ... FROM CURRENT` 及事务外 `SET LOCAL` / `SET TRANSACTION`（规则 2.6）。
+4. **平台一级红线与高危变更禁令（规则 4.1~4.6、5.1~5.4）**：
+   - **严禁危险销毁与系统指令（4.1~4.3）**：严禁 `DROP DATABASE / SCHEMA / OWNED`、`ALTER SYSTEM`、`COPY ... PROGRAM`、`REINDEX DATABASE`、`VACUUM FULL`。
+   - **严禁无条件/恒真/弱条件删改（4.4、5.2）**：`DELETE` 与 `UPDATE` 必须带真实业务 `WHERE` 条件；严禁无 `WHERE`、`WHERE 1=1` / `WHERE true` 恒真条件，以及仅 `WHERE id IS NOT NULL` 的全表弱条件更新。
+   - **严禁带 `WHERE` 子句的部分索引（规则 4.5 硬拦截 `CREATE_INDEX_PARTIAL`）**：普通索引与唯一索引均严禁带 `WHERE` 条件，须改为标准单列或复合索引。
+   - **严禁同表同字段及顺序组合重复建索引与粘贴重复段（规则 4.6 硬拦截）**：建索引前须核对目标表 `pg_index`，只要相同键列及先后顺序已存在任何索引（主键/唯一/普通）即拦截；同文件严禁粘贴重复变更段。
+   - **删表/清空管控（规则 5.1）**：禁止删或 `TRUNCATE` 正式业务表，严禁带 `CASCADE`；清理临时表须带 `IF EXISTS` 且表名符合 `tmp_*`/`temp_*`/`bak_*`/`backup_*`/`*_tmp`/`*_bak`。
+   - **千万级/10GB 大表防锁表（规则 5.4）**：严禁 `ADD COLUMN` 使用 `VOLATILE` 函数默认值（如 `gen_random_uuid()`、`random()`、`clock_timestamp()`）；核心大表（如 `zy_feiyong1/2`、`mz_feiyong1/2`、`zy_yizhu`、`yz_bingrenyz*` 等）建索引使用 `CREATE INDEX CONCURRENTLY`，加 `CHECK` 约束使用 `NOT VALID` + `VALIDATE CONSTRAINT` 两步法。
+5. **幂等一致性、显式约束名与视图依赖规范（规则 6.1~6.4）**：
+   - **同名表/索引定义严格一致（6.1）**：修改已有索引结构必须先 `DROP INDEX IF EXISTS schema.idx_name;` 再新建，严禁同名异构靠跳过蒙混。
+   - **新增约束单句且显式命名（6.2）**：`ALTER TABLE ... ADD CONSTRAINT <约束名> CHECK/UNIQUE/PRIMARY KEY/FOREIGN KEY ...`，严禁匿名 `ADD CHECK/UNIQUE`。
+   - **视图依赖列改类型三铁律（6.3）**：①**严禁手写 `DROP [MATERIALIZED] VIEW ... CASCADE`**（6.3.1）；②单句仅保留显式 `schema.table` 的单一字段 `ALTER COLUMN col TYPE ...`（6.3.2，由平台自动分析拓扑重建视图并恢复权限/注释）；③**同一批次严禁对同一 `schema.table.column` 重复改多次类型**（6.3.3，一步到位）。
+   - **视图不兼容升级紧邻配对（6.4）**：删减或重排视图列时，必须将**同一视图的 `DROP VIEW IF EXISTS schema.view_name;` 与 `CREATE VIEW schema.view_name AS ...;` 紧邻成对编写**（中间禁止插入另一条 `DROP VIEW` 或任何其他语句）。
+6. **文件命名、编码与云效字段三处一致（规则 1.1~1.4 & 云效规范）**：
+   - 提交发布平台的 SQL 文件命名必须符合 **`版本号__序号__schema名.sql`**（规则 1.1，双下划线三段式，总长 ≤255，版本号 ≤64，如 `15.3_SP20__01__df_jj_zhuyuan.sql`）；无变更禁止交空文件或纯注释文件（规则 1.2）；严格无 `\x00` 的 **UTF-8** 编码、≤50MB、同批次禁重名（规则 1.3）；半途报错重传严禁篡改/删除前面已 `SUCCESS` 的语句（规则 1.4）。
+   - **云效「数据变更」字段直接写 SQL 正文**（无数据变更则字段必须留空，禁止写“无”或备注；≤16,000 字符禁止写“见附件”指针）；`数据变更` 字段 = 附件（若有） = 仓库 `sql/` 内容逐字一致。
+   - 主数据（字典/参数）按 `tenantid = '0'` 交付；不越权顺手 insert 业务数据。
 
 ### 例外
 
@@ -125,15 +147,17 @@ PostgreSQL 对同一列的多条 CHECK 取交集，`DROP CONSTRAINT IF EXISTS <�
 4. 读回校验：重新 `get_work_item`，确认「数据变更」字段文本与 SQL 正文一致。
 5. 评论写明「字段已内联简洁 SQL + 旧附件作废 + 取值未变」，不要只发一句「已更新」。
 
-### 三个自动拦截点（2026-10-27 接入交付流程）
+### 五个强制自动拦截点（不靠自觉，不通过直接阻断）
 
-门禁不靠自觉，已经挂在交付路径的三个必经动作上，不通过就走不下去：
+门禁不靠自觉，已挂在 HIS 需求开发、验证、发布与云效回写的全部必经动作上：
 
 | 动作 | 拦截位置 | 行为 |
 | --- | --- | --- |
-| 上传 `.sql` 附件 | `yunxiao-requirement-archiver/scripts/upload_yunxiao_attachment.py` | 先跑门禁；不通过直接 `exit 3`，提示"禁止把该脚本当附件上传"；通过时额外提示"正文必须同时写进数据变更字段" |
-| 回写「数据变更」字段 | `update_yunxiao_completion_fields.py` | 写字段前对正文跑门禁；不通过 `exit 1` 并列出问题；只有脚本超 16,000 字符、数据库函数体等明确例外才可加 `--skip-data-change-gate` |
-| 交付/发布流程 | `yunxiao-requirement-archiver`（交付前）、`his-workflow-harness`（Jenkins/deploy 前）、`requirement-delivery-flow`（Delivery Closure）、PRD 模板 6.4/10 清单 | 流程文本强制"先写字段+过门禁，再评论/附件/回写/发布" |
+| 多模型隔离流水线验证 | `his-deliver/scripts/deliver.py`（`verify` / `recheck`） | 计划可写范围含 `.sql` 文件时自动执行 `check_data_change.py --file`，违反 1.1~6.4 直接打回 `feedback` 强制修复 |
+| 本地验证 / Jenkins / 发布 | `his-workflow-harness/scripts/his-workflow.mjs`（`sql-gate` / `verify` / `build` / `jenkins` / `deploy` / `full`） | 自动扫描当前需求分支新增/修改的 `.sql` 及 `{requirement_dir}/sql/*.sql`；不通过直接抛错阻断构建与发布 |
+| 上传 `.sql` 附件 | `yunxiao-requirement-archiver/scripts/upload_yunxiao_attachment.py` | 先跑门禁；不通过直接 `exit 3`，禁止把违规脚本当附件上传 |
+| 回写「数据变更」字段 / 转测 | `yunxiao-requirement-archiver/scripts/update_yunxiao_completion_fields.py` | 写字段及流转前强制校验 `sql-release-developer-rules.md`（1.1~6.4）与字段规范；不通过直接 `exit 1` |
+| 需求分析与终审流程 | `his-evidence-prompt-guide`、`yunxiao-requirement-archiver`、`requirement-delivery-flow`、`his-release-merge`、PRD 模板 6.4/10 | 任何含数据变更的需求，提交/合并/回写前必须门禁退出码 0 并将结果贴入交付证据 |
 
 任何一环失败都不得声称交付完成；把门禁输出原样贴进交付评论或 PRD 证据表。
 
@@ -142,33 +166,33 @@ PostgreSQL 对同一列的多条 CHECK 取交集，`DROP CONSTRAINT IF EXISTS <�
 `update_work_item` 超限直接 400：`字段【数据变更】长度不能超过【16,000】个字符`。
 
 - 写之前先算 `len(sql)`；>16,000 不要尝试截断（截断 SQL 比指针更危险）。
-- 超长脚本处置：字段写「超过字段上限、无法内联」+ 脚本摘要（头几行注释）+ 附件名，正文保留在附件；这类是唯一允许提附件的场景，且必须在评论里说明原因。
+- 超长脚本处置：字段写 `存在脚本，脚本在附件`（或「超过字段上限 + 摘要 + 附件名」），正文保留在符合规则 1.1~6.4 的 `.sql` 附件；这类是唯一允许提附件的场景，且必须在评论里说明原因。
 - 实测规模参考：14KB 文本（≈11.3K 字符）可写入；21K 字符被拒。
 
 ## 四、验收与自检
 
-验收（可复用配方）：本地起临时 PostgreSQL 16 容器，整文件执行**两遍**——首跑成功、二次执行报 `already exists` 但不算失败即为幂等通过；再核对列型与行数（单 schema 超管容器可查 `information_schema.columns`，**跨 schema 或非超管账号交付脚本的文末只读校验必须改查 `pg_attribute` + `pg_class` + `pg_namespace`**，防权限过滤静默漏表，见坑 9），容器用完删除。落库数字写进交付评论。
+验收（可复用配方）：本地起临时 PostgreSQL 16 容器，整文件执行**两遍**——首跑成功、二次执行报 `already exists` 但不算失败即为幂等通过；再核对列型与行数（单 schema 超管容器可查 `information_schema.columns`，**跨 schema 或非超管账号交付脚本的文末只读校验必须改查 `pg_catalog.pg_attribute` + `pg_catalog.pg_class` + `pg_catalog.pg_namespace`**，防权限过滤静默漏表，见坑 9），容器用完删除。落库数字写进交付评论。
 
-**先把门禁跑通，再动云效**（本技能自带脚本，交付流程已强制引用）：
+**先把门禁跑通，再提交代码、发版或动云效**（本技能自带脚本，全链路强制引用）：
 
 ```bash
 python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --file sql/DFHIS-12345.sql
+python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --file 15.3_SP20__01__df_zhushuju.sql --release-file
 python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --dir /path/to/DFHIS-12345   # 目录内 sql/*.sql
 python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --work-item DFHIS-12345       # 查线上字段+附件（需本地归档 raw.json）
+python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py selftest --json               # 运行内置 1.1~6.4 规则自测
 ```
 
-退出码 0 才能继续发布；脚本里不得出现数据库密码、令牌或患者敏感数据，门禁通过后的执行证据（本地跑两遍的结果、落库核对）写进 PRD 与交付评论。非 0 会把问题逐条列出（禁用写法行号、超长字符数、纯指针、非 PG 方言、无字段类型）。`--strict-pointer` 连"提到 .sql 但不带 SQL"也算失败。
+退出码 0 才能继续提交、发布或回写云效；脚本里不得出现数据库密码、令牌或患者敏感数据，门禁通过后的执行证据（`check_data_change.py` PASS 输出 + 本地跑两遍结果 + 落库核对）写进 PRD 与交付评论。`check_data_change.py` 内置 PostgreSQL 词法与语句级解析器，自动剥离闭合注释并精准定位规则编号与行号。
 
-门禁按**整份文件原文正则**扫描、不剥注释：脚本头注释里写「禁止 `do $$` / `begin;`」这类说明本身会被判成禁用写法（DFHIS-32978，2026-11-10 实证）。注释描述规范时不要出现字面量，写成「禁止匿名块/事务包裹」即可，否则只能删注释才能过门禁。
-
-交付前自检清单：
-- [ ] `check_data_change.py` 退出码 0。
-- [ ] 全文搜索 `do $$`、`create function`、`create procedure`、`begin;`、`commit;`——命中即改写。
-- [ ] 没有 Oracle 方言关键字（`number`、`varchar2`、`sysdate`、`dual`）。
-- [ ] 加列都用 `add column if not exists`；种子都用 `insert ... where not exists`。
-- [ ] 字段里能直接看到全部要执行的语句，不需要点开附件。
-- [ ] 字段、附件、仓库 SQL 内容一致。
-- [ ] 租户、schema、表名与现场一致（对照需求已有脚本或实查结果）。
+交付前自检清单（逐条对照 [sql-release-developer-rules.md](references/sql-release-developer-rules.md)）：
+- [ ] `check_data_change.py` 退出码 0（无任何 1.1~6.4 违规）。
+- [ ] **规则 5.3**：所有表、视图、索引目标表、`DROP INDEX`、序列、函数、`COMMENT ON`、`REFERENCES` 及子查询 `FROM/JOIN` 全部显式带 `schema.` 前缀（含 `df_zhushuju.gy_canshu`、`pg_catalog.*`），0 处裸对象。
+- [ ] **规则 2.1~2.6**：引号/`$$`/`/* */` 闭合，英文半角 `;` 结尾，**无 `WITH` CTE**，无 Oracle/MySQL 方言（`MODIFY`/`CHANGE`/`ADD (...)`/`number`/`varchar2`/`sysdate`/`dual`/`nvl`），**单条 `ALTER TABLE` 绝不逗号合并多列或多动作**，`ALTER COLUMN TYPE` 不混写 `NOT NULL`/`DEFAULT`。
+- [ ] **规则 3.1~3.5 & DFHIS 规范**：无 `BEGIN/COMMIT/ROLLBACK/SAVEPOINT/PREPARE TRANSACTION`，无 `do $$`、`raise exception`、`create function/procedure/trigger`。
+- [ ] **规则 4.1~4.6 & 5.1~5.4**：无 `DROP DATABASE/SCHEMA/OWNED`，`DELETE`/`UPDATE` 均有精确业务 `WHERE`（无 `1=1`/`true`/仅 `IS NOT NULL`），**无带 `WHERE` 的部分索引（4.5）**，**无同表同列序重复索引或粘贴重复段（4.6，建前已查实库 `pg_index`）**，不删正式业务表、无 `CASCADE`，无 `VOLATILE` 默认值。
+- [ ] **规则 6.1~6.4**：`ADD CONSTRAINT` 单句且显式命名；**无 `DROP VIEW ... CASCADE`**；同批次未对同一 `schema.table.column` 重复改两次类型；不兼容改视图采用**紧邻成对**的 `DROP VIEW IF EXISTS schema.view;` + `CREATE VIEW schema.view AS ...;`。
+- [ ] **规则 1.1~1.4 & 云效规范**：平台发布文件命名为 `版本号__序号__schema名.sql`（UTF-8 无空字节，非空白/纯注释）；云效「数据变更」字段直接写 SQL 正文（无变更留空，不写“无”），字段 = 附件 = 仓库 SQL 一致。
 - [ ] 脚本末尾如有 Redis 缓存刷新要求，用注释写清精确键名，禁止模糊批量删键。
 
 ### 种子/字典类数据变更的验收口径（2026-11-13 DFHIS-32963 VTE 字典实证）
@@ -189,8 +213,8 @@ python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --wo
 > **2026-11-16 更新，先读**：本节给 `df_bingli` 加写权限，是 VTE 后端还在病历库时（11-13）的做法。VTE 后端迁到 `df-mic-yiliaogl` 当天，152 已回收 `df_bingli` 对 `df_yiliaogl` 的 schema USAGE 和全部 `vte_*` 表级授权（回收后为 0 条），并回收 `df_yiliaogl` 对 `df_zhushuju.gy_keshi` 的 SELECT（df-web-vte `docs/ENVIRONMENT_REGISTRATION.md`「2026-11-16 迁移代码推送状态与数据库授权回收」）。不要再照本节给 `df_bingli` 补授 VTE 表权限；属主查法、回读和回滚边界仍然有效。跨 schema 授权的口径见「必须避开的坑」第 8 点。
 
 - **场景**：新服务以 `df_bingli` 连 `df_yiliaogl`，配置域表此前只给了 SELECT；新增 publish 写入需要 INSERT/UPDATE，附权必须写进迁移脚本。
-- **先查属主再发 grant**：`select tablename, tableowner from pg_tables where schemaname='df_yiliaogl.'`，只对**脚本执行账号自己拥有的表**附权。治理表给 SELECT/INSERT/UPDATE；整组替换语义的表（如预防措施医嘱 `vte_yufangcsdyyz`）另给 DELETE。
-- **错误做法与指纹**：在 `df_yiliaogl` 连接里 `grant select on vte_chufagz to df_bingli` 报 `ERROR: 42501: permission denied for table vte_chufagz`——该表属主是 `df_zhushuju`。此时**不要**换超级用户/换连接账号硬提权，也不要因为这条失败删掉整段附权。正确做法：把属主不是本账号的表（本次 `vte_chufagz`/`vte_guizebd`/`vte_guizemz`）从脚本移除，注释写明「属主 df_zhushuju，缺只读授权须由属主单独执行」，并把该前置登记为未验证项；执行前也可先用 `has_table_privilege('df_bingli','<表>','SELECT,INSERT,UPDATE')` 实查已有权限，避免把"已授权"重复执行成噪音。
+- **先查属主再发 grant**：`select tablename, tableowner from pg_catalog.pg_tables where schemaname='df_yiliaogl';`，只对**脚本执行账号自己拥有的表**附权（且 `grant` 语句同样必须写 `df_yiliaogl.<表名>`，遵守规则 5.3）。治理表给 SELECT/INSERT/UPDATE；整组替换语义的表（如预防措施医嘱 `df_yiliaogl.vte_yufangcsdyyz`）另给 DELETE。
+- **错误做法与指纹**：在 `df_yiliaogl` 连接里 `grant select on df_yiliaogl.vte_chufagz to df_bingli;` 报 `ERROR: 42501: permission denied for table vte_chufagz`——该表属主是 `df_zhushuju`。此时**不要**换超级用户/换连接账号硬提权，也不要因为这条失败删掉整段附权。正确做法：把属主不是本账号的表（本次 `vte_chufagz`/`vte_guizebd`/`vte_guizemz`）从脚本移除，注释写明「属主 df_zhushuju，缺只读授权须由属主单独执行」，并把该前置登记为未验证项；执行前也可先用 `has_table_privilege('df_bingli','df_yiliaogl.<表>','SELECT,INSERT,UPDATE')` 实查已有权限，避免把"已授权"重复执行成噪音。
 - **回滚只 drop 本需求新建的表，不回撤对既有表的 grant**：撤权会误伤其他已依赖该授权的路径；在回滚脚本头注释写明这条边界。
 - **执行证据要取真实退出码**：`psql … | tee out` 返回的是 tee 的状态，SQL 失败也会"成功"。用 `set -o pipefail` 或显式取 `${PIPESTATUS[0]}`，并在回执里贴 `EXIT=` 与 psql 输出；两环境列/权限不要互相假设（本次 152 有 `scale_version`、199 没有）。
 
@@ -226,8 +250,8 @@ python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --wo
 ### 三类例外（只能报告，不能硬改）
 
 1. **工作项类型没有「数据变更」字段**（如 DFHIS-32847 / DFHIS-31902 / DFHIS-32881）：`get_work_item` 的 `customFieldValues` 里根本没有该字段，写不进去，只能报告。
-2. **数据库函数体交付**（DFHIS-31900 的 `fun_getkeyongkucunsl`、DFHIS-32394 的取号函数）：本质是 `create or replace function`，无法普通化为 DDL/DML，保持原样并在评论说明。
-3. **超过 16,000 字符**（DFHIS-31922 84K、DFHIS-31650 105K、DFHIS-31945 26K、DFHIS-32841 58K）：字段写原因+摘要+附件名。
+2. **数据库函数体交付**（DFHIS-31900 的 `fun_getkeyongkucunsl`、DFHIS-32394 的取号函数）：本质是 `create or replace function`，无法普通化为 DDL/DML，保持原样（仍须遵守规则 2.1 引号闭合与规则 5.3 `schema.function_name`，门禁传 `--allow-function`）并在评论说明。
+3. **超过 16,000 字符**（DFHIS-31922 84K、DFHIS-31650 105K、DFHIS-31945 26K、DFHIS-32841 58K）：字段写 `存在脚本，脚本在附件`（或原因+摘要+附件名），附件本身仍须通过 `check_data_change.py --file`。
 
 ### 回写注意
 
@@ -235,7 +259,7 @@ python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --wo
 - 批量写用独立脚本直接 `update_work_item`（只传三个 customField），比复用完成字段脚本更安全。
 - 每条发一条规范化评论，说明「脚本已内联、无 begin/commit/do $$、附件作废、以字段为准」。
 
-## 六、索引交付清单审计（只读盘点，2026-11-12 实证）
+## 六、索引交付清单审计（只读盘点，2026-11-12 实证 & 2026-12-01 平台红线对齐）
 
 **场景**：用户要「找出最近两个月加过索引的需求，列完整清单，千万不要出错」，或要判断已交付的 `create index` 有没有问题。这类任务只读，不写云效、不动数据库。
 
@@ -269,11 +293,15 @@ python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --wo
 - 报告每条至少给：工单号、标题、类型、状态、负责人、表、索引名、完整列与 WHERE、来源（字段/附件名+附件ID/行号）、证据等级。
 - 同目录早前草稿（旧数量、旧风险结论）必须在报告与目录入口显式标"作废/已被替代"，让新报告成为唯一入口；否则用户或下一个 agent 会把旧数字当结论（本次旧稿 46 项/183 条与"必失败/重复索引"结论均已作废）。
 
-### 风险判断的边界（用户说"很多加索引都有问题"时尤其重要）
+### 风险判断与平台拦截标准对齐
 
-- 缺 `if not exists`、没写 `concurrently`、是 `unique`，**本身都不构成"必失败/锁表/有问题"**：新建空表与存量大表不同，`unique` 与主键不同。
-- **表名 + 列名相同 ≠ 重复索引**：唯一性、WHERE 谓词、表达式、opclass、schema、是否配套删旧索引都要比。
-- 输出写"待核查项 + 判据"，不写"必错""白白吃写入与存储"这类断言。
+- **CloudHIS 平台硬拦截项（必改，见 [sql-release-developer-rules.md](references/sql-release-developer-rules.md)）**：
+  - **规则 4.5（一级硬拦截 `CREATE_INDEX_PARTIAL`）**：任何带 `WHERE` 子句的部分索引在平台一律硬阻断（如 DFHIS-32770），审计命中必须直接标为平台硬拦截。
+  - **规则 4.6（一级硬拦截）**：同一张表上只要**相同的键列及先后顺序组合**已存在任何索引（含主键、唯一索引、普通索引），且脚本未先 `DROP INDEX IF EXISTS schema.old_idx`，平台执行时直接硬阻断（如 DFHIS-30372）。
+  - **规则 5.3（裸对象拦截）**：`ON <table>` 未带 `schema.` 前缀直接拦截。
+  - **规则 5.4（千万级/10GB 大表风控）**：存量千万级大表未写 `CONCURRENTLY` 会触发大表锁风控或 `lock_timeout = 5s` 失败；新建空表则不受大表行数阈值影响。
+  - **规则 6.1（同名异构防假跳过）**：库内已有同名索引但唯一性、方法、列顺序或方向不一致，平台不会静默跳过，直接判 `FAILED`。
+- 审计未连实库核查 `pg_index` 与表体积的部分，仍须区分“静态已命中平台硬拦截（4.5/5.3/同批 4.6）”与“需连实库 `pg_index` 复核（跨历史存量 4.6/5.4/6.1）”，不把未连库推断写成既成事实。
 
 ### 时间口径
 
@@ -281,10 +309,11 @@ python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --wo
 
 ## 七、关联
 
+- **CloudHIS 平台 SQL 拦截规范正本（规则 1.1 ~ 6.4）**：[references/sql-release-developer-rules.md](references/sql-release-developer-rules.md)。
+- **强制门禁脚本与单测**：`scripts/check_data_change.py`、`tests/test_check_data_change.py`——`his-deliver`、`his-workflow-harness`、`yunxiao-requirement-archiver`、`requirement-delivery-flow` 全链路强制执行。
 - 云效字段/附件/评论/流转：`yunxiao-requirement-archiver`（`references/delivery-workflow.md`、`references/field-writeback-rules.md`；批量只读扫描的 API 事实与附件落盘纪律见该技能「批量只读扫描」节）。
 - 通用交付方法论：`requirement-delivery-flow`。
-- SQL 附件不一致的历史教训：`dfhis-reopen-lessons`（`docs/process-lessons.md` 教训 1、11）。
-- **门禁脚本**：`scripts/check_data_change.py`——`yunxiao-requirement-archiver`（交付前）、`his-workflow-harness`（发布门禁）、`requirement-delivery-flow`（Delivery Closure）都强制先跑它。
+- SQL 附件不一致与交付教训：`dfhis-reopen-lessons`（`docs/process-lessons.md` 教训 1、11）。
 - CDSS 规则库初始化脚本（自取会话 advisory lock 的特例）：`dfhis-rule-cache-consistency`。
 - 视图口径 + 列注释 + 动态查询数据集种子三合一实例：`dfhis-guominshi-luru`（见「必须避开的坑」第 7 条）。
 - **取消默认值/清空参数**（`gy_canshu` 的 `canshuzhi` + `queshengzhi` 两列、代码兜底与其他消费方）：`dfhis-default-value-parameter`。

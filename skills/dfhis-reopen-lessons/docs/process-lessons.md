@@ -56,7 +56,7 @@ DFHIS-32527 于 2026-10-16 完成重打开修复后，最初只推送了需求�
 
 **2026-10-27 再次复发（第 4 轮）**：DFHIS-32736 仍用 `begin … do $$ … raise exception`；DFHIS-32587、DFHIS-32171、「数据变更」字段只写「xxx.sql（附件 ID）」；DFHIS-32724 也带 `begin/commit`。用户原话「不要使用 begin ... 这种写法，搞简单一点，我是 pg 数据库啊」「不能把脚本上传在附件里，需要写在数据变更这个字段里」。当日全量扫了近 2 个月（2026-08-27 起）1357 条需求/缺陷，命中 68 条并整改：59 条把脚本内联进字段并去掉包裹/匿名块，4 条超 16,000 字符字段上限只能保留附件指针（字段写原因+摘要），3 条工作项类型没有「数据变更」字段，2 条是数据库函数体交付。
 
-复发根因不在知识缺失，而在**交付时没执行自检**：写字段前必须 `grep -nE "do \$\$|BEGIN;|COMMIT;|raise exception|create (or replace )?function"`，命中就重写；字段必须能直接看到可执行 SQL。完整扫描/改写/验证配方见 `dfhis-data-change-sql` 第五节（含 16,000 字符上限、多版本附件取值、报错驱动补结构验证、三类例外）。
+复发根因不在知识缺失，而在**交付时没执行强制门禁**：2026-11-26 CloudHIS 智能运维管理平台《SQL规则不通过清单》再次集中硬拦截一批已提测/已发布工单（5.3 裸对象缺 `schema.` 前缀如 `gy_canshu`、4.5 带 `WHERE` 部分索引、4.6 同列序重复建索引与粘贴重复段、6.3.3 同列重复改类型、6.4 `DROP VIEW` 缺 `IF EXISTS` 或未紧邻 `CREATE VIEW`）。写字段、提代码及合发布线前必须强制运行 `dfhis-data-change-sql/scripts/check_data_change.py`（退出码 0），逐条通过 [sql-release-developer-rules.md](../../dfhis-data-change-sql/references/sql-release-developer-rules.md)（1.1~6.4）与云效字段规范。完整规则与扫描/改写/验证配方见 `dfhis-data-change-sql`。
 
 规范正文与自查清单见 `dfhis-data-change-sql`。
 

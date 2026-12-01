@@ -142,7 +142,7 @@ Each evidence item must have: what was tested, what was the result, when it was 
 ### Delivery Closure
 
 1. **Comment**: write a structured completion comment on the requirement ticket.
-2. **Attachments**: upload deliverable files (code, SQL, configs) as attachments, not inline text.
+2. **Attachments & Data-Change SQL**: upload binary/screenshot deliverable files as attachments. **Exception & hard gate for HIS/DFHIS Yunxiao work items**: whenever a HIS requirement involves database/SQL/parameter/dictionary/view/index changes, do **not** put SQL only in attachments — strictly follow `dfhis-data-change-sql` (`references/sql-release-developer-rules.md` Rules 1.1~6.4), inline the SQL body into the Yunxiao `数据变更` field (leave empty if no DB change), and pass `check_data_change.py` with exit code 0 before any upload, comment, release, or status transition.
 3. **Status transition**: update the ticket status (e.g., → "ready for testing") and assign to the next owner.
 4. **Reference data**: cache frequently-queried IDs (user IDs, org IDs, project IDs) in a `contacts.md` or similar file within the skill pack to avoid redundant API calls in future sessions.
 

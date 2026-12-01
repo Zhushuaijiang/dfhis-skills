@@ -117,5 +117,5 @@ Before finalizing or submitting code, report:
 - Contract status and any unresolved questions.
 - Decisions that changed implementation.
 - Changed files or intended files.
-- Fresh verification evidence, or the exact blocker that prevented it.
+- Fresh verification evidence, or the exact blocker that prevented it. For HIS/DFHIS work items with any database/SQL/parameter/dictionary/view/index change, mandatory verification includes passing `dfhis-data-change-sql` (`references/sql-release-developer-rules.md` Rules 1.1~6.4 via `check_data_change.py` exit 0).
 - Remaining risks with owner and next action.

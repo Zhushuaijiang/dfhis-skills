@@ -2,7 +2,7 @@
 
 来源：团队规范文档《云效ai提交问题.doc》（2026-09-10），为字段回写的权威口径。交付 closeout 写 `数据变更`、`服务端变更`、`客户端变更` 三个字段时必须遵守；`update_yunxiao_completion_fields.py` 只是写入工具，内容合规由本文件约束。
 
-字段内 SQL 的写法（普通 PostgreSQL DDL/DML、禁止 `do $$`/`begin/commit`/存储过程）见 `dfhis-data-change-sql`；本文件只管「写进哪个字段、要不要附件」。
+字段内 SQL 的写法与平台红线（普通 PostgreSQL DDL/DML、强制通过 `sql-release-developer-rules.md` 规则 1.1~6.4、所有对象显式带 `schema.object`、严禁 `WITH` CTE / 部分索引 `WHERE` / 重复索引 / 单句多列 `ALTER` / `do $$` / `begin/commit` / 存储过程）见 `dfhis-data-change-sql`；任何写入「数据变更」字段或随单交付的 `.sql` 脚本均须通过 `check_data_change.py`（退出码 0）。本文件管「写进哪个字段、要不要附件」。
 
 ## 数据变更字段
 

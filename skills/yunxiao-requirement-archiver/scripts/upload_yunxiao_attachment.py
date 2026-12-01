@@ -15,22 +15,37 @@ import urllib.request
 
 
 
-DATA_CHANGE_CHECKER = Path.home() / ".agents/skills/dfhis-data-change-sql/scripts/check_data_change.py"
+def _resolve_data_change_checker() -> Path | None:
+    candidates = [
+        Path(__file__).resolve().parents[2] / "dfhis-data-change-sql/scripts/check_data_change.py",
+        Path.home() / ".agents/skills/dfhis-data-change-sql/scripts/check_data_change.py",
+    ]
+    for p in candidates:
+        if p.exists():
+            return p
+    return None
 
 
 def run_data_change_gate(file_path: Path) -> int:
-    """上传 .sql 前先跑数据变更门禁；返回非 0 时调用方必须终止。"""
-    if file_path.suffix.lower() != ".sql" or not DATA_CHANGE_CHECKER.exists():
+    """上传 .sql 前强制跑 CloudHIS SQL 拦截规范与数据变更门禁；返回非 0 时调用方必须终止。"""
+    if file_path.suffix.lower() != ".sql":
         return 0
+    checker = _resolve_data_change_checker()
+    if checker is None:
+        print(
+            "error: 找不到 dfhis-data-change-sql/scripts/check_data_change.py，禁止在未执行 SQL 门禁的情况下上传 .sql 附件。",
+            file=sys.stderr,
+        )
+        return 1
     import subprocess
 
-    proc = subprocess.run([sys.executable, str(DATA_CHANGE_CHECKER), "--file", str(file_path)],
+    proc = subprocess.run([sys.executable, "-I", str(checker), "--file", str(file_path)],
                           capture_output=True, text=True)
     if proc.returncode != 0:
-        print("error: 数据变更门禁未通过，禁止把该脚本当附件上传（先按 dfhis-data-change-sql 改写）。"
+        print("error: SQL 规则门禁未通过（参照 dfhis-data-change-sql/references/sql-release-developer-rules.md 1.1~6.4），禁止把该脚本当附件上传："
               "\n" + (proc.stdout or proc.stderr), file=sys.stderr)
         return 1
-    print("note: 脚本正文必须同时写进云效「数据变更」字段（附件只是备份）；门禁已通过，文件名=" + file_path.name,
+    print("note: 脚本正文必须同时写进云效「数据变更」字段（附件只是备份）；SQL 规则门禁（1.1~6.4）已通过，文件名=" + file_path.name,
           file=sys.stderr)
     return 0
 

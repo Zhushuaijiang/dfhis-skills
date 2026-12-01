@@ -7,6 +7,8 @@ description: Run deterministic, evidence-driven HIS and DFHIS verification and r
 
 Use `scripts/his-workflow.mjs` as the executable backbone for general HIS work. Use the YGT skill and its own harness for `df-ygt-*` repositories.
 
+**YGT 与 HIS 的分界按工作项项目归属，不按标题或客户名关键词（2026-11-30 DFHIS-33362、DFHIS-33365 用户纠正）**：Todo-pool 认领粘贴可能带整段「YGT workflow harness gate」，但客户名含「医共体」（新疆巩留医共体）的 `DFHIS-*` 工单归档后是 `Project: 云HIS项目`，属 HIS，走本技能与 `yunxiao-requirement-archiver`；不要因 gate 写着「不允许绕过」就先跑 `ygt-workflow.mjs` intake。判定与首条进展消息写法见 `yunxiao-requirement-archiver` 的 Intake。
+
 **运行脚本前确认技能树（2026-11-10 DFHIS-33088 实证）**：`Skill` 给出的技能基目录可能是 `~/.claude/skills` 旧快照，正本在 `~/.agents/skills`；两棵树会漂移，快照里的脚本可能缺少已修好的补丁。实证：`.agents` 的 `his-jenkins-client.mjs` 已把 crumb 响应的 set-cookie 回放到触发 POST（152 由 403→201），`.claude` 快照仍是裸 crumb 头旧版；`full --environment local-152` 从快照路径启动时 verify/database 全过、jenkins 阶段固定 `HTTP 403`，手工 cookie jar curl 却立即 201。遇到“文档说已修但脚本仍失败”先 diff 两棵树的同名脚本；能走正本就直接 `node ~/.agents/skills/his-workflow-harness/scripts/his-workflow.mjs ...`，修复后用 `resume --state-file <report-dir>/run-state.json` 复用已过阶段，不要只用手工 curl 绕过（会跳过 harness 的 deploy/smoke 证据链）。152 的 cookie jar 触发配方见 `dfhis-company-environment/references/company-environment/本地152开发环境.md`。
 
 ## Multi-project knowledge and code-graph routing
@@ -79,6 +81,7 @@ Jenkins「编译报错」实为启动 fail-fast（2026-10-29 df-mic-binglizk SP1
 
 ```bash
 node scripts/his-workflow.mjs doctor --repo <repo> --catalog <catalog> --service <id> --json
+node scripts/his-workflow.mjs sql-gate --repo <repo> --sql-file <requirement_dir>/sql/<id>.sql --json
 node scripts/his-workflow.mjs verify --repo <repo> --catalog <catalog> --service <id> --json
 node scripts/his-workflow.mjs param-inspect --environment <id> --param "<yingYongId>:<canShuId>" --json
 node scripts/his-workflow.mjs param-verify --environment <id> --param "<yingYongId>:<canShuId>=<expectedValue>" --json
@@ -134,20 +137,21 @@ Rules:
 - `npm run build`, lint, `git diff --check`, Jenkins compilation, and smoke checks never substitute for unit tests.
 - Module-specific stricter rules (e.g. `dfhis-yizhu-kaili` scenario matrix) apply on top of this gate, not instead of it.
 
-## 数据变更门禁（上线/发云效之前）
+## 数据变更与平台 SQL 拦截规范硬门禁（上线/编译/发云效之前）
 
-需求带 SQL、参数、字典、菜单或数据修复脚本时，**先跑门禁，再发布或上传到云效**：
+需求只要涉及数据库结构、SQL、参数 `gy_canshu`、字典 `gy_daima`、菜单、视图、索引或数据修复脚本，**每个需求都必须强制通过 CloudHIS 平台拦截规范（`dfhis-data-change-sql/references/sql-release-developer-rules.md` 规则 1.1~6.4）及门禁脚本，再执行构建/发布或回写云效**：
 
 ```bash
+node scripts/his-workflow.mjs sql-gate --repo <repo> --requirement-dir <requirement_dir> --json
 python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --file <requirement_dir>/sql/<id>.sql
 python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --work-item <DFHIS-ID>
 ```
 
-- 退出码 0 才算过；非 0 逐条修：去 `begin;/commit;`、删断言型 `do $$`、DML 型 DO 块改普通语句、把「见附件」指针替换成 SQL 正文。
-- 脚本正文必须写进云效「数据变更」字段；字段上限 16,000 字符，超长才允许在字段写「超上限 + 摘要 + 附件名」并说明原因。
-- 门禁通过后才允许 `jenkins`/`deploy`/`full` 里的发布动作，也才允许评论与字段回写；发布完仍要按 Evidence Gate 记录 deployment/smoke 证据。
+- **Harness 自动拦截**：`verify`、`build`、`jenkins`、`deploy`、`full` 运行时会自动检测 `--sql-file`、`--requirement-dir`（或 `$YUNXIAO_REQUIREMENT_DIR`）下 `sql/*.sql` 以及当前 `feature-*`/`hotfix-*` 分支新增或修改的 `.sql` 文件，自动调用 `check_data_change.py`；命中任何 1.1~6.4 违规直接失败阻断，绝不允许违规 SQL 混入编译或发布。
+- 退出码 0 才算过；非 0 必须按 `[规则 X.Y]` 逐条修复：补齐所有表/视图/索引目标表/子查询 `FROM/JOIN` 的显式 `schema.object` 前缀（5.3 严禁裸对象）、改写 `WITH` CTE 为标准子查询（2.3）、单条 `ALTER TABLE` 拆为一列一句（2.5）、移除部分索引 `WHERE`（4.5）、消除同列序重复建索引与粘贴重复段（4.6）、不兼容改视图采用紧邻成对的 `DROP VIEW IF EXISTS schema.view;` + `CREATE VIEW schema.view AS ...;`（6.4）、去掉 `begin;/commit;` 与 `do $$`、把「见附件」指针替换成 SQL 正文；提交发布平台的 SQL 文件须按 `版本号__序号__schema名.sql` 命名（1.1）。
+- 脚本正文必须写进云效「数据变更」字段（无变更则留空，禁写“无”）；字段上限 16,000 字符，超长才允许在字段写 `存在脚本，脚本在附件` 并说明原因。
 - 脚本里不得出现数据库密码、令牌或患者敏感数据；门禁结果与「跑两遍」的执行证据一起记入 Evidence Gate 的 database 证据项。
-- 规则正本见 `dfhis-data-change-sql`。
+- 规则正本见 `dfhis-data-change-sql`（含 `references/sql-release-developer-rules.md`）。
 
 ## 参数驱动测试路径门禁（测试准备切参 + 缓存失效校验 + finally 强制还原，2026-11-30 落地）
 

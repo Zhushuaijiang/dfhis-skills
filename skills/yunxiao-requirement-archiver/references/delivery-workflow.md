@@ -48,7 +48,7 @@ Source: DFHIS-32767 (2026-10-19). Earlier passes stopped after demonstrating mul
 - Any code: `passing_test` plus actual runtime version.
 - Frontend/workflow: build plus final-page screenshots; inspect the images before upload.
 - Backend/API: focused tests plus compile/build.
-- SQL/data/config/parameter/dictionary: validate the exact patch, then write the SQL body itself into the `数据变更` field and upload the identical file as an attachment. Field, attachment, and repo SQL must match. Writing style rules (plain PostgreSQL DDL/DML, no `do $$` block, no `begin/commit` wrapper, no stored procedures) are in `dfhis-data-change-sql`.
+- SQL/data/config/parameter/dictionary: validate the exact patch against `dfhis-data-change-sql` (including CloudHIS platform rules 1.1~6.4 in `../../dfhis-data-change-sql/references/sql-release-developer-rules.md`: explicit `schema.object` everywhere including subqueries, no `WITH` CTE, single-action `ALTER TABLE`, no partial index `WHERE`, no duplicate key-column-order index, `DROP VIEW IF EXISTS` adjacent to `CREATE VIEW`, no `do $$` / `begin/commit` / stored procedures), run `check_data_change.py` to exit 0, and write the SQL body directly into the `数据变更` field (only >16,000-char scripts attach `.sql` and write `存在脚本，脚本在附件`; release SQL files follow `版本号__序号__schema名.sql`). Field, attachment (if any), and repo SQL must match.
 - Clinical semantics or mandatory HIS MCP case: `business` evidence.
 - Release requested: local build plus Jenkins, deployment, and smoke evidence.
 
@@ -65,18 +65,18 @@ Do not push a shared RC branch. Do not change build definitions or a project-loc
 GitLab 网络、认证、显式推送和远端 SHA 回读统一使用 `gitlab-network-delivery`，本文件不维护第二份网络命令副本。云效侧只负责分支提交信息、推送后的服务端变更和评论回写。
 
 
-### 数据变更门禁（发云效之前，硬门禁）
+### 数据变更门禁（发云效与发版之前，硬门禁）
 
-需求只要有 SQL / 参数 / 字典 / 菜单脚本，**先按 `dfhis-data-change-sql` 写成普通 PostgreSQL DDL-DML，并把正文写进云效「数据变更」字段，再发评论/传附件/回写字段**。顺序反过来（先传附件、事后补字段）就会被测试打回；2026-10-27 全量扫近 2 个月 1357 条需求/缺陷，命中 68 条同类问题。
+需求只要有数据库结构 / SQL / 参数 / 字典 / 菜单 / 视图 / 索引变更，**每个需求都必须强制通过 `dfhis-data-change-sql`（含 CloudHIS 智能运维管理平台 [sql-release-developer-rules.md](../../dfhis-data-change-sql/references/sql-release-developer-rules.md) 规则 1.1~6.4），并把 SQL 正文直接写进云效「数据变更」字段，门禁退出码 0 后才允许发评论/传附件/回写字段/构建发版**。2026-10-27 全量扫 1357 条工单整改 68 条，2026-11-26 平台《SQL规则不通过清单》再次集中拦截裸对象（5.3）、部分索引（4.5）、同列序重复索引与重复段（4.6）、同列重复改类型（6.3.3）、`DROP VIEW` 缺 `IF EXISTS`/未紧邻 `CREATE VIEW`（6.4）。
 
-发云效前必须跑通（退出码 0）：
+发云效或合入发布线前必须跑通（退出码 0）：
 
 ```bash
 python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --file <requirement_dir>/sql/<id>.sql
 python3 ~/.agents/skills/dfhis-data-change-sql/scripts/check_data_change.py --work-item <DFHIS-ID>
 ```
 
-- 非 0 时不要继续上传/评论/回写；按输出逐条修：去掉 `begin;/commit;`、删断言型 `do $$`、DML 型 DO 块改 `insert ... where not exists` / `update`、把指针改成 SQL 正文。
+- 非 0 时严禁继续上传/评论/回写/发版；按门禁报错的 `[规则 X.Y]` 逐条修复：补齐所有对象的 `schema.` 前缀（含子查询 `FROM/JOIN`）、改写 `WITH` CTE 为子查询、拆分单句多列 `ALTER TABLE`、移除部分索引 `WHERE`、消除同列序重复索引、将不兼容视图升级改为紧邻成对的 `DROP VIEW IF EXISTS schema.view;` + `CREATE VIEW schema.view AS ...;`、去掉 `begin;/commit;` 与 `do $$`、把附件指针改为 SQL 正文。
 - 脚本长度上限 **16,000 字符**（实测 400）；超长时字段写「超过字段上限 + 摘要 + 附件名」，并在评论说明原因，这是唯一允许指向附件的场景。
 - 工作项类型没有「数据变更」字段（缺陷类型、个别需求类型）时，把 SQL 正文贴到评论里并说明原因。
 - 数据库函数体（`create or replace function`）无法普通化，属例外，需在评论说明。
