@@ -72,7 +72,10 @@ const L1_SET = new Set([
   'codebase-reverse',
   'cors-browser',
   'dfhis-session-lookup',
-  'orca-secret-token-filling'
+  'dfhis-agg-requirement-merge',
+  'his-frontend-plugin',
+  'orca-secret-token-filling',
+  'todesk-remote-terminal'
 ])
 
 const WORKSPACE_CONFIGS = [
@@ -106,6 +109,7 @@ function auditSkillsDir(skillsDir) {
 
   const errors = []
   const linkRx = /\[[^\]]+\]\(([^)]+)\)/g
+  const forbiddenPathRx = /\/Users\/(?:jianzhu|jijiguowangdemac|ygd)|C:[\\/]+Users[\\/]+13406|D:[\\/]+(?:MacRestore|cursor_wrok|workspace[\\/]+local-secrets)|\/Volumes\/扩展盘|id:3cac58b3-[0-9a-f-]+|v18\.20\.8/
   const skillMeta = []
   const texts = {}
   let totalFiles = 0
@@ -131,6 +135,12 @@ function auditSkillsDir(skillsDir) {
       }
       if (/\.(png|jpg|jpeg|gif|mp4|webm)$/i.test(f.rel)) {
         errors.push(`Archived media/screenshot in skill ${name}: ${f.rel}`)
+      }
+      if (/\.(md|js|cjs|mjs|py|sh|ps1|json|ya?ml|txt)$/i.test(f.rel)) {
+        const content = readFileSync(f.full, 'utf8')
+        if (forbiddenPathRx.test(content)) {
+          errors.push(`Hardcoded host path in skill ${name}: ${f.rel}`)
+        }
       }
     }
 
@@ -206,6 +216,15 @@ function runSelftest(scriptPath) {
   }
 }
 
+function runPythonSelftest(scriptPath, extraArgs = ['selftest', '--json']) {
+  const res = spawnSync('python3', ['-I', scriptPath, ...extraArgs], {
+    encoding: 'utf8'
+  })
+  if (res.status !== 0) {
+    throw new Error(`Python selftest failed (${scriptPath}): ${res.stderr || res.stdout}`)
+  }
+}
+
 function formatIndexMarkdown(title, subtitle, skillMeta, prefixPath = 'skills/') {
   const layerDefs = [
     ['L0', 'L0 云效需求与交付编排层', '归档 → 需求合同门禁 → 实现 → 验证 → 交付回写'],
@@ -247,6 +266,8 @@ function formatIndexMarkdown(title, subtitle, skillMeta, prefixPath = 'skills/')
 async function main() {
   const args = new Set(process.argv.slice(2))
   const checkOnly = args.has('--check-only')
+  const indexOnly = args.has('--index-only')
+  const strictWorkspaces = args.has('--strict-workspaces')
   const syncClaude = args.has('--sync-claude')
   const syncCodex = args.has('--sync-codex')
 
@@ -260,12 +281,16 @@ async function main() {
   // Run bundled selftests
   runSelftest(path.join(SKILLS_DIR, 'dfhis-company-environment/scripts/his-param-consistency.mjs'))
   runSelftest(path.join(SKILLS_DIR, 'his-workflow-harness/scripts/his-workflow.mjs'))
+  runPythonSelftest(path.join(SKILLS_DIR, 'dfhis-data-change-sql/scripts/check_data_change.py'))
+  runPythonSelftest(path.join(SKILLS_DIR, 'todesk-remote-terminal/scripts/todesk_exec.py'))
+  runPythonSelftest(path.join(SKILLS_DIR, 'dfhis-seata-orphan-lock/scripts/render_seata_sql.py'))
+  runPythonSelftest(path.join(SKILLS_DIR, 'dfhis-lis-report-writeback/scripts/verify_lis_templates.py'), ['--json'])
 
-  // Validate workspace skills.json configs
+  // Validate workspace skills.json configs (cross-machine: skip absent workspaces unless --strict-workspaces)
   const workspaceStatus = []
   for (const cfgPath of WORKSPACE_CONFIGS) {
     if (!existsSync(cfgPath)) {
-      workspaceStatus.push({ path: cfgPath, ok: false, reason: 'missing' })
+      workspaceStatus.push({ path: cfgPath, ok: !strictWorkspaces, reason: strictWorkspaces ? 'missing' : 'skipped' })
       continue
     }
     try {
@@ -301,40 +326,42 @@ async function main() {
       )
     )
 
-    // 2. Sync the 22 global base skills to ~/.agents/skills (and optionally ~/.claude / ~/.codex)
-    const syncTargets = [path.join(HOME, '.agents/skills')]
-    if (syncClaude) syncTargets.push(path.join(HOME, '.claude/skills'))
-    if (syncCodex) syncTargets.push(path.join(HOME, '.codex/skills'))
+    // 2. Sync the 22 global base skills to ~/.agents/skills (unless --index-only)
+    if (!indexOnly) {
+      const syncTargets = [path.join(HOME, '.agents/skills')]
+      if (syncClaude) syncTargets.push(path.join(HOME, '.claude/skills'))
+      if (syncCodex) syncTargets.push(path.join(HOME, '.codex/skills'))
 
-    for (const targetRoot of syncTargets) {
-      await mkdir(targetRoot, { recursive: true })
-      for (const name of GLOBAL_BASE_SKILLS) {
-        const src = path.join(SKILLS_DIR, name)
-        const dst = path.join(targetRoot, name)
-        if (!existsSync(src)) {
-          throw new Error(`Core base skill missing in SSOT: ${name}`)
+      for (const targetRoot of syncTargets) {
+        await mkdir(targetRoot, { recursive: true })
+        for (const name of GLOBAL_BASE_SKILLS) {
+          const src = path.join(SKILLS_DIR, name)
+          const dst = path.join(targetRoot, name)
+          if (!existsSync(src)) {
+            throw new Error(`Core base skill missing in SSOT: ${name}`)
+          }
+          await rm(dst, { recursive: true, force: true })
+          await cp(src, dst, { recursive: true })
         }
-        await rm(dst, { recursive: true, force: true })
-        await cp(src, dst, { recursive: true })
       }
-    }
 
-    // 3. Refresh ~/.agents/skills/SKILL_INDEX.md & skill-index.json for global base
-    const globalBaseMeta = audit.skillMeta.filter((s) => GLOBAL_BASE_SKILLS.includes(s.name))
-    const globalRoot = path.join(HOME, '.agents/skills')
-    await writeFile(
-      path.join(globalRoot, 'skill-index.json'),
-      `${JSON.stringify({ schemaVersion: 2, generatedAt: nowStr, root: '~/.agents/skills', mode: 'lean-global-base', totalSkills: globalBaseMeta.length, skills: globalBaseMeta }, null, 2)}\n`
-    )
-    await writeFile(
-      path.join(globalRoot, 'SKILL_INDEX.md'),
-      formatIndexMarkdown(
-        '全局核心底座技能索引 (`~/.agents/skills`)',
-        `- 更新时间：${nowStr}\n- 全局底座数：**${globalBaseMeta.length}**（其余领域技能通过各工作区 \`.agents/skills.json\` 从 \`~/workspace/code/dongfang/dfhis-skills/skills\` 按需挂载，非 HIS 技能归档于 \`~/workspace/skills-archive\`）`,
-        globalBaseMeta,
-        './'
+      // 3. Refresh ~/.agents/skills/SKILL_INDEX.md & skill-index.json for global base
+      const globalBaseMeta = audit.skillMeta.filter((s) => GLOBAL_BASE_SKILLS.includes(s.name))
+      const globalRoot = path.join(HOME, '.agents/skills')
+      await writeFile(
+        path.join(globalRoot, 'skill-index.json'),
+        `${JSON.stringify({ schemaVersion: 2, generatedAt: nowStr, root: '~/.agents/skills', mode: 'lean-global-base', totalSkills: globalBaseMeta.length, skills: globalBaseMeta }, null, 2)}\n`
       )
-    )
+      await writeFile(
+        path.join(globalRoot, 'SKILL_INDEX.md'),
+        formatIndexMarkdown(
+          '全局核心底座技能索引 (`~/.agents/skills`)',
+          `- 更新时间：${nowStr}\n- 全局底座数：**${globalBaseMeta.length}**（其余领域技能通过各工作区 \`.agents/skills.json\` 从 \`~/workspace/code/dongfang/dfhis-skills/skills\` 按需挂载，非 HIS 技能归档于 \`~/workspace/skills-archive\`）`,
+          globalBaseMeta,
+          './'
+        )
+      )
+    }
   }
 
   console.log(

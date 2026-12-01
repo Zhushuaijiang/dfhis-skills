@@ -2,7 +2,7 @@
 
 本仓库作为东昉 HIS / DFHIS、病案质控 AI（qc-ai）、医共体（YGT）以及云效需求/缺陷交付相关 Agent Skills 的**单一真源（Single Source of Truth）**。
 
-- **收录技能**：**209** 个高密度有效技能（已清理 7 个历史旧跳转/占位壳，0 断链），结构详见 [SKILL_INDEX.md](SKILL_INDEX.md) 与 [skill-index.json](skill-index.json)
+- **收录技能**：**90** 个高密度跨平台通用技能（已完成单主题合并与全仓去本机路径硬编码，0 断链，支持 macOS / Windows / Linux 任意开发机直接使用），结构详见 [SKILL_INDEX.md](SKILL_INDEX.md) 与 [skill-index.json](skill-index.json)
 
 ## 治理架构：全局极简底座 + 工作区精准挂载
 
@@ -32,12 +32,15 @@ dfhis-skills/
 ## 日常维护与同步命令
 
 ```bash
-# 1. 校验真源仓（frontmatter、0 断链、0 垃圾文件/截图、selftest、工作区 skills.json），刷新索引并同步 22 个底座到 ~/.agents/skills
+# 1. 校验真源仓（frontmatter、0 断链、0 垃圾文件/截图、0 本机硬编码路径、selftest、工作区 skills.json），仅刷新仓内索引
+node scripts/sync-skills.mjs --index-only
+
+# 2. 校验真源仓并同步 22 个底座到 ~/.agents/skills
 node scripts/sync-skills.mjs
 
-# 2. 仅巡检不写文件（适合提交前检查）
+# 3. 仅巡检不写文件（适合跨机器提交前检查；加 --strict-workspaces 强校验全部工作区配置）
 node scripts/sync-skills.mjs --check-only
 
-# 3. 如需同步底座到 Claude Code / Codex：
+# 4. 如需同步底座到 Claude Code / Codex：
 node scripts/sync-skills.mjs --sync-claude --sync-codex
 ```

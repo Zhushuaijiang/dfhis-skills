@@ -43,7 +43,15 @@ import json
 import sys
 import urllib.request
 
-sys.path.insert(0, "/Users/jianzhu/.agents/skills/yunxiao-requirement-archiver/scripts")
+from pathlib import Path
+
+for _cand in [
+    Path.cwd() / ".agents/skills/yunxiao-requirement-archiver/scripts",
+    Path.home() / ".agents/skills/yunxiao-requirement-archiver/scripts",
+]:
+    if _cand.is_dir():
+        sys.path.insert(0, str(_cand))
+        break
 from run_direct_archive import load_dfhis_config
 
 config = load_dfhis_config()

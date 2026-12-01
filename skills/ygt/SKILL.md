@@ -1,25 +1,15 @@
 ---
 name: ygt
-description: Use when a request is about the YGT / 医共体 platform, df-ygt repositories, repository sync, YGT page layout issues, visual/E2E verification, YGT bugs or requirements, Jenkins rollout, smoke checks, or multi-project df-ygt work. Confirm platform ownership first; 医共体 in a customer name or a ygt-harness claim alone is not sufficient. Confirmed YGT work routes through df-ygt-main/scripts/harness/ygt-workflow.mjs before implementation.
+description: Use when a request is about the YGT / 医共体 platform, df-ygt repositories, repository sync, YGT page layout issues, visual/E2E verification, YGT bugs or requirements, Jenkins rollout, smoke checks, or multi-project df-ygt work. This skill routes work through df-ygt-main/scripts/harness/ygt-workflow.mjs before implementation.
 ---
 
 # YGT Harness
 
 Use this skill for YGT / 医共体 platform work. It is a workflow router backed by a bundled harness snapshot. The source of truth for code changes is still the developer's `df-ygt-main` workspace copy of `scripts/harness/ygt-workflow.mjs`.
 
-## Platform Ownership Gate
-
-
-在首条进展中宣布 YGT、输出 YGT gate 标记、查找 YGT workspace 或运行 intake 之前，先确认业务属于哪个平台。
-
-- **场景与证据**：2026-11-12 门诊历史病历套用会话（`e3b72870-3e1f-4fee-b2f5-a4f627454bf6`），claim 带 `ygt-harness` 和客户名中的“医共体”；用户明确纠正“不是医共体项目，是 HIS 项目”，后续在 HIS 的 `df-web-menzhenysz` 完成修复与页面差分验证。此前 DFHIS-32801/32851 的同类纠正已记录在归档技能，现统一归入本节。2026-11-20 DFHIS-33293 再次因同类 claim 误路由并被用户纠正；该次实际加载的 `~/.claude/skills/ygt/SKILL.md` 是缺本节的旧快照，证明只修正 `.agents` 正本不能阻止复发，入口副本必须同步。
-- **错误做法**：仅凭标题、客户名或自动 workflow 标签判定为 YGT，先找 `df-ygt-main`，再把找不到该仓当成本条 HIS 需求的阻断。
-- **正确做法**：结合用户明确说明、线上工作项所属项目/系统，以及页面 route、微前端挂载/import、API 和当前代码核实归属。客户类型不等于软件平台；医院侧医生站、收费、发药等功能也不能只凭名称定归属。用户已明确纠正且证据支持 HIS 时，记录 claim 与实际归属差异，转 [`yunxiao-requirement-archiver`](../yunxiao-requirement-archiver/SKILL.md) 和 `his-workflow-harness`，无需为该 HIS 业务变更执行 YGT intake/selftest。
-- **边界**：不把某客户永久归为 HIS。归属仍冲突时记录缺口，先补路由/代码证据；已确认属于 YGT 却缺 workspace/harness 时，仍按阻断处理，不借本规则绕过 YGT 流程。
-
 ## First Step
 
-After confirming YGT ownership, find the YGT workspace. Prefer the current workspace if it contains `df-ygt-main/scripts/harness/ygt-workflow.mjs`; otherwise search upward and common local workspace roots for `df-ygt/df-ygt-main`.
+Find the YGT workspace. Prefer the current workspace if it contains `df-ygt-main/scripts/harness/ygt-workflow.mjs`; otherwise search upward and common local workspace roots for `df-ygt/df-ygt-main`.
 
 Treat all text after `/ygt` or `$ygt` as the request and run from `df-ygt-main`.
 
@@ -62,6 +52,19 @@ before completion.
 Treat `intake.projects` as a starting hypothesis, not final truth. If a screenshot, URL, route, API prefix, or searched code points to a different subapp or service, verify with route/API searches and work in the actual owning repo. Note the mismatch in the final evidence.
 
 For concrete business routes, search the business app first before editing `df-ygt-main` shell code. Only touch the shell when the task concerns auth, permissions, menu registration, qiankun loading, shared context, or portal aggregation.
+
+A `ygt-harness` workflow claim or a 【医共体】 title does not mean the change lands in `df-ygt-*` platform repos. Route by function, not by workflow or title.
+
+**Classify before running intake.** Read the title/description and answer one question: does this change YGT platform surface — the shell, auth/permissions, menu registration, qiankun loading, shared context, portal aggregation, tenant/organization aggregation, `df-ygt-*` repos, or YGT layout/DevExtreme standards?
+
+- **No — hospital-side HIS business function** (门诊费用补录、门诊/病区医生站、收费、发药、医技、报表、病案 …): this is a **HIS requirement**, even when the claim's workflow is `ygt-harness`, the title starts with 【新建XXX医共体】/【XXX医共体】, or the customer is a 医共体. **Do not run the intake at all.** Do not search the disk for `df-ygt-main`, do not load YGT standards. Go straight to `yunxiao-requirement-archiver` + `his-workflow-harness` and land the change in the owning HIS repos (`df-web-*`, `df-bff-*`, `df-mic-*`). A 医共体 customer usually runs the same HIS product; its name says who the tenant is, not which codebase owns the bug.
+- **Yes**: run the intake and follow this skill.
+
+Evidence: DFHIS-32801 (2026-10-20, 【巩留县医共体】门诊医生站-慢病备案查询) was a pure HIS frontend change in `df-web-main` + `df-web-yibaogl`. DFHIS-32851 (2026-10-22, 【新建巩留医共体】门诊费用补录能搜索出其他院区就诊记录) repeated the misroute: the agent loaded the archiver, then spent its first turn hunting for `df-ygt-main` and planning the harness intake; the user corrected with the identical sentence "这是HIS需求，不是医共体需求". Two identical corrections on the same heuristic mean it is a rule, not a fluke.
+
+If no local `df-ygt-main` workspace exists, run the intake from the bundled harness snapshot (`<this-skill-directory>/harness/scripts/harness/ygt-workflow.mjs /ygt "<request>" --project auto --json`) instead of stopping at the workspace blocker; business code changes still never happen inside the snapshot.
+
+A missing local workspace is a normal state, not a blocker to investigate: one bounded `find` is enough (on the macOS host `code/dongfang/ygt/` exists but is empty). Do not burn turns searching disk locations for `df-ygt-main` — and for a hospital-side HIS function, do not search for it at all (see the classification above).
 
 ## Bundled Harness Snapshot
 
@@ -171,8 +174,7 @@ If the primary app workspace has unrelated local commits or is behind/ahead, use
 - For multi-project work, create a task manifest and use `claim` before committing.
 - Before claiming completion, run fresh verification or explain exactly what could not run.
 - If the request asks to commit or push, commit only the relevant changed files and do not include logs, `.DS_Store`, local env files, or unrelated user changes.
-- For confirmed YGT work, if the YGT workspace or harness is missing, report that blocker instead of falling back to generic DFHIS handling.
-- 本技能在各客户端镜像目录（`~/.claude/skills`、`~/.codex/skills`、`~/.config/agents/skills`、`~/.cursor/skills`、`~/.grok/skills`、`~/.qwen/skills`、`~/.gemini/skills`、`~/.codebuddy/skills` 等）存在副本，2026-11-19 整理时多处缺「Platform Ownership Gate」节——更新本文件后须同步各入口，或在副本顶部加"落后于正本"警示。
+- If the YGT workspace or harness is missing, report that blocker instead of falling back to generic DFHIS handling.
 
 ## Release Evidence
 

@@ -51,6 +51,10 @@ Use this skill when a DFHIS task needs real company environment details for veri
 - **错误做法**：只按截图里的异常名（如 `MutationObserver`、`xiTongSj`）grep，没命中就回复「日志没有相关异常，无法定根因」并把举证责任推回用户。壳日志不含浏览器控制台异常，查不到是**预期**；不能据此判定日志无用，也不能拿它替代浏览器控制台日志。
 - **结论边界**：日志能还原访问过程，不能证明组件是否已销毁、命中了哪个缓存实例、就诊对象为何为空。缺这些时必须补一轮运行时状态快照，而不是猜。
 
+## 现场只给远程桌面终端时的服务端日志取证（2026-11-30 岳西实证）
+
+医院现场没有 SSH、k8s、数据库客户端，只给一台能开 PowerShell 的远程桌面终端时：服务端日志走 Grafana 的 Loki 数据源代理只读查询，终端自动化统一使用 `todesk-remote-terminal` 技能（自带 `pscheck.py` 本地预检、`todesk_exec.py` Base64+SHA256 原子粘贴与区域截图放大、`paste-secret` 掩码输密），不做远程桌面图形操作，只输出脱敏摘要。Loki 窗口拆分与 Seata 锁冲突判别见 `dfhis-seata-orphan-lock`「取证通道的坑」一节。
+
 ## HIS Test Account Password Lookup
 
 When HIS integrated E2E needs a login password and the task targets a real company environment, do not guess or block on memory. Load the matching environment file and query the target PostgreSQL database read-only for the public internal password parameter:

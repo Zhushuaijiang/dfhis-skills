@@ -61,6 +61,7 @@ subprocess.run(["git", "ls-remote", remote_without_credentials], env=env, check=
 - `arkcli-auth` / `arkcli-shared`：方舟认证与 profile 规则。
 - `his-workflow-harness`：HIS 构建发布中的凭据和报告门禁。
 - `orca-secret-token-filling`：运行时占位符替换机制，不是真实 secret 的存储规范。
+- `todesk-remote-terminal`：macOS 经 ToDesk 远控终端向 `Read-Host -AsSecureString` 环境变量掩码输密与远端会话凭据清理。
 - 各部署技能：保留自己的账号来源和授权范围，不在正文复制本技能的通用安全段。
 
 来源：2026-11-23 技能库通用化整理；发现并纠正了将 token 放入 Git 命令参数的旧建议。该结论适用于所有项目，不依赖单一工单。

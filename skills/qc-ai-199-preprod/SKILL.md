@@ -25,7 +25,7 @@ description: qc-ai 的 192.168.1.54:3199 预生产与 192.168.5.178（DF-5178）
 ## 环境速查
 
 - 容器：`qc199-pg-qc-web` / `qc199-pg-qc-server`（用户 10001:10001，workdir /app，uvicorn :8000）/ `qc199-mcp-transparent-platform` / `qc199-pg-etl` / `qc199-pg-redis`；网络 `qc-oneclick-v8-exact-etl-isolated-backend`。
-- SSH 访问 1.54 先探测再选路（2026-10-24 本机实证改口径）：有部署密钥的机器 `ssh -i ~/.ssh/qc_deploy_ed25519 root@192.168.1.54` 直连（2026-09-24 曾实测可用，但那是另一台机器——jianzhu 的 mac 上该文件已不存在，直连报 `Permission denied (publickey,password)` / exit 255，不是网络故障）。本机正确走法是**两级跳板**：`~/.ssh/id_rsa` 对 root@192.168.1.10（hermes-prod，ssh config 已配）免密，`ssh root@192.168.1.10 'ssh -o BatchMode=yes root@192.168.1.54 "…"'`；文件两段 scp 中转（先到 1.10:/tmp，再从 1.10 到 1.54）。密钥被拒后勿改 expect+密码（单命令 Tcl `$(...)` 替换/引号打架连败 6+ 轮实证），仍勿连续密码认证（有限流）。
+- SSH 访问 1.54 先探测再选路（2026-10-24 实证改口径）：若当前主机存在 `~/.ssh/qc_deploy_ed25519` 可先试 `ssh -i ~/.ssh/qc_deploy_ed25519 root@192.168.1.54` 直连；若无该密钥直连报 `Permission denied (publickey,password)` / exit 255（非网络故障），改走**两级跳板**：经免密 `root@192.168.1.10` 中转 `ssh root@192.168.1.10 'ssh -o BatchMode=yes root@192.168.1.54 "…"'`；文件两段 scp 中转（先到 1.10:/tmp，再从 1.10 到 1.54）。密钥被拒后勿改 expect+密码（单命令 Tcl `$(...)` 替换/引号打架连败 6+ 轮实证），仍勿连续密码认证（有限流）。
 - 199 部署为 .pyc overlay：容器内常无同名 .py，比对/核对部署版本要 `ls *.pyc` 而不是找 .py。容器内跑 app 代码用 `docker exec -w /app -e PYTHONPATH=/app qc199-pg-qc-server python …`。
 - **容器内探活，不要宿主机 curl**：宿主机 `curl 127.0.0.1:48202` 会因 `http_proxy=192.168.1.10:9981` 被送到代理得 **502 假故障**（2026-09-21 实证）；正确姿势 `docker exec ... curl 127.0.0.1:8000/health`（容器内）。qc-server 健康路径是 `/health`（`/healthz` 是 404）。
 - Docker 网络别名 `qc-server` 指向旧 stack（192.168.80.5），不是 `qc199-pg-qc-server`（192.168.80.4）；MCP push 节点 origin 用 `http://qc199-pg-qc-server:8000`（PLATFORM_NODE_ALLOWED_ORIGINS 也要含它，`http://qc-server:8000` 不匹配）。
@@ -105,7 +105,7 @@ description: qc-ai 的 192.168.1.54:3199 预生产与 192.168.5.178（DF-5178）
 - **文件型文书对象回读率低是数据边界（2026-11-11 覆盖收口实证）**：全库 `medical_record_patient` 仅约 433 行/125 住院次有文书投影；「文书越多的就诊越易因单个对象不可读而整例 `BATCH_ETL_MATERIAL_INCOMPLETE`」——材料判定的完整率瓶颈在源侧 MinIO 对象可达性/元数据一致性，不在选例或规则。给 B/C 类（事件受限/材料受限）规则选真实患者前，先确认该例所需文书对象都能读回；整例因任一对象不可读失败时属环境边界，持续追加患者不会改变判定结论。见 `artifacts/his-qc-coverage-20261111/final-153-coverage-report.md` 第五节。
 
 ---
-交叉引用：生产 ：8001 发布/JWT/网络/SSH 限流坑见 **his-agent-platform-turns**；平台授权链/网关/实例配置铁律见 **his-agent-platform-architecture**；qc-server/medqc-etl 质控证据链完整性与原生语义保真口径（不布尔化、不推断缺证、保留精度、全量分发的业务口径）见 **qc-ai-evidence-fidelity**；HIS 动态模板字段语义/结构契约（display_name 优先、出院记录 legacy 别名守卫、⟦DFNODE⟧ 占位回填）与统一目录临床名变体召回见 **qc-ai-his-naming-normalization**。
+交叉引用：Windows 桌面客户端通用三合一通吃包（`universal-allinone.exe` + `.compatibility-manifest.json`）一键构建与四环境（`8001` / `3199` / `192.168.5.178` / `1.10:18800`）上传发布改走 **qc-ai-client-universal-release**；生产 ：8001 发布/JWT/网络/SSH 限流坑见 **his-agent-platform-turns**；平台授权链/网关/实例配置铁律见 **his-agent-platform-architecture**；qc-server/medqc-etl 质控证据链完整性与原生语义保真口径（不布尔化、不推断缺证、保留精度、全量分发的业务口径）见 **qc-ai-evidence-fidelity**；HIS 动态模板字段语义/结构契约（display_name 优先、出院记录 legacy 别名守卫、⟦DFNODE⟧ 占位回填）与统一目录临床名变体召回见 **qc-ai-his-naming-normalization**。
 
 ## 2026-09-30 MCP 空数据：旧 worker 数据源与补采队列冲突
 
@@ -346,7 +346,7 @@ description: qc-ai 的 192.168.1.54:3199 预生产与 192.168.5.178（DF-5178）
 
 现场生产不在 1.54，交付走一台外网可达的 Windows 跳板：
 
-- **通道**：`ssh -p 2288 Administrator@119.3.123.58`（端口以用户当时提供的截图为准，曾从旧记录端口纠正为 2288；SSH 卡壳时的备用入口是 RDP `119.3.123.58:7470`）。该机镜像目录 `D:\MacRestore\workspace\dongfang\HIS智能体镜像-arm64`，旧包 `release-20261016-bd5379ba-kuerle`（linux/arm64，`images/his-agent-arm64.tar.gz`，旧包只重建过 qc-server 和 Web）。目标现场主机 **172.21.43.50**（arm64，另有 MinIO 主机 172.21.43.71:9000、账号 admin）。
+- **通道**：`ssh -p 2288 Administrator@119.3.123.58`（端口以用户当时提供的截图为准，曾从旧记录端口纠正为 2288；SSH 卡壳时的备用入口是 RDP `119.3.123.58:7470`）。该跳板机镜像存放目录按现场约定定位（例如 `<jump-host-image-dir>/HIS智能体镜像-arm64`），旧包 `release-20261016-bd5379ba-kuerle`（linux/arm64，`images/his-agent-arm64.tar.gz`，旧包只重建过 qc-server 和 Web）。目标现场主机 **172.21.43.50**（arm64，另有 MinIO 主机 172.21.43.71:9000、账号 admin）。
 - **包构建口径**：现场"最新包"不能在旧基线上增补——旧包基线 bd5379ba（10-16）之后 ETL/平台/初始化器/Web 都有实质变更，须按当前 master 重建**完整运行包**（app 四镜像；数据库/Redis 基础镜像可复用已验证的 ARM64 版）。包命名 `kuerle-arm64-<日期>-<gitsha>`（本轮 `20261106-11f8b3e3`）；验收 = 七镜像均 `aarch64` + `docker load` 回读 + gzip/SHA256。**坑：arm64 Web 构建首次被 npm 私有源鉴权拦截**，原因是构建命令没带仓库现有 npm 配置——复用本机已配置的只读 npm secret、不写进镜像/包。
 - **网络断点（截至 2026-11-06）**：从 119.3.123.58 探测 172.21.43.50 的 22/2288/10081/80/8000 全超时，从 192.168.1.54 探测同样超时——**不是账号/密码问题，是跳板机没有到 172.21.43.0/24 的路由/VPN**。现场升级（换镜像、MinIO 配置、一键初始化核对）须先打通路由或提供中转机，打通前别再反复试 SSH。
 - **Windows OpenSSH 传包陷阱**：`scp` 面对 Windows 目标路径会直接卡死（OpenSSH Windows 端对 `C:\` 风格路径不兼容）；改用 sftp 时**路径必须写成 `/C:/…` 或 `/D:/…` 形式**——写 `C:\` 兼容层路径小文件看似成功、长文件实测不落盘（617MB 包在 ~434MB 停滞）。大包分片上传先落 Windows，回读核对 SHA 再继续。

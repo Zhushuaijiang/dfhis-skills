@@ -9,7 +9,9 @@ description: 编写、评审或回写 DFHIS/HIS/医共体需求的「数据变�
 1. **CloudHIS 智能运维管理平台硬门禁规范（2026-12-01 强制纳入）**：所有 HIS/DFHIS 相关需求凡涉及数据库变更（库表/字段/索引/约束/视图 DDL，或参数 `gy_canshu`、字典 `gy_daima`、菜单、规则等种子与数据修复 DML），**每个需求都必须强制通过 [《PostgreSQL 数据库变更 SQL 编写与平台拦截规范（研发参照版）》](references/sql-release-developer-rules.md)（规则 1.1 ~ 6.4，共 25 条）及门禁脚本 `scripts/check_data_change.py`（退出码必须为 0）**。2026-11-26 线上《SQL规则不通过清单》实证：大量工单在发版阶段命中平台硬拦截（高频集中在 **5.3 裸对象缺 `schema.` 前缀** 如 `gy_canshu` / `yb_*`、**4.5 带 `WHERE` 部分索引**、**4.6 同列序重复建索引与粘贴重复段**、**6.3.3 同列重复改两次类型**、**6.4 `DROP VIEW` 缺 `IF EXISTS` 或未与同视图 `CREATE VIEW` 紧邻成对**）。
 2. **云效字段内联与去复杂包裹规范（2026-10-22 / 2026-10-27 用户明确要求）**——「SQL 变更不要写这么复杂，正常的 DDL/DML 语句就行了，不要一个 begin/commit 里套很多个 SQL、SQL 里套存储过程套函数，就是很普通的 update 的语句，包裹的看不懂」；「云效里的数据变更最好不要放附件，直接放数据变更字段里」（DFHIS-31833 / 32047 / 31946 / 32300 / 32270 / 32099 / 32736 / 32724 / 32587 / 32171，近 2 个月扫描 1357 条整改 68 条，配方见第五节）。
 
-## 一、硬性规则（平台 1.1~6.4 + 云效交付双门禁）
+## 一、硬性规则
+
+> 2026-12-01 用户再次强调：**每个需求**都必须强制通过内网规范 `sql-release-developer-rules.md`（权威来源见 references 里记录的共享链接）；无数据变更的需求不涉及，有数据变更的需求必须在云效回写前 `--file` 与 `--work-item` 双门禁 exit 0。发布包文件名另按规则 1.1 `版本号__序号__schema名.sql`。（平台 1.1~6.4 + 云效交付双门禁）
 
 完整正反例见 [references/sql-release-developer-rules.md](references/sql-release-developer-rules.md)，核心红线如下（任一违反均被 `check_data_change.py` 与运维平台直接拦截）：
 

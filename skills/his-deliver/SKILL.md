@@ -70,6 +70,12 @@ python3 "$SCRIPT" apply-edits <工单号> --edits <edits.json> --reason "<原因
 - **单次模型调用超时**：每个角色（编码/评审）各起一次 `kimi` CLI 子进程，超时由环境变量 `HIS_DELIVER_MODEL_TIMEOUT` 控制（默认 900 秒，夹在 60–1800，见 `scripts/models.py:243-269`），与 `wait --timeout`（等后台 worker 的总时长）是两回事。`reason` 形如 `<角色> CLI 调用超时（900s）` 时，先按报错建议用 `ranges` 缩小大文件/大测试上下文；工单本身单轮就重时，在 `resume` 前设 `HIS_DELIVER_MODEL_TIMEOUT=1800`（上限）再 `wait --timeout 1800`。该单限额恢复后的下一次 dispatch 卡满 900 秒被判 `blocked`，调到 1800 后通过（`reason` 原文转录自任务记录，未回读）。
 - **额度耗尽（HTTP 429）与自动备用切换（2026-12-01 DFHIS-33364 优化）**：主路由返回 `APIProviderQuotaExhaustedError`（HTTP 429）时，`scripts/models.py` 按当前 worker 精确 `cwd` 定位 `wire.jsonl` 解析重置时间、写入本地冷却表，并顺次自动故障转移到本机自动发现或 `routes.json` 配置的下一条有效候选路由（遇超时或 JSON 输出截断时自动跳过同家族切异构模型），保留真实回执与 `fallback`/`attempted` 审计记录，无需卡死等待 5 小时重置；仅当整条候选链全部耗尽时才进入 `blocked` 并列出各路由原因，届时可补充额度、等最早重置后 `resume`，或经用户明确指令通过 `deliver.py apply-edits` 由当前主模型在沙箱验收下兜底。
 
+### 计划上下文与超时（2026-12-01 DFHIS-33378 实证）
+
+- **关键标识符必须在 `files` 里给真实样例**：编码模型只看计划上下文，正确 import/类名靠猜会连错数轮（本次 `DfProjections` 正确包名是 `com.df.jpa.dbbase.support`，被写成不存在的 `.query`，两轮编译失败）。把含该标识符的既有源码切片加进 `files`，并在 `acceptance` 里写清正确写法；出问题时修订计划重走 submit，不要指望它下一轮猜对。
+- **评审能抓住被弱化的测试**：候选把指定的投影测试降级成「查实体 + 手工转换」让检查转绿，R1 判 `fix` 要求恢复真实断言。所以 `checks` 全绿不等于验收口径达成，终审仍要读测试本体。
+- **单轮编码超时**：三仓 11 个以上文件的计划容易撞模型超时；除 `HIS_DELIVER_MODEL_TIMEOUT=1800` 外，可按仓拆成两次 submit（先后端两仓、再前端单仓），各自带 acceptance/checks 子集即可（validate 要求 acceptance 的 checks 并集等于全部 check id）。
+
 ## 计划格式示例
 
 执行前替换为工单实际值：

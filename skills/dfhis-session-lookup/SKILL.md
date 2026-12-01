@@ -94,12 +94,12 @@ DFHIS 自动化流水线的默认结构是：
 
 - **自动恢复要选需求工作区实例，不要只选目录**：同一个 yunxiao 路径可以对应根工作区与多个 DFHIS 需求工作区。恢复前加载 `orca-cli`，通过 `orca worktree list --json`（必要时加 `--limit`）查对应需求号、执行主机及完整 `id`，用 `terminal create --worktree id:<完整工作区ID>` 启动原会话；禁止用 `path:<yunxiao目录>` 或 `active` 代替已找到的需求工作区。恢复两棒时必须使用同一个需求工作区 ID。没有唯一匹配时先核实，不能默认落入根工作区。创建回执与 `terminal show` 的 `worktreeId` 均须等于预期 ID，确认后再发送继续任务。2026-10-08 DFHIS-32650 原会话恢复到根工作区的返工已按此纠正。
 - **时间戳 UTC**：summary.json 的 `created_at`/`updated_at` 是 UTC，回答用户时 +8 换北京。
-- **Mac 恢复副本**：`D:\MacRestore\` 是 Mac 数据恢复盘，所有路径里的 `/Users/jijiguowangdemac/...` 要映射到 `D:\MacRestore\...`；查实时工作别在恢复盘里改文件。
+- **Mac 恢复副本**：若本机存在历史数据迁移目录（如外置恢复盘），注意把旧路径映射到当前工作区路径；查实时工作别在恢复盘里改文件。
 - **chat_history.jsonl 很大**：复核棒常 1～3MB，别整文件读；用 `Select-String -Pattern 'DFHIS-xxxx' -List` 或只读首条用户行。
 - **mtime 不准**：恢复盘的 LastWriteTime 会被同步工具改成迁移时间，判会话先后用 summary.json 里的 `created_at`，不看文件 mtime。
 - **多会话命中同号正常**：按 `created_at` 排序 + 看 chat_history 首条 prompt 判棒次；不要看到第一个命中就收口。
 
 ## 事故来源
 
-- 2026-10-08：用户问 "D:\MacRestore\workspace\yunxiao\DFHIS-32650 对应的 agent 会话"，按本配方定位出 claude-agent-teams `b3fcf4d3-e30a-4b19-8d04-7c24914a9624`（主实施）+ grok-build-plan `01a0f018-06c1-7bd2-af66-944bc68e85ed`（复核），完整链路从归档文档 → grok summary.json → chat_history 首条 prompt → claude 会话 jsonl 反查，全程 5 分钟。本技能即固化此配方。
+- 2026-10-08：用户问 "<yunxiao-workspace>/DFHIS-32650 对应的 agent 会话"，按本配方定位出 claude-agent-teams `b3fcf4d3-e30a-4b19-8d04-7c24914a9624`（主实施）+ grok-build-plan `01a0f018-06c1-7bd2-af66-944bc68e85ed`（复核），完整链路从归档文档 → grok summary.json → chat_history 首条 prompt → claude 会话 jsonl 反查，全程 5 分钟。本技能即固化此配方。
 - 2026-11-07：生成周报顺带实测 `~/.grok/sessions` 已整目录删除（Grok 退役）——本技能"二、Grok 会话定位"从此不可实时执行，历史回放需求才可用；棒次定位改走归档证据 + Claude jsonl + Codex rollouts，已回填对应小节。

@@ -18,7 +18,7 @@ Use this skill only for the existing DFAI deploy host and script. Do not make co
 Run from the current workspace if available:
 
 ```bash
-D:/MacRestore/workspace/dongfang/his/dfai
+<his-workspace>/dfai
 ```
 
 2. Poll the running command until it exits. Do not send a final answer while the deploy session is still running.

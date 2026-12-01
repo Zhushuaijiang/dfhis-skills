@@ -63,7 +63,7 @@ agg 场景取证可走 HIS Knowledge MCP（hermes `http://192.168.1.10:9020/mcp`
 3. 检查当前用户 `HOME`/`USERPROFILE` 下常见 workspace/source/projects 目录。
 4. 只有目录内存在多个 Git 仓库且能匹配清单服务名，才确认根目录。发现不到或存在多个独立候选时停止，请用户提供本机根目录；不要扩展为全盘扫描。
 
-本机经验：用户于 2026-10-13 确认 Windows 主机路径 `D:/MacRestore/workspace/dongfang/his/code`。2026-10-27 预检在 macOS（darwin）主机按发现顺序确认根目录 `/Users/jianzhu/workspace/code/dongfang/his`（backend/、web/、df-web-report/ 聚合，约 88 个 Git 仓库；env 变量未设置）。均仅在同一主机且无新路径覆盖时作为已确认候选，仍需验证目录及清单仓库；其他主机不套用。
+跨平台默认候选顺序：`$HIS_WORKSPACE_ROOT` / `$HIS_SOURCE_ROOT` / `$DFHIS_SOURCE_ROOT` -> 当前工作区包含 `backend/` 与 `web/` 的祖先目录 -> macOS/Linux 常见目录 `~/workspace/code/dongfang/his` -> Windows 常见目录 `D:/his/code`。每次执行仍须校验目标目录存在且包含清单对应仓库，严禁跨主机硬编码个人用户绝对路径。
 
 macOS 主机注意（2026-10-27 实测）：该机聚合目录缺医保线各仓（`df-mic-yibao`、`df-mic-yibao-xinjiang`、`df-mic-yibaogl`、`df-agg-yibaogl`、`df-bff-yibaogl`）与 `web-wuzi`。清单命中时不要误判”本机无仓库、无法处理”：这组仓在 GitLab `df-his-yb` 组（不在聚合目录 clone 清单内），直接克隆到隔离区即可（2026-10-27 批次实证落位 backend/yibao/、backend/bff/df-bff-yibaogl、web/ykf/df-web-wuzi）；禁止拿相近仓顶替。注意 `df-mic-yibao-xinjiang` 没有 RC_2.16.1/release_2.15.3 目标线（只有 release_2.2407.14 等旧线），命中即列行请用户拍板，勿硬找目标；`df-sapi` 本机 clone 无 119 端 remote（双远端陷阱在此机表现为 119 端缺失）。本机 xlsx 处理：openpyxl 装在用户 site-packages，**普通 `python3` 直接可用**；`python3 -I` 会屏蔽用户 site-packages 导致 `ModuleNotFoundError: No module named 'openpyxl'`（2026-10-27 实测踩坑），openpyxl 脚本不要加 `-I`（在 /tmp 下运行即可）。仅当 openpyxl 确实缺失时才退回标准库 `zipfile` + `xml.etree` 直读 sharedStrings/sheet。例外：运行环境安全规则要求以 `python3 -I` 读桌面下载的清单（untrusted 文件）时，直接写标准库 `zipfile`+`xml.etree` 解析器（2026-11-19 SP20 批次 `read_xlsx.py` 实证可用），不要为保 openpyxl 而去掉 `-I`。
 
@@ -160,7 +160,7 @@ find <his-code-root> -mindepth 1 -maxdepth 5 -type d -name .git -prune -print
 
 1. 精确匹配仓库名。
 2. 规范化前缀匹配：`df-`、`df-mic-`、`df-agg-`、`df-bff-`、`df-web-`。
-3. 既有别名映射表。处理旧 Jenkins 名称或业务别名时，先完整读取 [references/service-aliases.md](references/service-aliases.md)。用户于 2026-10-13 提供的本机原表是 `C:/Users/13406/Desktop/微服务端口对照表.md`；文件存在时优先读取原表。它明确映射 `gy-jichufw → df-mic-jichufw`、`jj-guahao → df-mic-jj-menzhen`、`ykf-jichuyw → df-mic-yaokufang` 等，仍须用本机仓库及清单提交验证。删除线仅作历史别名线索，新名称为空、拼写不一致或缺表时不补猜映射，列具体行号请用户确认。
+3. 既有别名映射表。处理旧 Jenkins 名称或业务别名时，先完整读取技能内置权威快照 [references/service-aliases.md](references/service-aliases.md)；若本机设置了环境变量 `$HIS_SERVICE_ALIAS_FILE` 且文件存在，则优先读取并比对差异。它明确映射 `gy-jichufw → df-mic-jichufw`、`jj-guahao → df-mic-jj-menzhen`、`ykf-jichuyw → df-mic-yaokufang` 等，仍须用本机仓库及清单提交验证。删除线仅作历史别名线索，新名称为空、拼写不一致或缺表时不补猜映射，列具体行号请用户确认。
 
 若一个服务别名匹配 0 个或多个仓库，停止该服务的合并。
 

@@ -5,7 +5,7 @@ description: 开发或运维 HIS 智能体平台（qc-ai 仓库 qc-server/qc-web
 
 # HIS 智能体平台 turns 协议与 deepseek-harness 借鉴清单
 
-参考仓库：`D:/MacRestore/workspace/github/deepseek-harness`（2026-08-14 首轮调研，产生 8 项借鉴映射，编号 ①–⑧；2026-08-18 二轮调研，新增 28 项，见"第二轮偷师清单"节）。
+参考仓库：`<workspace>/github/deepseek-harness`（2026-08-14 首轮调研，产生 8 项借鉴映射，编号 ①–⑧；2026-08-18 二轮调研，新增 28 项，见"第二轮偷师清单"节）。
 
 ## 八项借鉴与落地状态（截至 2026-08-15，提交 8045f90）
 
@@ -209,7 +209,7 @@ Runbook 前置：先要现场 `docker-compose.yaml` 与新包 compose 逐行 dif
 
 ## HIS 源码库与门诊工具通道（2026-08-15 实证）
 
-**HIS 源码库就在本机**：`D:/MacRestore/workspace/dongfang/his/code`。不要再假设"外部仓库在别的机器"而停下问用户——本轮 agent 曾据此把工具通道标为"外部配套"并向用户求助，用户直接给出了本地路径。结构：
+**HIS 源码库就在本机**：`<his-workspace>`。不要再假设"外部仓库在别的机器"而停下问用户——本轮 agent 曾据此把工具通道标为"外部配套"并向用户求助，用户直接给出了本地路径。结构：
 
 - `web/lc/df-web-menzhenysz`：门诊医生站前端（发布分支 `RC_2.16.1_250514`），智能体相关代码在 `src/pages/menZhenBl/services/`（`dfaiElectronEmrBridge.js` 桥 + `dfaiElectronAgentTools.js` 工具通道，commit `ac80061b4`）。
 - `web/base/df-web-main`：主壳，含 `dfaiElectronPatientBridge`（患者绑定发现机制——桌面端不被 HIS 网页拉起，靠工作站快捷方式独立启动，地址配置发现）。

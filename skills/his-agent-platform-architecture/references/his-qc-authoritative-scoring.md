@@ -73,7 +73,7 @@
 - 原页不能把仅超窗的合法待核对状态变成系统异常。空回执若兼容该状态，须在完整报告、同患者/场景/类型、原来源及共享 CAS 成功后，仅确认当前空批次收到；报告保持 complete=false、evaluated=0、unknown>0、正式保存及建议新行保存均 false。普通全 unknown、失败、preview、CAS失效不随之升级；需回归当前批次与旧历史隔离。
 - 配套发布先 qc-ai 提取端点、后 HIS 最小接线；不发布半条链路后宣称现场恢复。真实只读文书投影、配置 30K 的合成模型分批、共享 Redis CAS、现场模型/原页 ACK分别报告。
 
-来源：本地 qc-ai master `46f7ceb`，BFF 三线 `6a96b0d/c1e993c/8804eab`；442 项 Python 相关控制、各线196项Java专项及bootJar通过，BFF全量每线1499项中120失败与未改基线逐项相同。证据 `/Users/jianzhu/his-qc-document-20261017-fKZY56/`；未据此宣称上线、现场模型或临床整次验收完成。
+来源：本地 qc-ai master `46f7ceb`，BFF 三线 `6a96b0d/c1e993c/8804eab`；442 项 Python 相关控制、各线196项Java专项及bootJar通过，BFF全量每线1499项中120失败与未改基线逐项相同。证据 `<local-home>/his-qc-document-20261017-fKZY56/`；未据此宣称上线、现场模型或临床整次验收完成。
 
 ## 原页面冻结、APP回传模式（2026-10-06用户纠正）
 

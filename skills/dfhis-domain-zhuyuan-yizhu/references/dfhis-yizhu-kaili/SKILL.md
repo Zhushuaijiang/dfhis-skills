@@ -435,7 +435,7 @@ iframe 子应用 main.js 的 runIndepent 将 Launcher 标志写到 window.isDfHi
 
 ### 证据等级与边界
 
-- 已复核：DFHIS-32665 验收用例第 23 条原文，`/Users/jianzhu/workspace/yunxiao/_index-audit-20261112/verified/metadata/581501205a54a4369c678871b4_comment_23662576.txt` 第 274–280 行。
+- 已复核：DFHIS-32665 验收用例第 23 条原文，`<yunxiao-workspace>/_index-audit-20261112/verified/metadata/581501205a54a4369c678871b4_comment_23662576.txt` 第 274–280 行。
 - 记录自述、未复核：零引用检索范围（`df-web-zhuyuanysz` 的 SP15_260924_YA / release_2.15.3_250515 / RC_2.16.1_250514 及全历史、`df-web-menzhenysz`、`df-web-cunyigzz`、`df-mic-lc-zhuyuan`、`df-bff-lingchuanggy`、`df-agg-service`）、读取点行号（SP15_260924_YA L460、250515 L486）、199 库现值，出处为 `DFHIS-33334/PRD_AND_CODE_ANALYSIS.md` §1.3 与同目录 `CONTINUITY.md`。沉淀时未重读源码、未连库。
 - 待回传：现场库【医嘱开立_草药代煎默认方式】现值推断为 `0`，现场改参复测后才能确认。
 

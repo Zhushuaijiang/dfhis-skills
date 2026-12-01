@@ -164,11 +164,11 @@ BFF 策略类依赖私有字段、静态参数查询和“先申请单后医嘱�
 ## 与其它技能联动
 
 - Reopen 教训第 #8 条：HIS 改动必须同步单元测试，零测试交付一律不合格
-- `dfhis-reopen-lessons`：`C:/Users/13406/.agents/skills/dfhis-reopen-lessons/`
+- `dfhis-reopen-lessons`：[dfhis-reopen-lessons](../dfhis-reopen-lessons/SKILL.md)
 - 代码约束：`yunxiao-requirement-archiver` 第 13 步"单元测试"门禁
 - 收尾流程：测试通过 + 编译通过 + 截图（UI 需求）→ 云效评论 + 字段回写
 
 ## 关联 dfhis 规范来源
 
-- 本技能包基于 `D:/MacRestore/Desktop/单元测试指南.md`（DFHIS 团队 Java 后端测试基线，2026-08-25 沉淀）。
+- 本技能包基于 DFHIS 团队 Java 后端单元测试基线文档（2026-08-25 沉淀）。
 - 与服务端发布的 `dfhis-skill-pack.zip` 同步更新。

@@ -1,7 +1,9 @@
 ---
 name: devextreme-diagnostics
-description: 通用 DevExtreme/devextreme-vue/dxDataGrid/DxDateBox 诊断与专用技能分流。遇到表格灰块、虚拟滚动、keep-alive 重绘、右键菜单裁切、DateBox 空值、customizeText/deferRender 回调异常、focused-row 焦点、数据已变但表格不重绘时使用；先锁定真实控件版本、分支、输入和运行时证据，再进入对应专项技能，不按症状猜修复。
+description: 通用 DevExtreme/devextreme-vue/dxDataGrid/DxDateBox 诊断顺序。遇到表格灰块、虚拟滚动、keep-alive 重绘、右键菜单裁切、DateBox 空值、customizeText/deferRender 回调异常、focused-row 焦点、数据已变但表格不重绘时使用；先锁定真实控件版本、分支、输入和运行时证据，再按正文通用阶段取证与回归，不按症状猜修复。原“专用技能分流”目标多数已缺失，勿按旧分流表继续查找；现存关联入口与恢复条件见正文归档建议（2026-11-30）。
 ---
+
+> 归档建议（2026-11-30 技能库整理）：本技能的“分流”职能已失效。阶段 1 分流表 8 个专项去向里有 7 个（`dfhis-devextreme-keepalive-mosaic`、`dfhis-devextreme-context-menu-clip`、`dfhis-devextreme-datebox-empty-value`、`dfhis-devextreme-render-callback-safety`、`dfhis-dx-table-focused-operation`、`dfhis-yiji-huajia-scroll-performance`、`dfhis-grid-row-watch-batch-stale-ui`），加上「维护规则」引用的 `dfhis-frontend-scroll-boundaries`，共 8 个技能已不在 `~/.agents/skills`（直接 Read 报文件不存在），范围内其余 28 个技能目录的 SKILL.md 清单也无命中；仍存在的去向只有 `dfhis-menzhenysz-frontend-map`、`dfhis-frontend-async-loading`、`dfhis-e2e-reuse`、`dfhis-ui-test-delivery`、`ui-spec-review`。阶段 0/2/3 的通用诊断顺序仍适用，可继续按「首选证据」列取证；上列缺失技能不必再查找。恢复这些专项技能、或把本技能改写为纯诊断顺序技能（并同步 description 里的“专用技能分流”）后，本提示可撤。未删除文件，未改正文。
 
 # DevExtreme 通用诊断与分流
 

@@ -44,11 +44,11 @@ description: 排查或修复 DFHIS 医技划价（df-web-yijigl）滚动条滚�
 
 **测试与证据边界**：
 - 单测 `tests/unit/detachActionScrollUpdateDimensions.test.js`（已接入 `package.json` `test:unit`）：验证仅解除 `updateDimensions` 不误删其他监听、缺参安全返回 `false`、模拟 `df-dx-table` 异步 `contentReady`+`setTimeout` 绑定后的解绑时序、`dispose` 清理，以及住院/门诊两份模板同时保留纵向虚拟滚动 + `column-rendering-mode="standard"` + 接入解绑与销毁清理。
-- 证据等级：源码（`detachActionScrollUpdateDimensions.js`、两份 `.vue`、`detachActionScrollUpdateDimensions.test.js`、`package.json`、`trace_scroll_writes.js`）与 `hotfix-DFHIS-32925` reflog `2209a542` 已直接核读；单测通过（Node v18.20.8）、生产构建与 199 路由拦截加载 21 个 `/apps/37/` 本地产物实测（门诊/住院 `nonZeroCount=0`、`scrollHandlers=0`、`udCalls=0`、`fixedActionVisible=true`）引自 `DFHIS-32925/{CONTINUITY,yunxiao_reopen_comment}.md`，待发版 199/测试环境后由开发测试线上复测。
+- 证据等级：源码（`detachActionScrollUpdateDimensions.js`、两份 `.vue`、`detachActionScrollUpdateDimensions.test.js`、`package.json`、`trace_scroll_writes.js`）与 `hotfix-DFHIS-32925` reflog `2209a542` 已直接核读；单测通过（Node 18 LTS）、生产构建与 199 路由拦截加载 21 个 `/apps/37/` 本地产物实测（门诊/住院 `nonZeroCount=0`、`scrollHandlers=0`、`udCalls=0`、`fixedActionVisible=true`）引自 `DFHIS-32925/{CONTINUITY,yunxiao_reopen_comment}.md`，待发版 199/测试环境后由开发测试线上复测。
 
 ## 接手状态与待决策
 
-- DFHIS-32925 2026-11-27 再次打开（横向滚动抽抽）：已推送 `df-web-yijigl` `hotfix-DFHIS-32925`（`2209a542`）并流转「开发测试」待发版复测。2026-10-27 首轮遗留的病人列表 `pageSize: 999` 真实分页、popover 单例化等深层性能议题仍待按需决策（见 `/Users/jianzhu/workspace/yunxiao/DFHIS-32925/`）。
+- DFHIS-32925 2026-11-27 再次打开（横向滚动抽抽）：已推送 `df-web-yijigl` `hotfix-DFHIS-32925`（`2209a542`）并流转「开发测试」待发版复测。2026-10-27 首轮遗留的病人列表 `pageSize: 999` 真实分页、popover 单例化等深层性能议题仍待按需决策（见 `<yunxiao-workspace>/DFHIS-32925/`）。
 - 修复约束：默认只改业务仓 df-web-yijigl；df-bui/df-web-main 组件库变更（如 `df-dx-table` `action` 列滚动重算改造或 `DfTippy` 懒实例化）需单列发布计划，非首选。不改变划价/执行业务语义与患者组身份保真口径。
 
 ## 关联技能

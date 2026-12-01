@@ -281,7 +281,7 @@ df-web-vte `src/views/workbench/AssessmentTabs.vue` 的 `liveScaleResults` 与 `
   2. `window?.top && window.top !== window` 时再用独立 `try/catch` 调用 `window.top.globalEvent?.emit?.('vteDocumentChanged', payload)`，跨域或无事件总线静默忽略。
 - **四处触发点**（`48c74b0` 统一后）：`handleReview()` 审核前落库刷新后（`:1087`）、`handleAssessmentSave()` `if (flushed.saved)` 刷新后（`:1397`，同时覆盖全保存与 `OTHER_SCALE_PENDING` 部分保存）、`handleSign()` 签名前 `!flushed.ok && flushed.saved` 刷新后（`:1599`）、以及节点/单模块删除有 `deleted.length > 0` 时（`:2835`）。
 
-**验证边界**：截至 2026-11-27 评审，本机 `/Users/jianzhu/workspace/code/dongfang/his/web` 同级前端仓未检出 `vteDocumentChanged` 监听端，且该通知路径暂无单测与 152 宿主联调实证，改宿主侧文书刷新时需确认事件名与载荷契约一致。
+**验证边界**：截至 2026-11-27 评审，本机 `<his-workspace>/web` 同级前端仓未检出 `vteDocumentChanged` 监听端，且该通知路径暂无单测与 152 宿主联调实证，改宿主侧文书刷新时需确认事件名与载荷契约一致。
 
 ## 多量表节点模块文书/签名隔离与防 `liveScaleResults` 覆盖（2026-11-27，#16 返工，`64eb707` → `dd55f0f`）
 

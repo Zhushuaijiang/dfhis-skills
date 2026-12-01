@@ -537,7 +537,7 @@ SP20 上还有第四个原因：进入时就诊 DTO 未就绪（只等到 `bingR
 
 ## 兆芯弱 CPU：缓存生命周期与 DTO 快照膨胀（2026-09-26 实证）
 
-来源：DFHIS-32624 既有优化后真机排障；用户授权后已将精确提交正常推送并部署152；最终RC main `69a459f1`、menzhen `2c2d32f6`（含后续分块与编辑器加载器）。Jenkins门户#663、门诊#1229及Kubernetes就绪副本/真实脚本均核对。 完整取证与验收边界见 `D:/MacRestore/workspace/his-architecture-perf-20260926/REPORT.md`。
+来源：DFHIS-32624 既有优化后真机排障；用户授权后已将精确提交正常推送并部署152；最终RC main `69a459f1`、menzhen `2c2d32f6`（含后续分块与编辑器加载器）。Jenkins门户#663、门诊#1229及Kubernetes就绪副本/真实脚本均核对。 完整取证与验收边界见 `<local-workspace>/his-architecture-perf-20260926/REPORT.md`。
 
 - 嵌套 keep-alive 的缓存身份必须同时区分患者和页面。`bingRen.vue` 内层 `router-view :key="currentBingRenKey"` 会让同患者的病历/报告复用错误实例，出现实例仍工作但根 DOM 已脱离文档；恢复页面 fullPath 后，跨页与跨患者缓存回归通过。不得只检查 Vue 实例存在或加载遮罩消失。
 - Vue keep-alive 已把非激活页 DOM 从文档移走，再于 `deactivated` 设置内部 `gridsMounted=false` 会销毁编辑器、下次全部重新创建并绑定 DTO；其性能和未保存编辑状态成本不能用 DOM 数下降掩盖。保留缓存实例，真实关闭交给正常销毁；已有弹窗主动拆过网格的情况仍走完整重绑兜底。停止外部 bridge/异步上下文的原生命周期清理必须保留。
@@ -743,6 +743,6 @@ SP20 上还有第四个原因：进入时就诊 DTO 未就绪（只等到 `bingR
   1. **`calculateSortValue` 打包整行排序键 + `sortingMethod` 双层比较**：抽纯函数工具（门诊 `src/pages/mzBingRenLb/utils/bingRenXmSort.js`、病区 `src/components/ChuangWeiPai/utils/bingRenXmSort.js`）导出 `getBingRenXmSortValue(rowData)`（返回 `${normalizePinyinCode(shuRuMa1)}\u0000${normalizeText(xingMing)}`）与 `compareBingRenXmPinyin(value1, value2)`——双方均有 `shuRuMa1`（去前后空格转大写）时先按拼音码字典序比较；同拼音码或任一方缺失 `shuRuMa1` 时回退 `localeCompare(..., 'zh-Hans-CN-u-co-pinyin', { sensitivity: 'base' })` → `'zh-CN'`。
   2. **门诊侧接线并拆冲突分支**：在 `src/pages/mzBingRenLb/mixins/columnConfig.js` 为 `xingMing` 列绑定 `calculateSortValue: getBingRenXmSortValue` 与 `sortingMethod: compareBingRenXmPinyin`（`customizeColumns` 仅覆写宽度/可见性/对齐/allowSorting 等，不覆盖排序函数）；在 `dxTableMethods.js#handleCellClick` 移除 `xingMing` 分支，保留 `jiuZhenRq` 既有未就诊/已就诊分段排序。
   3. **病区侧主/子表同步接线**：在 `ZaiYuanBrTable.vue` 的 `zaiYuanBrCloumnWithSorting` 与 `zaiYuanBrChildRenColumnWithSorting` 两处均为 `item.dataField === 'xingMing'` 绑定 `calculateSortValue` 与 `sortingMethod`，不动 `isZysf` 服务端排序；若后续需求也要求出院/转科/授权页签按 `shuRuMa1` 拼音码排序，需核对对应 DTO 是否含 `shuRuMa1` 并一并替换 `pingYingPaiXu`。
-- **证据与回归锚点**：双仓均基于 `origin/RC_2.16.1_250514` 交付 `feature-DFHIS-33354`——`df-web-menzhenysz` 提交 `bb2668f6f`（单测 `tests/unit/mzBingRenXmPinyinSort.spec.js`）、`df-web-zhuyuanhsz` 提交 `527a41ee4`（单测 `tests/unit/zaiYuanBrXmPinyinSort.spec.js`）。已直接核读双仓 worktree reflog、排序工具/列接线/单测及 `dxTableMethods.js`/`ZaiYuanBrTable.vue`/`common.js` 源码；ESLint 0 error、单测 5/5 与 4/4、Node v18.20.8 生产构建通过引自工单交付记录，当前终态 `code_pushed_pending_release_validation`（发版后真实界面点击列头升/降序与自动刷新保序尚待回归确认）。
+- **证据与回归锚点**：双仓均基于 `origin/RC_2.16.1_250514` 交付 `feature-DFHIS-33354`——`df-web-menzhenysz` 提交 `bb2668f6f`（单测 `tests/unit/mzBingRenXmPinyinSort.spec.js`）、`df-web-zhuyuanhsz` 提交 `527a41ee4`（单测 `tests/unit/zaiYuanBrXmPinyinSort.spec.js`）。已直接核读双仓 worktree reflog、排序工具/列接线/单测及 `dxTableMethods.js`/`ZaiYuanBrTable.vue`/`common.js` 源码；ESLint 0 error、单测 5/5 与 4/4、Node 18 LTS 生产构建通过引自工单交付记录，当前终态 `code_pushed_pending_release_validation`（发版后真实界面点击列头升/降序与自动刷新保序尚待回归确认）。
 
 

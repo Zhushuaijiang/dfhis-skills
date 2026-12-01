@@ -5,7 +5,7 @@ description: "实现、生成、联调、发布或交付 df-auth-shell 东昉产
 
 # df-auth-shell 交付守则
 
-适用于 `D:/MacRestore/workspace/dongfang/df-auth-shell`。先遵循仓库 `AGENTS.md` 与 `docs/development-standards/`，本技能只补充真实 P4 联调发现的非显然故障路径。
+适用于 `<workspace>/dongfang/df-auth-shell`。先遵循仓库 `AGENTS.md` 与 `docs/development-standards/`，本技能只补充真实 P4 联调发现的非显然故障路径。
 
 ## 产品工厂端口传播
 

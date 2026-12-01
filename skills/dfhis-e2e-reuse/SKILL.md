@@ -222,6 +222,7 @@ await context.route('http://192.168.199.101:8015/apps/04**', async route => {
 
 - 场景 JSON 怎么跑：`yunxiao-requirement-archiver` 的 `scripts/e2e/README.md`
 - 登录配方源码：本技能 `references/login-recipes.md`
+- 跨平台路径/Playwright 自动解析辅助模块：本技能 `scripts/_portable_e2e_env.cjs`（读取 `YUNXIAO_WORKSPACE`、`DFHIS_SKILLS_ROOT`、`PLAYWRIGHT_NODE_MODULES`、`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`）
 - 脚本适配（口令/机器路径/依赖）：本技能 `scripts/README.md`
 - 沙箱证据：`dfhis-ui-test-delivery`
 - 环境与口令：`dfhis-company-environment`
@@ -229,3 +230,4 @@ await context.route('http://192.168.199.101:8015/apps/04**', async route => {
 - 过敏史弹窗（guoMinS）业务链路与数据集：`dfhis-guominshi-luru`
 - DevExtreme 右键菜单被窗口裁切/无滚动条（弹层挂 body、隐藏空菜单陷阱、199 探针）：`dfhis-devextreme-context-menu-clip`
 - 集成 E2E 是否必跑：`his-workflow-harness` 的 Requirement E2E Gate
+- 规则配置系统（df-web-guizeyq）规则维护批量导入查询口径、手术分页接口关键字入参：`dfhis-guize-rule-import`

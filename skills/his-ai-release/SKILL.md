@@ -46,12 +46,12 @@ For 192.168.1.54:3199 or 192.168.5.178, follow the [qc-ai-199-preprod image rele
 4. Read and follow the `qc-deploy` skill before backend publication. Run its dry-run first, then execute it only with fixed known-hosts and an explicit SSH identity:
 
    ```bash
-   C:/Users/13406/.codex/skills/qc-deploy/scripts/deploy_qc_server.sh /absolute/path/to/qc-server
+   <skills-root>/qc-deploy/scripts/deploy_qc_server.sh /absolute/path/to/qc-server
 
    QC_DEPLOY_CONFIRM=DEPLOY_QC_SERVER_HARDENED \
    QC_DEPLOY_KNOWN_HOSTS=/secure/qc-known-hosts \
    QC_DEPLOY_IDENTITY_FILE=/secure/qc-deploy-key \
-   C:/Users/13406/.codex/skills/qc-deploy/scripts/deploy_qc_server.sh \
+   <skills-root>/qc-deploy/scripts/deploy_qc_server.sh \
      --execute /absolute/path/to/qc-server
    ```
 

@@ -29,7 +29,7 @@
 - BFF 再核对真实响应患者/就诊、当前科室、在院、床位、本人模式对应主治/住院医生，以及读取前后身份、菜单权限、参数和登录期限；返回原只读回执契约，不能升级为评分/写权。错误场景在 BFF 分发前拒绝，不能触发另一个系统的查询。
 - LC 删除住院跨域 SQL reader；旧系统10授权入口明确拒绝并提示迁移 BFF。质控系统21原有自身查询合同不借用系统10权限，不把路由迁移变成通用授权。
 - 原文书自动 `readHospitalBinding` 和 `issueReadContext` 的权限失败，由局部 AI 状态处理；固定调用禁用 SDK 全局错误框，仍拒绝原 Promise。必须用当前锁定 SDK 的真实请求管道验证，不把 request mock 或只加 `.catch()` 当成无弹框证据；其他手动临床请求策略不变。
-- 三线已推送候选：BFF15/SP20/16=`b1ed659/a53c523/379cf47`，LC=`add8b3be/10961aa0/73367e26`，住院前端=`2f67def65/ae7fbaa1a/3bd9a4136`。专项各81/57通过，后端全量原120/16失败、新增0，前端三线生产构建及Node/Jest通过。199 `15.3_20261017_2` 的新LC/BFF已分别唯一Ready，实际`/opt/app.jar`哈希与本次制品一致；这不代替原文书UI验收，后续回执在 `/Users/jianzhu/workspace/his-qc-bff-scope-20261017.sjH4v0/`。
+- 三线已推送候选：BFF15/SP20/16=`b1ed659/a53c523/379cf47`，LC=`add8b3be/10961aa0/73367e26`，住院前端=`2f67def65/ae7fbaa1a/3bd9a4136`。专项各81/57通过，后端全量原120/16失败、新增0，前端三线生产构建及Node/Jest通过。199 `15.3_20261017_2` 的新LC/BFF已分别唯一Ready，实际`/opt/app.jar`哈希与本次制品一致；这不代替原文书UI验收，后续回执在 `<local-home>/workspace/his-qc-bff-scope-20261017.sjH4v0/`。
 - 同次前端发布返工：`build`与`build:new`都能编译成功，但前者`publicPath=/`，后者才是当前199同源`/apps/10/`部署所需模式。`10.zip`中有`dist/`根、config提交号正确，仍不能证明浏览器执行了新主脚本。打包前逐项核index的script/style/chunk URL前缀；发布后验证真实主脚本HTTP200、字节哈希及浏览器实际请求，禁止用灰度资源替换/devDebug掩盖线上路径错误。只重发前端包，不借此重启已正确的Java服务；失败的首轮UI报告保留，不能改名为通过。
 - 最终发布回读：前端补发`15.3_20261017_3`成功，线上主脚本字节哈希和浏览器实际加载均匹配；原门户登录、既有测试患者打开和文书页挂载通过，正常Origin下BFF明确返回`HIS_QC_INPATIENT_ACCESS_DENIED`而非原UNAVAILABLE，不因DBA或页面可见就扩大本人读取。既有文书正文E2E仍未取得成功响应，单击/按源码默认双击的尝试均保留失败报告；尚未确认是选择器/交互还是原页面业务读取问题，不把编辑器区域、无弹框画面或运维成功冒充正文读取通过。后续先做源确认的可见叶节点与实际正文接口取证，不直接改生产权限、数据或模型接口来凑验收。
 
@@ -57,7 +57,7 @@
 - 探活分层：health/ready快，不代表首次OpenAPI元数据也快。本次旧版本首次OpenAPI也需12.316秒，10秒发布探针造成误回滚；先只读测旧版本冷耗时，再给元数据探针合理独立期限（本次60秒），不扩大临床接口/模型时限。首轮失败和自动回滚回执保留，不把探针误判记为已修业务缺陷。
 - 运维任务成功后仍验证唯一新Pod Ready与运行Jar SHA256；本次实际Jar为`/opt/app.jar`，不是服务名Jar。候选路径无文件应记录未验，先只读定位，不能拿空哈希当匹配或盲重发。地址通过原管理登录/API做唯一条目+并发快照核对，写入后读回地址与有效标志；`ipDiZhi.vue`的更新枚举是数字`dtoState=1`，错误的`'U'`会出现HTTP/操作成功但实际没有更新，不能用返回消息代替读回。测试执行器只透传白名单环境变量，使用其既有`DFHIS_TEST_SUBJECT`与显式变更开关，不以缺失自定义变量误判业务故障。
 
-证据：`/Users/jianzhu/his-qc-document-20261017-fKZY56/verification.md`、`qc199-http-admin-check.json`、`node-probe-diagnosis.json`、`bff-runtime-verification.json`。该记录不替代原患者实际质控验收，也不表示生产8001已变更。
+证据：`<local-home>/his-qc-document-20261017-fKZY56/verification.md`、`qc199-http-admin-check.json`、`node-probe-diagnosis.json`、`bff-runtime-verification.json`。该记录不替代原患者实际质控验收，也不表示生产8001已变更。
 
 ## 长质控后台任务与逐项未完成（2026-10-18返工）
 

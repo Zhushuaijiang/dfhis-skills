@@ -11,8 +11,6 @@ metadata:
 
 目标固定为`df-agg-service/release_2.15.3_250515`。`15.3`是版本线别名，不是Git ref；不能使用历史`feature-DFHIS-32694`或自动改成SP/RC分支。来源按用户指定的精确分支读取，不自动将RC、dev或master当15.3。
 
-> **执行前置：未定位到不等于仓库不存在（2026-11-17 纠正）**。规划器要求传入的 workspace 下平铺 `df-agg-service` 和来源仓；报“仓库目录不存在”只能证明该 workspace 缺目录，不能推断本机或 GitLab 没有仓库。先用用户提供路径、项目清单和实际 `remote.origin.url` 定位，再只读核验指定 release。此次查 lc/base 等子组未命中，但用户给出的仓库远端实际位于 `df-his-backend/df-agg-service.git` 根命名空间，`ls-remote` 已核实；此前“仓库缺失”的结论撤回。证据不足时只报告未定位范围，必要时请求真实路径，不能猜不存在，也不能将两个独立 agg 仓已交付冒充统一仓已合入。定位后仍须读取统一仓当前源码和稀疏回执：源 SHA 不同不代表遗漏，已有业务移植不能重复覆盖。
-
 用户对来源也只说“15.3”时，按同一版本线映射展开为`release_2.15.3_250515`并核实远端；不是把字面`15.3`当ref。明确指定其他来源分支时保留其选择，标明跨版本依赖风险，不暗中换分支。
 
 这是**单需求稀疏移植**，不是整仓同步。不可将来源tip写成连续同步完成节点，也不可合入这个分支的全部增量。完整约束、保护项及回执规则见[合入合同](references/merge-contract.md)，实际移植前必须读完。
@@ -20,7 +18,6 @@ metadata:
 ## 1. 取得当前代码和候选提交
 
 - 确认来源仓、目标仓、origin URL、工作区状态、当前/跟踪分支和精确远端SHA。只fetch来源指定ref及目标release，不切换或清理来源工作区。
-- 本机已知坐标（2026-11-17 实证，不必再做全盘 find）：`~/workspace/code/dongfang/his/backend/df-agg-service`；远端 `git@gitlab.df-mic.com:df-his-backend/df-agg-service.git`，在 `df-his-backend` 根命名空间下，没有 lc/base/bff/cw 子组。`migration/`（baseline.lock.json、sync-ledger.json、requirement-merges/）在该仓内，直接读它而不是另找清单。
 - 来源映射必须来自**目标最新release**内的`migration/baseline.lock.json.sources`加`migration/sync-ledger.json.supplemental_sources`及其清单。包括申请单，共十仓；不存在/未完成迁入时先报具体缺口，不凭服务简称猜目录。
 - 可运行本技能的只读规划器（路径由已安装技能位置取得，不用个人电脑绝对路径）：
 
@@ -80,7 +77,6 @@ metadata:
 - 默认执行已授权的本地合入/测试。未获提交或推送授权时停在相应交付阶段；明确要求“测试后推送”则在通过后执行，不再重复询问。安装或调用技能不是永久的推送、发包、部署或云效写入授权。
 - 推送前fetch并比对目标远端SHA；被同事更新则在新目标上重新整合、复测受影响和聚合门禁，再正常快进推送。禁止force和用测试前旧结果硬推。按仓库本工作流跳过CI：提交`[skip ci]`、GitLab推送`-o ci.skip`，目标ref明确；推后回读远端commit。分支保护要求MR时按实际团队规则交付，不能绕过。
 - 回复：来源服务/分支/入选SHA、目标release/commit、实际移植/已含/未合项、测试及打包结果、是否已推送、稀疏记录与证据路径、真实未验证项。未推送不能说服务器已同步；未部署不能说上线完成。
-- 交付单元与发布清单：统一仓构建产物是`df-agg-service/build/libs/agg-service.jar`，15.3现场按统一部署发布；旧独立agg仓的包只对应旧独立部署。不能用两个旧agg包冒充统一部署交付，也不能因为统一仓已推送就说现场已修复——实际网关路由与现场包版本仍要只读核验。共享API（`df-his-api`）快照发布是统一包重建的前置项，顺序不能倒。
 
 ## 调用例子
 
