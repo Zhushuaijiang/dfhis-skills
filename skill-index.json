@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02 02:47 UTC",
+  "generatedAt": "2026-12-02 09:32 UTC",
   "totalSkills": 91,
   "skills": [
     {
@@ -352,7 +352,7 @@
         "dfhis-e2e-reuse",
         "yunxiao-requirement-archiver"
       ],
-      "refsIn": 1
+      "refsIn": 2
     },
     {
       "name": "dfhis-hulijiludan-piliang-import",
@@ -625,10 +625,11 @@
     {
       "name": "his-deliver",
       "layer": "L0",
-      "lines": 115,
-      "description": "在 Antigravity CLI（agy）中按多模型流水线交付云效需求（/his-deliver、his-deliver）：当前 Gemini 负责分析与验收合同，后台固定由 GLM-5.4 编码、Kimi 3.1 Pro 独立两轮评审，并校验真实网关回执与隔离沙箱测试证据。支持 doctor 环境自检、status 查询与 resume 断点接续。",
+      "lines": 137,
+      "description": "在 Antigravity CLI（agy）中按多模型流水线交付云效需求（/his-deliver、his-deliver）：当前 Gemini 负责分析与验收合同，后台固定由 GLM-5.4 编码、Kimi 3.1 Pro 独立两轮评审，并校验真实网关回执与隔离沙箱测试证据。支持 doctor 环境自检、start 单规格一键首派、status 查询与 resume 断点接续，也用于流水线耗时复盘、blocked 冷却恢复和实际模型回执合规核验。",
       "refsOut": [
         "dfhis-data-change-sql",
+        "dfhis-guize-rule-import",
         "his-workflow-harness",
         "vision",
         "yunxiao-requirement-archiver"

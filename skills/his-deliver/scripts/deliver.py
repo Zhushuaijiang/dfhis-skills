@@ -14,6 +14,7 @@ import sys
 import time
 from pathlib import Path
 
+import bundle
 import models
 from workspace import (
     checkout,
@@ -117,10 +118,31 @@ def prepare(db, run, path):
     )
 
 
+def with_workspace_models(root, plan):
+    config = root / ".agents" / "his-deliver.json"
+    if config.exists():
+        policy = json.loads(config.read_text())["required_models"]
+        require(plan.get("required_models", policy) == policy, "计划模型与工作区要求冲突")
+        plan = dict(plan, required_models=policy)
+    if "required_models" in plan:
+        policy = plan["required_models"]
+        require(isinstance(policy, dict) and set(policy) == {"engineer", "reviewer"}
+                and all(isinstance(v, str) and v.strip() for v in policy.values()),
+                "required_models 须指定编码与评审模型")
+    return plan
+
+
+def check_model_receipt(receipt, expected):
+    require(receipt.get("model") == expected and receipt.get("receipt_mode") == "magpie-ledger"
+            and receipt.get("responses"), f"缺少指定模型 {expected} 的网关回执")
+
+
 def submit(db, plan, expected, revision):
     s = load(db)
     current(s)
     require(s["revision"] == revision, "工单版本已变化")
+    db_path = db.execute("PRAGMA database_list").fetchone()[2]
+    plan = with_workspace_models(Path(db_path).parent.parent.parent, plan)
     validate(plan)
     if s.get("plan") == plan and s["stage"] not in ("analysis", "revision"):
         return
@@ -145,6 +167,35 @@ def submit(db, plan, expected, revision):
         reason="",
     )
     save(db, s, "submit_plan", plan)
+
+
+def start(db, run, source, plan):
+    """Submit a fresh or identically prepared ticket in one invocation."""
+    plan = with_workspace_models(run.parent.parent, plan)
+    validate(plan)
+    if db.execute("SELECT 1 FROM state").fetchone():
+        s = load(db)
+        current(s)
+        require(Path(s["source"]) == source.resolve(), "已准备其他快照，请核对后 prepare")
+        require(s["stage"] == "analysis" or s.get("plan") == plan,
+                "已有不同计划，请用带版本的 submit")
+        if s.get("plan") == plan:
+            return
+    else:
+        prepare(db, run, source)
+    s = load(db)
+    submit(db, plan, s["version"], s["revision"])
+
+
+def start_from_spec(db, run, spec):
+    """Render all pre-dispatch artifacts from one spec and start delivery."""
+    rendered = bundle.render_bundle(run.parent.name, run.parent, spec, write=True)
+    require(
+        rendered["status"] == "ready_to_build",
+        "合同未达 ready_to_build，请改用 bundle 落盘并先澄清阻断问题",
+    )
+    start(db, run, Path(rendered["files"]["snapshot"]), rendered["plan"])
+    return rendered
 
 
 def failure(s, findings):
@@ -183,6 +234,7 @@ def apply_host_edits(db, run, edits, reason):
     )
     require(isinstance(reason, str) and reason.strip(), "必须说明兜底原因")
     plan, heads = s["plan"], s["heads"]
+    require(not plan.get("required_models"), "本计划固定编码模型，不能使用主模型补丁")
     checkout(run, plan, heads)
     new_heads = edit(run, plan, edits)
     receipt = {
@@ -264,6 +316,7 @@ def _sql_gate_checks(run, plan):
 def advance(run, s, call):
     phase, plan, heads = s["stage"], s["plan"], s["heads"]
     current(s)
+    required = plan.get("required_models", {})
     checkout(run, plan, heads)
     if phase in ("verify", "recheck"):
         checks = list(plan["checks"])
@@ -284,6 +337,27 @@ def advance(run, s, call):
                 ("r1" if s["risk"] else "risk") if phase == "verify" else "ready"
             )
         if s["stage"] == "ready":
+            if required:
+                required_stages = {"implement", "risk", "r1", "r2"}
+                for rec in s["receipts"]:
+                    stage = rec["stage"]
+                    check_model_receipt(rec, required["engineer" if stage == "implement" else "reviewer"])
+                    required_stages.discard(stage)
+                require(not required_stages, "指定模型阶段回执不完整")
+            by_model = {}
+            for rec in s["receipts"]:
+                model_key = rec.get("model") or "unknown"
+                bucket = by_model.setdefault(
+                    model_key,
+                    {"calls": 0, "elapsed_sec": 0.0, "dispatch_elapsed_sec": 0.0, "stages": []},
+                )
+                bucket["calls"] += 1
+                call_sec = float(rec.get("elapsed_sec") or 0.0)
+                disp_sec = float(rec.get("dispatch_elapsed_sec") or call_sec)
+                bucket["elapsed_sec"] = round(bucket["elapsed_sec"] + call_sec, 2)
+                bucket["dispatch_elapsed_sec"] = round(bucket["dispatch_elapsed_sec"] + disp_sec, 2)
+                if rec.get("stage"):
+                    bucket["stages"].append(rec["stage"])
             result_dir = run / "evidence" / digest(heads)
             report = {
                 "issue": s["issue"],
@@ -294,7 +368,10 @@ def advance(run, s, call):
                 "checks": s["evidence"],
                 "reviews": s["reviews"],
                 "model_receipts": s["receipts"],
+                "model_timings": by_model,
             }
+            if required:
+                report["required_models"] = required
             models.on_disk(result_dir / "delivery.json", report)
             s["report"] = str(result_dir / "delivery.json")
             s["report_sha256"] = file_hash(result_dir / "delivery.json")
@@ -334,9 +411,12 @@ def advance(run, s, call):
             instruction,
             material,
             avoid_families=avoid_families,
+            required_model=required.get(role),
         )
     else:
         reply, receipt = call(role, instruction, material)
+    if required:
+        check_model_receipt(receipt, required[role])
     s["receipts"].append(dict(receipt, stage=phase, input_versions=heads))
     if phase == "implement":
         if reply.get("revise"):
@@ -395,7 +475,7 @@ def _notify_ready():
         pass
 
 
-def doctor():
+def doctor(required_models=None):
     sandbox_path = shutil.which("sandbox-exec")
     allow_unsandboxed = os.environ.get(
         "HIS_DELIVER_UNSANDBOXED_VERIFY", ""
@@ -430,7 +510,7 @@ def doctor():
     cooldowns = models.active_cooldowns()
     for role in ("engineer", "reviewer"):
         try:
-            routes = models.available_routes(role)
+            routes = models.eligible_routes(role, (required_models or {}).get(role))
             aliases = [models.route_alias(r) for r in routes]
             checks[f"route_{role}"] = {
                 "ok": True,
@@ -489,12 +569,12 @@ def work(run, call=None):
                     # A failed transition never publishes a partial candidate or result.
                     old = load(db)
                     old.update(stage="blocked", retry=phase, reason=str(exc)[:1200])
-                    save(
-                        db,
-                        old,
-                        "blocked",
-                        {"during": phase, "reason": old["reason"]},
-                    )
+                    info = {"during": phase, "reason": old["reason"]}
+                    if isinstance(exc, models.RouteBlocked):
+                        old["recovery"] = info["recovery"] = exc.recovery
+                    else:
+                        old.pop("recovery", None)
+                    save(db, old, "blocked", info)
                     break
     except BlockingIOError:
         _notify_ready()
@@ -563,6 +643,10 @@ def status(db):
         "report",
     )
     result = {k: s[k] for k in keys if k in s}
+    if s["stage"] == "blocked" and "recovery" in s:
+        result["recovery"] = s["recovery"]
+    if s.get("plan", {}).get("required_models"):
+        result["required_models"] = s["plan"]["required_models"]
     db_file = db.execute("PRAGMA database_list").fetchone()[2]
     directory = Path(db_file).parent if db_file else None
     result["running"] = (
@@ -631,7 +715,9 @@ def main():
             "routes",
             "init-routes",
             "clear-cooldown",
+            "bundle",
             "prepare",
+            "start",
             "submit",
             "status",
             "resume",
@@ -641,6 +727,7 @@ def main():
         ),
     )
     p.add_argument("issue", nargs="?")
+    p.add_argument("--spec", type=Path)
     p.add_argument("--source", type=Path)
     p.add_argument("--plan", type=Path)
     p.add_argument("--edits", type=Path)
@@ -652,13 +739,13 @@ def main():
     p.add_argument("--timeout", type=int, default=1800)
     args = p.parse_args()
     if args.op == "doctor":
-        report = doctor()
+        report = doctor(with_workspace_models(args.root, {}).get("required_models"))
         print(json.dumps(report, ensure_ascii=False, indent=2))
         if not report["ok"]:
             sys.exit(1)
         return
     if args.op == "routes":
-        print(json.dumps(models.describe_routes(), ensure_ascii=False, indent=2))
+        print(json.dumps(models.describe_routes(with_workspace_models(args.root, {}).get("required_models")), ensure_ascii=False, indent=2))
         return
     if args.op == "init-routes":
         cfg = models.suggested_routes_config()
@@ -688,9 +775,24 @@ def main():
         return
     require(bool(args.issue) and ISSUE_RE.fullmatch(args.issue), "无效工单号")
     root = args.root.resolve()
-    run = root / args.issue / "his-deliver"
+    issue_dir = root / args.issue
+    require(issue_dir.resolve() == issue_dir, "任务目录含符号链接")
+    if args.op == "bundle":
+        require(args.spec, "bundle 需传 --spec")
+        rendered = bundle.render_bundle(
+            args.issue, issue_dir, json.loads(args.spec.read_text()), write=True
+        )
+        print(
+            json.dumps(
+                {k: v for k, v in rendered.items() if k not in ("plan", "snapshot_md")},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return
+    run = issue_dir / "his-deliver"
     require(run.resolve() == run, "任务目录含符号链接")
-    if args.op == "prepare":
+    if args.op in ("prepare", "start"):
         run.mkdir(parents=True, exist_ok=True)
     require(run.is_dir(), "未准备工单")
     if args.op == "worker":
@@ -708,6 +810,19 @@ def main():
                 with lock(run, False):
                     if args.op == "prepare":
                         prepare(db, run, args.source or run.parent / "requirement.md")
+                    elif args.op == "start":
+                        if args.spec:
+                            require(
+                                not args.source and not args.plan,
+                                "start 使用 --spec 时无需再传 --source/--plan",
+                            )
+                            start_from_spec(db, run, json.loads(args.spec.read_text()))
+                        else:
+                            require(
+                                args.source and args.plan,
+                                "start 需传 --spec，或同时传脱敏 --source 与 --plan",
+                            )
+                            start(db, run, args.source, json.loads(args.plan.read_text()))
                     elif args.op == "submit":
                         require(
                             args.plan
@@ -744,25 +859,47 @@ def main():
                 busy = True
                 if args.op == "apply-edits":
                     raise ValueError("后台 worker 运行中，无法应用兜底补丁")
-                if args.op == "prepare":
-                    s = load(db)
-                    path = (args.source or run.parent / "requirement.md").resolve()
+                if args.op == "start" and args.spec:
                     require(
-                        str(path) == s["source"]
-                        and digest(path.read_text()) == s["revision"],
-                        "运行中，输入已变化",
+                        not args.source and not args.plan,
+                        "start 使用 --spec 时无需再传 --source/--plan",
                     )
-                if args.op == "submit":
+                    preview = bundle.render_bundle(
+                        args.issue,
+                        issue_dir,
+                        json.loads(args.spec.read_text()),
+                        write=False,
+                    )
                     s = load(db)
                     require(
-                        args.plan
-                        and s.get("plan") == json.loads(args.plan.read_text())
-                        and s["revision"] == args.revision,
-                        "运行中，无法提交不同分析",
+                        str((issue_dir / "snapshot.md").resolve()) == s["source"]
+                        and digest(preview["snapshot_md"]) == s["revision"]
+                        and s.get("plan")
+                        == with_workspace_models(root, preview["plan"]),
+                        "运行中，输入或计划已变化",
                     )
+                else:
+                    if args.op in ("prepare", "start"):
+                        require(args.op != "start" or args.source, "start 需传脱敏 --source")
+                        s = load(db)
+                        path = (args.source or run.parent / "requirement.md").resolve()
+                        require(
+                            str(path) == s["source"]
+                            and digest(path.read_text()) == s["revision"],
+                            "运行中，输入已变化",
+                        )
+                    if args.op in ("submit", "start"):
+                        s = load(db)
+                        require(
+                            args.plan
+                            and s.get("plan")
+                            == with_workspace_models(root, json.loads(args.plan.read_text()))
+                            and (args.op == "start" or s["revision"] == args.revision),
+                            "运行中，无法提交不同分析",
+                        )
             if (
                 not busy
-                and args.op in ("submit", "resume", "apply-edits")
+                and args.op in ("start", "submit", "resume", "apply-edits")
                 and load(db)["stage"] in ACTIVE
             ):
                 launch(run)

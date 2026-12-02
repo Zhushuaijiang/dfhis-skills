@@ -828,6 +828,226 @@ class DeliveryTest(unittest.TestCase):
             self.assertEqual(rec["provider"], "135-glm")
             self.assertEqual(rec["alias"], "magpie/135-glm/glm-5.4")
 
+    def test_blocked_budget_resume_skips_cooling_routes(self):
+        routes = [models.ROUTES["engineer"], models.ROUTES["reviewer"],
+                  ("third", "qwen4-max", None)]
+        aliases = [models.route_alias(r) for r in routes]
+        until = models.time.time() + 1200
+        error = models._RouteFailoverError("thinking timeout", until, True, True)
+        with (patch.object(Path, "home", return_value=self.root),
+              patch.object(models, "available_routes", return_value=routes),
+              patch.object(models, "check_gateway"),
+              patch.object(models, "_invoke_once", side_effect=error) as send):
+            with self.assertRaises(models.RouteBlocked) as blocked:
+                models.invoke("engineer", "task", {})
+            self.assertEqual(send.call_count, 2)
+            recovery = blocked.exception.recovery
+            self.assertEqual(recovery["action"], "resume")
+            self.assertEqual(recovery["remaining"], aliases[2:])
+            self.assertEqual(set(recovery["cooldowns"]), set(aliases[:2]))
+            send.side_effect = None
+            send.return_value = ({}, {})
+            models.invoke("engineer", "task", {})
+            self.assertEqual(send.call_args.args[1], routes[2])
+            # Strict job has no eligible third route. No model call before expiry.
+            with self.assertRaises(models.RouteBlocked) as waiting:
+                models.invoke("engineer", "task", {}, required_model="glm-5.4")
+            self.assertEqual(waiting.exception.recovery["action"], "wait_until")
+            self.assertAlmostEqual(waiting.exception.recovery["retry_at"], until, places=0)
+            self.assertEqual(send.call_count, 3)
+            with patch.object(models.time, "time", return_value=until + 1):
+                models.invoke("engineer", "task", {}, required_model="glm-5.4")
+            self.assertEqual(send.call_args.args[1], routes[0])
+
+    def test_fixed_model_can_switch_account_after_timeout(self):
+        primary = models.ROUTES["engineer"]
+        alternate = ("backup", primary[1], primary[2])
+        routes = [primary, models.ROUTES["reviewer"], alternate]
+        timeout = models._RouteFailoverError("thinking", models.time.time() + 1200, True, True)
+        with (patch.object(Path, "home", return_value=self.root),
+              patch.object(models, "available_routes", return_value=routes),
+              patch.object(models, "check_gateway"),
+              patch.object(models, "_invoke_once", side_effect=[timeout, ({}, {})]) as send):
+            _, receipt = models.invoke("engineer", "task", {}, required_model=primary[1])
+            self.assertEqual([c.args[1] for c in send.call_args_list], [primary, alternate])
+            self.assertEqual(receipt["attempted"][0]["alias"], models.route_alias(primary))
+            self.assertEqual(set(models.active_cooldowns()), {models.route_alias(primary)})
+
+    def test_blocked_recovery_survives_worker_subprocess(self):
+        self.submit()
+        job = self.run / "dispatch" / str(d.load(self.db)["version"])
+        job.mkdir(parents=True)
+        info = {"action": "resume", "remaining": ["test"], "attempted": [], "cooldowns": {}}
+        models.on_disk(job / "result.json", {"error": "budget", "recovery": info})
+        d.work(self.run)
+        self.assertEqual(d.status(self.db)["recovery"], info)
+        self.assertEqual(d.status(self.db)["stage"], "blocked")
+
+    def test_workspace_policy_and_combined_start(self):
+        required = {"engineer": "glm-5.4", "reviewer": "k3.1-pro"}
+        cfg = self.root / ".agents/his-deliver.json"
+        cfg.parent.mkdir()
+        cfg.write_text(json.dumps({"required_models": required}))
+        with self.db:
+            self.db.execute("DELETE FROM state")
+        d.start(self.db, self.run, self.source, self.plan)
+        state = d.load(self.db)
+        self.assertEqual(state["plan"]["required_models"], required)
+        d.start(self.db, self.run, self.source, self.plan)
+        self.assertEqual(d.load(self.db), state)
+        with self.assertRaisesRegex(ValueError, "不同计划"):
+            d.start(self.db, self.run, self.source, dict(self.plan, changed=True))
+        with self.assertRaisesRegex(ValueError, "要求冲突"):
+            d.start(self.db, self.run, self.source, dict(self.plan, required_models={}))
+        with self.assertRaisesRegex(ValueError, "固定编码模型"):
+            d.apply_host_edits(self.db, self.run, [], "fallback")
+        with self.assertRaisesRegex(ValueError, "网关回执"):
+            d.advance(self.run, state, self.worker)
+        def reviewed(role, instruction, material):
+            reply, _ = self.worker(role, instruction, material)
+            return reply, {"model": required[role], "receipt_mode": "magpie-ledger",
+                           "responses": ["fixture"], "elapsed_sec": 1.25}
+        d.work(self.run, reviewed)
+        st = d.status(self.db)
+        self.assertEqual(st["stage"], "ready")
+        report_data = json.loads(Path(st["report"]).read_text())
+        self.assertEqual(report_data["required_models"], required)
+        self.assertEqual(report_data["model_timings"]["glm-5.4"]["calls"], 1)
+        self.assertEqual(report_data["model_timings"]["k3.1-pro"]["calls"], 3)
+        self.assertAlmostEqual(report_data["model_timings"]["k3.1-pro"]["elapsed_sec"], 3.75, places=2)
+
+    def test_bundle_and_single_spec_start_passes_prompt_lint(self):
+        import subprocess
+        import sys
+
+        issue_dir = self.run.parent
+        (issue_dir / "requirement.md").write_text(
+            "Title: 检查项目保存按钮锁死\nType: 缺陷\nProject: 云HIS项目\nCustom fields: 系统: 主数据管理\n",
+            encoding="utf-8",
+        )
+        spec = {
+            "intent": "恢复校验失败后的立即继续编辑与保存能力，并保留在途请求防连点",
+            "summary": ["空行点击保存后弹出警告但双按钮持续 loading 置灰"],
+            "root_cause": ["saveValid 同步拦截分支提前 return 未复位 saveLoading"],
+            "red_test": {
+                "command": "python3 -m unittest tests.test_fee",
+                "observed": "saveLoading=true",
+                "expected": "saveLoading=false",
+            },
+            "excluded": ["后端接口未被调用"],
+            "six_views": {
+                "role": "无差：仅前端抽屉状态复位",
+                "flow": {
+                    "current": "校验失败未复位",
+                    "target": "拦截分支立即复位",
+                    "diff": "异常提前返回缺复位",
+                    "grade": "已证实",
+                },
+            },
+            "repos": {
+                "app": {
+                    "path": str(self.root / "input"),
+                    "base": "HEAD",
+                    "files": ["src/fee.py", "tests/test_fee.py"],
+                    "write": ["src/fee.py"],
+                }
+            },
+            "acceptance": self.plan["acceptance"],
+            "checks": self.plan["checks"],
+        }
+        with self.db:
+            self.db.execute("DELETE FROM state")
+        rendered = d.start_from_spec(self.db, self.run, spec)
+        self.assertEqual(rendered["bases"]["app"], self.base)
+        state = d.load(self.db)
+        self.assertEqual(state["stage"], "implement")
+        # Idempotent repeat with identical spec
+        d.start_from_spec(self.db, self.run, spec)
+        self.assertEqual(d.load(self.db), state)
+
+        prompt_path = Path(rendered["files"]["prompt"])
+        prd_path = Path(rendered["files"]["prd"])
+        self.assertIn("Orca Yunxiao requirement workflow gate", prd_path.read_text())
+        linter = (
+            Path(__file__).resolve().parents[2]
+            / "his-evidence-prompt-guide/scripts/lint_his_text.py"
+        )
+        if linter.is_file():
+            proc = subprocess.run(
+                [sys.executable, str(linter), "--kind", "prompt", str(prompt_path)],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+        # Secret token must be rejected
+        bad_spec = dict(spec, summary=["token sk-abcdefghijklmnopqrstuvwx1234"])
+        with self.assertRaisesRegex(ValueError, "密钥|令牌"):
+            d.bundle.render_bundle("DFHIS-1", issue_dir, bad_spec, write=False)
+
+        # needs_clarification can render bundle but cannot start coding
+        clarify_spec = dict(
+            spec,
+            status="needs_clarification",
+            blocking_questions=["是否允许数量填 0？"],
+        )
+        preview = d.bundle.render_bundle("DFHIS-1", issue_dir, clarify_spec, write=False)
+        self.assertEqual(preview["status"], "needs_clarification")
+        with self.assertRaisesRegex(ValueError, "ready_to_build"):
+            d.start_from_spec(self.db, self.run, clarify_spec)
+
+    def test_single_route_fixed_model_does_not_early_cut_thinking(self):
+        single = [models.ROUTES["reviewer"]]
+        captured_ctx = {}
+
+        def fake_once(role, route, brief_text, ledger, timeout_sec):
+            captured_ctx.update(models._INVOKE_CTX.get() or {})
+            return {"verdict": "pass"}, {
+                "model": route[1],
+                "receipt_mode": "magpie-ledger",
+                "responses": ["r1"],
+            }
+
+        with (
+            patch.object(Path, "home", return_value=self.root),
+            patch.object(models, "available_routes", return_value=single),
+            patch.object(models, "check_gateway"),
+            patch.object(models, "_invoke_once", side_effect=fake_once),
+        ):
+            _, rec = models.invoke(
+                "reviewer", "review", {}, required_model="k3.1-pro"
+            )
+        self.assertFalse(captured_ctx["has_fallback_route"])
+        self.assertIn("elapsed_sec", rec)
+        self.assertIn("dispatch_elapsed_sec", rec)
+
+        # Two accounts for same required_model -> first attempt has fallback_route=True, second False
+        two = [models.ROUTES["engineer"], ("alt", "glm-5.4", "https://open.bigmodel.cn/api/coding/paas/v4")]
+        flags = []
+
+        def fake_two(role, route, brief_text, ledger, timeout_sec):
+            ctx = models._INVOKE_CTX.get() or {}
+            flags.append(ctx.get("has_fallback_route"))
+            if len(flags) == 1:
+                raise models._RouteFailoverError("thinking", models.time.time() + 600, True, True)
+            return {"edits": []}, {
+                "model": route[1],
+                "receipt_mode": "magpie-ledger",
+                "responses": ["r2"],
+            }
+
+        with (
+            patch.object(Path, "home", return_value=self.root),
+            patch.object(models, "available_routes", return_value=two),
+            patch.object(models, "check_gateway"),
+            patch.object(models, "_invoke_once", side_effect=fake_two),
+        ):
+            _, rec2 = models.invoke(
+                "engineer", "edit", {}, required_model="glm-5.4"
+            )
+        self.assertEqual(flags, [True, False])
+        self.assertIn("elapsed_sec", rec2["attempted"][0])
+
     def test_cross_family_review_avoidance_and_cooldown_memory(self):
         kimi_cfg = self.root / ".kimi-code/config.toml"
         kimi_cfg.parent.mkdir(parents=True)

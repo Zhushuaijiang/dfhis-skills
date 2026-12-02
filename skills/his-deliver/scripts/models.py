@@ -75,6 +75,14 @@ MODEL_TIERS = {
 }
 
 
+class RouteBlocked(ValueError):
+    """Carry the dispatch decision through the worker subprocess and status API."""
+
+    def __init__(self, message, recovery):
+        super().__init__(message)
+        self.recovery = recovery
+
+
 class _RouteFailoverError(ValueError):
     """Recoverable provider quota/rate-limit/transient failure eligible for route failover."""
 
@@ -211,6 +219,8 @@ def record_cooldown(alias, until, reason):
     try:
         with _cooldown_lock():
             data = _load_cooldowns()
+            if data.get(alias, {}).get("until", 0) >= until:
+                return
             data[alias] = {
                 "until": round(float(until), 1),
                 "until_iso": datetime.datetime.fromtimestamp(until).strftime(
@@ -535,7 +545,16 @@ def available_routes(role, avoid_families=None, respect_cooldowns=True):
     return [route for _, route in sorted(enumerate(ordered), key=rank)]
 
 
-def describe_routes():
+def eligible_routes(role, required_model=None, avoid_families=None):
+    routes = available_routes(role, avoid_families=avoid_families)
+    if required_model:
+        routes = [r for r in routes if r[0] != "__direct__" and r[1] == required_model]
+        if not routes:
+            raise ValueError(f"{role} 缺少指定模型 {required_model} 的 Magpie 路由")
+    return routes
+
+
+def describe_routes(required_models=None):
     """Return structured discovery info for `deliver.py routes` and `doctor`."""
     cooldowns = active_cooldowns()
     info = {
@@ -548,7 +567,7 @@ def describe_routes():
     for role in ("engineer", "reviewer"):
         try:
             overrides, src = _load_user_route_overrides(role)
-            routes = available_routes(role)
+            routes = eligible_routes(role, (required_models or {}).get(role))
             entries = []
             for r in routes:
                 alias = route_alias(r)
@@ -1095,13 +1114,16 @@ def _invoke_magpie_sse(role, route, brief_text, ledger, timeout_sec, target, ctx
                     timed_out=True,
                 )
 
+            has_fallback = bool(
+                (ctx or {}).get("has_fallback_route", has_cross_fallback)
+            )
             if (
                 text_chars == 0
-                and has_cross_fallback
+                and has_fallback
                 and (elapsed >= thinking_timeout or reasoning_chars >= max_thinking_chars)
             ):
                 raise _RouteFailoverError(
-                    f"{role} ({alias}) 思考阶段超预算未进入正文（{int(elapsed)}s, reasoning={reasoning_chars} chars），切换异构模型",
+                    f"{role} ({alias}) 思考阶段超预算未进入正文（{int(elapsed)}s, reasoning={reasoning_chars} chars）",
                     cooldown_until=(now + timeout_cd) if timeout_cd > 0 else 0.0,
                     timed_out=True,
                     cooldown_family=True,
@@ -1233,8 +1255,10 @@ def _invoke_once(role, route, brief_text, ledger, timeout_sec):
     return _invoke_cli_once(role, route, brief_text, ledger, timeout_sec)
 
 
-def invoke(role, instruction, material, avoid_families=None, live_path=None):
-    routes = available_routes(role, avoid_families=avoid_families)
+def invoke(role, instruction, material, avoid_families=None, live_path=None, required_model=None):
+    configured = eligible_routes(role, required_model, avoid_families)
+    cooldowns = _load_cooldowns()
+    routes = [r for r in configured if route_alias(r) not in cooldowns]
     if any(r[0] != "__direct__" for r in routes):
         try:
             check_gateway()
@@ -1259,6 +1283,7 @@ def invoke(role, instruction, material, avoid_families=None, live_path=None):
     timed_out_families = set()
     timeout_retries = 0
     max_timeout_retries = 1
+    dispatch_started = time.monotonic()
     try:
         queue_routes = list(routes)
         idx = 0
@@ -1267,11 +1292,18 @@ def invoke(role, instruction, material, avoid_families=None, live_path=None):
             idx += 1
             alias = route_alias(route)
             fam = model_family(route[1])
-            if fam in timed_out_families:
+            active_cd = _load_cooldowns()
+            if fam in timed_out_families or alias in active_cd:
                 continue
             has_cross_fallback = any(
-                model_family(r[1]) != fam and model_family(r[1]) not in timed_out_families
+                model_family(r[1]) != fam
+                and model_family(r[1]) not in timed_out_families
+                and route_alias(r) not in active_cd
                 for r in queue_routes[idx:]
+            )
+            has_fallback = has_cross_fallback or bool(
+                required_model
+                and any(route_alias(r) not in active_cd for r in queue_routes[idx:])
             )
             ctx = {
                 "role": role,
@@ -1280,16 +1312,20 @@ def invoke(role, instruction, material, avoid_families=None, live_path=None):
                 "system_prompt": sys_prompt,
                 "user_prompt": safe_user_prompt,
                 "has_cross_family_fallback": has_cross_fallback,
+                "has_fallback_route": has_fallback,
+                "required_model": required_model,
             }
             _publish_live(ctx, alias, time.time())
             tok = _INVOKE_CTX.set(ctx)
+            call_started = time.monotonic()
             try:
                 reply, receipt = _invoke_once(role, route, brief_text, ledger, timeout_sec)
             except _RouteFailoverError as exc:
                 now = time.time()
+                call_elapsed = round(time.monotonic() - call_started, 2)
                 if exc.cooldown_until > now:
                     record_cooldown(alias, exc.cooldown_until, str(exc))
-                    if getattr(exc, "cooldown_family", False):
+                    if exc.cooldown_family and not required_model:
                         for sib in queue_routes:
                             sib_alias = route_alias(sib)
                             if sib_alias != alias and model_family(sib[1]) == fam:
@@ -1298,16 +1334,21 @@ def invoke(role, instruction, material, avoid_families=None, live_path=None):
                                     exc.cooldown_until,
                                     f"同家族连带冷却 ({alias}): {str(exc)[:180]}",
                                 )
-                attempted.append({"alias": alias, "reason": str(exc)[:300]})
+                attempted.append(
+                    {"alias": alias, "reason": str(exc)[:300], "elapsed_sec": call_elapsed}
+                )
                 if exc.timed_out:
-                    timed_out_families.add(fam)
+                    if not required_model:
+                        timed_out_families.add(fam)
                     timeout_retries += 1
                     if timeout_retries > max_timeout_retries:
                         break
                 continue
             finally:
                 _INVOKE_CTX.reset(tok)
-            clear_cooldown(alias)
+            receipt = dict(receipt)
+            receipt.setdefault("elapsed_sec", round(time.monotonic() - call_started, 2))
+            receipt["dispatch_elapsed_sec"] = round(time.monotonic() - dispatch_started, 2)
             receipt["fallback"] = bool(attempted) or alias != route_alias(ROUTES[role])
             if attempted:
                 receipt["attempted"] = attempted
@@ -1315,9 +1356,25 @@ def invoke(role, instruction, material, avoid_families=None, live_path=None):
                 receipt["same_family_review"] = True
             return reply, receipt
         summary = "；".join(f"{a['alias']} -> {a['reason']}" for a in attempted)
-        raise ValueError(
-            f"{role} 全部候选路由不可用（已依次尝试 {len(attempted)} 条）：{summary}。"
-            "可检查 `deliver.py routes`、等待最早重置时间后 resume，或使用 apply-edits 由当前主模型在沙箱校验下兜底"
+        cooldowns = _load_cooldowns()
+        cooling = {route_alias(r): cooldowns[route_alias(r)]["until"]
+                   for r in configured if route_alias(r) in cooldowns}
+        remaining = [route_alias(r) for r in queue_routes[idx:]
+                     if model_family(r[1]) not in timed_out_families and route_alias(r) not in cooling]
+        if remaining:
+            reason = f"{role} 本轮超时重试预算已用完，仍有 {len(remaining)} 条未试路由，保留冷却并 resume"
+            action = "resume"
+        elif len(cooling) == len(configured):
+            reason = f"{role} 当前候选路由全部冷却，等待最早到期后 resume"
+            action = "wait_until"
+        else:
+            reason = f"{role} 全部候选路由不可用，请检查 routes 与失败原因"
+            action = "inspect_routes"
+        raise RouteBlocked(
+            f"{reason}（已依次尝试 {len(attempted)} 条）：{summary}",
+            {"role": role, "required_model": required_model, "action": action,
+             "attempted": attempted, "remaining": remaining, "cooldowns": cooling,
+             "retry_at": min(cooling.values()) if cooling else None},
         )
     finally:
         if live_path is not None:
@@ -1336,15 +1393,15 @@ def on_disk(path, obj):
     os.replace(f.name, path)
 
 
-def dispatch(job, role, instruction, material, avoid_families=None):
+def dispatch(job, role, instruction, material, avoid_families=None, required_model=None):
     """An orphaned model helper keeps its lock and publishes the same receipt."""
     import sys
 
     job.mkdir(parents=True, exist_ok=True)
     if not (job / "input.json").exists():
         payload = [role, instruction, material]
-        if avoid_families:
-            payload.append({"avoid_families": list(avoid_families)})
+        if avoid_families or required_model:
+            payload.append({"avoid_families": list(avoid_families or []), "required_model": required_model})
         on_disk(job / "input.json", payload)
     subprocess.run(
         [sys.executable, str(Path(__file__).resolve()), str(job)],
@@ -1354,6 +1411,8 @@ def dispatch(job, role, instruction, material, avoid_families=None):
     )
     result = json.loads((job / "result.json").read_text())
     if "error" in result:
+        if "recovery" in result:
+            raise RouteBlocked(result["error"], result["recovery"])
         raise ValueError(result["error"])
     return result["answer"]
 
@@ -1380,6 +1439,7 @@ def run_job(job):
                         args[1],
                         args[2],
                         avoid_families=opts.get("avoid_families"),
+                        required_model=opts.get("required_model"),
                         live_path=job / "live.json",
                     )
                 }
@@ -1389,6 +1449,8 @@ def run_job(job):
                         args[0], args[1], args[2], live_path=job / "live.json"
                     )
                 }
+        except RouteBlocked as exc:
+            result = {"error": str(exc)[:1200], "recovery": exc.recovery}
         except Exception as exc:
             result = {"error": str(exc)[:1200]}
         on_disk(target, result)
