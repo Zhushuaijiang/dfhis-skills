@@ -7,7 +7,7 @@ description: Build, install, and verify Orca desktop packages from the Orca repo
 
 ## Rules
 
-- Work from the primary Orca worktree on the current host: Windows `D:/MacRestore/workspace/github/orca`, macOS `/Users/jianzhu/workspace/code/git/orca`. Confirm it from the session cwd instead of assuming the other host's path.
+- Work from the primary Orca worktree on the current host (for example Windows `<workspace>/github/orca` or macOS `~/workspace/code/git/orca`). Confirm it from the session cwd instead of assuming the other host's path.
 - Use the primary worktree only. Do not use absolute paths from subagent output that point to another clone.
 - Treat "can open" as a verified runtime fact, not a packaging assumption. A package is not done until the installed app has launched and the expected process/window/daemon evidence is captured on its target OS.
 - Do not run `pnpm run build:mac` for local install verification if a zip is not needed; it can spend a long time compressing zip artifacts. Build the `.app` directory instead.

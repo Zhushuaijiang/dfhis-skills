@@ -287,13 +287,32 @@ def edit(run, plan, edits):
     return versions
 
 
-def differences(run, plan, versions):
-    return {
-        name: git(
-            run / "code" / name, "diff", "--no-ext-diff", spec["base"], versions[name]
+def differences(run, plan, versions, compact_new_files=False):
+    out = {}
+    for name, spec in plan["repos"].items():
+        repo = run / "code" / name
+        base = spec["base"]
+        sha = versions[name]
+        if not compact_new_files or base == sha:
+            out[name] = git(repo, "diff", "--no-ext-diff", base, sha)
+            continue
+        ranges = spec.get("ranges") or {}
+        full_files = set(spec.get("files") or ()) - set(ranges)
+        added_lines = git(
+            repo, "diff", "--name-only", "--diff-filter=A", base, sha
+        ).splitlines()
+        omitted = [rel for rel in added_lines if rel in full_files]
+        if not omitted:
+            out[name] = git(repo, "diff", "--no-ext-diff", base, sha)
+            continue
+        excludes = [f":(exclude){rel}" for rel in omitted]
+        rest = git(repo, "diff", "--no-ext-diff", base, sha, "--", ".", *excludes)
+        notes = "".join(
+            f"# new file {rel}: full content already provided in files[\"{name}/{rel}\"]\n"
+            for rel in omitted
         )
-        for name, spec in plan["repos"].items()
-    }
+        out[name] = notes + rest
+    return out
 
 
 def verify(run, plan, versions, checks):

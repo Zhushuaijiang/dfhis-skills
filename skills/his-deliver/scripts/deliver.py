@@ -312,7 +312,9 @@ def advance(run, s, call):
             risk=s["risk"],
             reviews=s["reviews"],
             evidence=s["evidence"],
-            diff=differences(run, plan, heads),
+            diff=differences(
+                run, plan, heads, compact_new_files=(phase == "implement")
+            ),
         )
         if phase == "implement":
             material["feedback"] = s["feedback"]
@@ -572,9 +574,13 @@ def status(db):
             try:
                 live = json.loads(live_file.read_text())
                 if isinstance(live, dict):
+                    now_ts = time.time()
                     started = live.get("started_at")
                     if isinstance(started, (int, float)):
-                        live["elapsed_sec"] = max(0, int(time.time() - started))
+                        live["elapsed_sec"] = max(0, int(now_ts - started))
+                    last_chunk = live.get("last_chunk_at")
+                    if isinstance(last_chunk, (int, float)):
+                        live["idle_sec"] = max(0, int(now_ts - last_chunk))
                     result["active_dispatch"] = live
             except (OSError, json.JSONDecodeError, UnicodeDecodeError):
                 pass

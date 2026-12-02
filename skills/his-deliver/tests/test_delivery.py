@@ -1214,3 +1214,213 @@ class DeliveryTest(unittest.TestCase):
         self.assertTrue(
             any(row["check"] == d.SQL_GATE_CHECK_ID and row["exit"] == 0 for row in final["evidence"])
         )
+
+    def test_magpie_sse_runaway_thinking_cooldown_and_diff_compaction(self):
+        import http.server
+        import os
+        import threading
+
+        ledger = self.root / ".config/magpie/usage.jsonl"
+        ledger.parent.mkdir(parents=True, exist_ok=True)
+        seen_requests = []
+
+        class MockMagpieHandler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, fmt, *args):
+                pass
+
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                seen_requests.append((self.path, body))
+                model_req = body["model"]
+                if model_req.endswith("/glm-5.4"):
+                    # Simulate runaway reasoning (>20,000 chars) without emitting text content
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream")
+                    self.end_headers()
+                    chunk = json.dumps(
+                        {
+                            "id": "resp-runaway-1",
+                            "choices": [
+                                {"delta": {"reasoning_content": "R" * 22000}}
+                            ],
+                        }
+                    )
+                    try:
+                        self.wfile.write(f"data: {chunk}\n\n".encode("utf-8"))
+                        self.wfile.flush()
+                    except OSError:
+                        pass
+                    return
+
+                if model_req == "rate-limited/qwen4-max":
+                    self.send_response(429)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(
+                        b'{"error":{"message":"APIProviderQuotaExhaustedError: bearer secret123 quota"}}'
+                    )
+                    return
+
+                # Healthy cross-family model streams brief reasoning + valid JSON content
+                resp_id = f"resp-kimi-{len(seen_requests)}"
+                with ledger.open("a", encoding="utf-8") as lf:
+                    lf.write(
+                        json.dumps(
+                            {
+                                "response_id": resp_id,
+                                "status": 200,
+                                "provider": "team-kimi",
+                                "host": "api.kimi.com",
+                                "served": "k3.1-pro",
+                                "req": "team-kimi/k3.1-pro",
+                            }
+                        )
+                        + "\n"
+                    )
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                frames = [
+                    {
+                        "id": resp_id,
+                        "choices": [{"delta": {"reasoning_content": "brief check"}}],
+                    },
+                    {
+                        "id": resp_id,
+                        "choices": [
+                            {
+                                "delta": {"content": '{"edits":[]}'},
+                                "finish_reason": "stop",
+                            }
+                        ],
+                    },
+                ]
+                for fr in frames:
+                    self.wfile.write(f"data: {json.dumps(fr)}\n\n".encode("utf-8"))
+                self.wfile.write(b"data: [DONE]\n\n")
+                self.wfile.flush()
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), MockMagpieHandler)
+        port = srv.server_address[1]
+        thr = threading.Thread(target=srv.serve_forever, daemon=True)
+        thr.start()
+        self.addCleanup(srv.shutdown)
+        self.addCleanup(srv.server_close)
+
+        kimi_cfg = self.root / ".kimi-code/config.toml"
+        kimi_cfg.parent.mkdir(parents=True, exist_ok=True)
+        kimi_cfg.write_text(
+            f'[providers.magpie]\nbase_url = "http://127.0.0.1:{port}/v1"\napi_key = "local-test-key"\n'
+            '[models."magpie/corp-glm/glm-5.4"]\nprovider = "magpie"\nmodel = "corp-glm/glm-5.4"\n'
+            '[models."magpie/sub-glm/glm-5.4"]\nprovider = "magpie"\nmodel = "sub-glm/glm-5.4"\n'
+            '[models."magpie/rate-limited/qwen4-max"]\nprovider = "magpie"\nmodel = "rate-limited/qwen4-max"\n'
+            '[models."magpie/team-kimi/k3.1-pro"]\nprovider = "magpie"\nmodel = "team-kimi/k3.1-pro"\n'
+        )
+        magpie_cfg = self.root / ".config/magpie/providers.json"
+        magpie_cfg.write_text(
+            json.dumps(
+                {
+                    "providers": [
+                        {
+                            "id": "corp-glm",
+                            "chat": "https://open.bigmodel.cn/api/coding/paas/v4",
+                            "models": ["glm-5.4"],
+                        },
+                        {
+                            "id": "sub-glm",
+                            "chat": "https://open.bigmodel.cn/api/coding/paas/v4",
+                            "models": ["glm-5.4"],
+                        },
+                        {
+                            "id": "team-kimi",
+                            "chat": "https://api.kimi.com/coding/v1",
+                            "models": ["k3.1-pro"],
+                        },
+                        {
+                            "id": "rate-limited",
+                            "chat": "https://proxy.example.com/v1",
+                            "models": ["qwen4-max"],
+                        },
+                    ]
+                }
+            )
+        )
+
+        live_file = self.root / "live.json"
+        with (
+            patch.object(Path, "home", return_value=self.root),
+            patch.dict(
+                os.environ,
+                {
+                    "HIS_DELIVER_MAX_THINKING_CHARS": "20000",
+                    "HIS_DELIVER_TIMEOUT_COOLDOWN": "1200",
+                },
+            ),
+        ):
+            # Round 1: corp-glm hits runaway thinking -> aborts early, cools down BOTH glm routes,
+            # skips alt-glm, and succeeds on team-kimi via direct Magpie SSE!
+            reply1, rec1 = models.invoke(
+                "engineer", "Implement task", {"k": "v"}, live_path=live_file
+            )
+            self.assertEqual(reply1, {"edits": []})
+            self.assertEqual(rec1["provider"], "team-kimi")
+            self.assertEqual(rec1["transport"], "magpie-sse")
+            self.assertEqual(rec1["receipt_mode"], "magpie-ledger")
+            self.assertTrue(rec1["fallback"])
+            self.assertEqual(
+                [req_body["model"] for _, req_body in seen_requests],
+                ["corp-glm/glm-5.4", "team-kimi/k3.1-pro"],
+            )
+            # Clean system/user split verified
+            sent_msgs = seen_requests[0][1]["messages"]
+            self.assertEqual([m["role"] for m in sent_msgs], ["system", "user"])
+            self.assertNotIn("INPUT JSON", sent_msgs[0]["content"])
+            self.assertIn("INPUT JSON", sent_msgs[1]["content"])
+
+            # Both corp-glm and sibling sub-glm are now in cooldown!
+            cds = models.active_cooldowns()
+            self.assertIn("magpie/corp-glm/glm-5.4", cds)
+            self.assertIn("magpie/sub-glm/glm-5.4", cds)
+
+            # Round 2: subsequent round goes STRAIGHT to team-kimi with ZERO wasted time on GLM!
+            seen_requests.clear()
+            reply2, rec2 = models.invoke("engineer", "Implement task 2", {"k": "v2"})
+            self.assertEqual(reply2, {"edits": []})
+            self.assertEqual(
+                [req_body["model"] for _, req_body in seen_requests],
+                ["team-kimi/k3.1-pro"],
+            )
+
+            # Verify HTTP 429 redacts secrets and records cooldown
+            models.clear_cooldown()
+            with patch.dict(
+                os.environ,
+                {
+                    "HIS_DELIVER_ENGINEER_ROUTES": "magpie/rate-limited/qwen4-max,magpie/team-kimi/k3.1-pro"
+                },
+            ):
+                _, rec3 = models.invoke("engineer", "Implement task 3", {"k": "v3"})
+                self.assertEqual(rec3["provider"], "team-kimi")
+                self.assertNotIn("secret123", rec3["attempted"][0]["reason"])
+                self.assertIn("magpie/rate-limited/qwen4-max", models.active_cooldowns())
+
+        # Verify new-file diff compaction in implement vs full diff in review
+        plan = copy.deepcopy(self.plan)
+        plan["repos"]["app"]["files"] = ["entry.py", "added.py"]
+        plan["repos"]["app"]["write"] = ["entry.py", "added.py"]
+        ws.checkout(self.run, plan, {"app": self.base})
+        heads = ws.edit(
+            self.run,
+            plan,
+            [
+                {"file": "app/entry.py", "old": "value=1", "new": "value=2"},
+                {"file": "app/added.py", "old": None, "new": "x = 42\n" * 50},
+            ],
+        )
+        compact = ws.differences(self.run, plan, heads, compact_new_files=True)["app"]
+        full = ws.differences(self.run, plan, heads, compact_new_files=False)["app"]
+        self.assertIn("# new file added.py: full content already provided", compact)
+        self.assertNotIn("+x = 42", compact)
+        self.assertIn("+value=2", compact)
+        self.assertIn("+x = 42", full)

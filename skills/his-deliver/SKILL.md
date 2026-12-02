@@ -30,12 +30,12 @@ python3 "$SCRIPT" apply-edits <工单号> --edits <edits.json> --reason "<原因
   1. **自动发现本机 Magpie 全部强模型（优先）**：直接扫描 `~/.kimi-code/config.toml` 与 `~/.config/magpie/providers.json`，优先标准首选（编码 `zhipu/glm-5.4`，评审 `kimi-code-cn/k3.1-pro`），并按能力梯队自动纳入本机任意 provider 命名下的强模型（GLM/Kimi/Gemini/Claude/Qwen/GPT/DeepSeek/未来新强模型及内置插件 provider），自动过滤 `group/*`、`auto/*` 与 `*-free`/`*-flash`/`*-air` 弱模型。每条 Magpie 路由强制核验 `~/.config/magpie/usage.jsonl` 账本回执（`receipt_mode: "magpie-ledger"`）。
   2. **自动发现直连 CLI 强模型（无 Magpie 机器开箱即用 & 二级兜底）**：在未装 Magpie 网关的新机器上（或当 Magpie 路由全部冷却/不可用时），无需设置环境变量或手写配置文件，系统自动扫描 `~/.kimi-code/config.toml` 中已配置的直连强模型（如 `kimi-code/k3.1-pro`、`zhipuai-coding-plan/glm-5.3` 等）无缝接管，核验原生 `wire.jsonl` 步骤回执并显式标注 `receipt_mode: "kimi-wire-only"`（如确需强制仅走 Magpie 账本，可设 `HIS_DELIVER_STRICT_MAGPIE=1`）。
   3. **可选自定义覆盖（仅高级需要）**：仅当需要人工固定顺序时，才可通过 `HIS_DELIVER_ENGINEER_ROUTES` / `HIS_DELIVER_REVIEWER_ROUTES` 或 `~/.config/his-deliver/routes.json`（可选 `deliver.py init-routes --write` 导出模板）覆写顺序，平时无需干预。
-- **动态异构避让 + 冷却记忆 + 超时/截断切异构**：
-  - 评审阶段自动读取最近一次 `implement` 的模型家族并将其降到候选末尾，防止同模自审（仅当所有异构家族均不可用时回落，并在回执标注 `same_family_review: true`）。
-  - 遇 **HTTP 429 额度耗尽（`APIProviderQuotaExhaustedError`）或 502/503/504** 时，按当前 worker 精确 `cwd` 定位 `wire.jsonl` 解析重置时刻并写入 `~/.cache/his-deliver/cooldowns.json` 冷却，后续阶段/工单自动跳过冷却账号并顺次切换下一候选路由，在 `receipt` 记录 `fallback: true` 与 `attempted` 明细。
-  - 遇 **单次超时或输出被 `max_tokens` 截断导致 JSON 不完整** 时，自动跳过同家族模型直接切换异构强模型（且单轮最多重试 1 次超时类故障，避免串行久等）。
+- **Magpie 原生流式直连 + 三级流式守护 + 家族连带冷却**：
+  - Magpie 路由优先走进程内直连流式 SSE（`transport: "magpie-sse"`，独立 `system`/`user` 消息、不注入全局 `AGENTS.md`、不拉起多余 MCP 子进程，照常核验 `~/.config/magpie/usage.jsonl` 账本回执；如需强制回退 CLI 可设 `HIS_DELIVER_FORCE_KIMI_CLI=1`）。`status` 的 `active_dispatch` 实时展示 `stream_phase`（`waiting`/`thinking`/`generating`）、`reasoning_chars`、`text_chars`、`elapsed_sec` 与 `idle_sec`，立判“卡死断流”还是“深度思考中”。
+  - **三级流式超时守护**：① **静默断流熔断**（`HIS_DELIVER_STALL_TIMEOUT`，默认 `120s` 无新字节即快速切路由）；② **失控长思考早切**（当存在异构备用路由且模型纯思考未进入正文超过 `HIS_DELIVER_THINKING_TIMEOUT=420s` 或 `HIS_DELIVER_MAX_THINKING_CHARS=180000` 字符时，不再空等满 900s，立即中止并切异构模型）；③ **正文收尾宽限**（一旦已进入 `generating` 正文输出阶段，在 `HIS_DELIVER_MODEL_TIMEOUT=900s` 基础上自动追加 `HIS_DELIVER_TEXT_GRACE=300s` 收尾宽限，防止在 98% JSON 闭合前被误杀）。
+  - **动态异构避让与超时家族冷却**：评审阶段自动将最近一次 `implement` 的模型家族降到候选末尾防止同模自审；遇 HTTP 429/502/503/504 解析重置时间写入 `~/.cache/his-deliver/cooldowns.json`；遇**思考超限、超时或输出截断**时，自动对该路由及同家族候选写入冷却（`HIS_DELIVER_TIMEOUT_COOLDOWN`，默认 `1200s`），确保同一工单后续轮次直达异构快模型，不再每轮重复空转 900s。
 - **全线耗尽时的受控主模型兜底（`apply-edits`）**：若编码候选链全部不可用且经用户授权，当前主控模型（如 Gemini）可通过 `deliver.py apply-edits <工单号> --edits <edits.json> --reason "<原因>"` 提交受 `writable` 范围约束的补丁；系统自动记录 `mode="host-agent-fallback"` 回执，并照常推进隔离沙箱 `verify` → 异构评审 → `recheck` → `delivery.json` 哈希校验。
-- **解析与编辑自愈**：内置严谨 JSON 提取（兼容 Markdown 代码块与前后简短说明），常见 `edit` 匹配/已存在错误自动回流 `feedback` 重试；`status` 在运行中通过 `active_dispatch` 实时展示当前路由、已耗时与已切换记录。
+- **解析、编辑自愈与增量去重**：内置严谨 JSON 提取（兼容 Markdown 代码块与前后简短说明），常见 `edit` 匹配/已存在错误自动回流 `feedback` 重试；`implement` 返修轮对已在 `files` 完整提供的新增文件自动折叠重复 `diff`，消除二次上下文膨胀（`r1`/`r2` 评审仍保留完整 unified diff）。
 
 ## 执行流程
 
@@ -65,10 +65,10 @@ python3 "$SCRIPT" apply-edits <工单号> --edits <edits.json> --reason "<原因
 | `blocked` | 工具/网络/额度/路由或编辑异常中断 | 查看 `reason` 排除环境或路由问题后执行 `resume` |
 | `revision` | 连续相同失败、达五轮尝试或编码方提出需求冲突 | 结合 `feedback`/`evidence` 重新分析并提交新计划 |
 
-### `blocked` 的两类常见原因与恢复（2026-12-01 DFHIS-33366 实证）
+### `blocked` 与长思考超时的排障与恢复（2026-12-01 DFHIS-33366 / 2026-12-02 DFHIS-33384 实证）
 
-- **单次模型调用超时**：每个角色（编码/评审）各起一次 `kimi` CLI 子进程，超时由环境变量 `HIS_DELIVER_MODEL_TIMEOUT` 控制（默认 900 秒，夹在 60–1800，见 `scripts/models.py:243-269`），与 `wait --timeout`（等后台 worker 的总时长）是两回事。`reason` 形如 `<角色> CLI 调用超时（900s）` 时，先按报错建议用 `ranges` 缩小大文件/大测试上下文；工单本身单轮就重时，在 `resume` 前设 `HIS_DELIVER_MODEL_TIMEOUT=1800`（上限）再 `wait --timeout 1800`。该单限额恢复后的下一次 dispatch 卡满 900 秒被判 `blocked`，调到 1800 后通过（`reason` 原文转录自任务记录，未回读）。
-- **额度耗尽（HTTP 429）与自动备用切换（2026-12-01 DFHIS-33364 优化）**：主路由返回 `APIProviderQuotaExhaustedError`（HTTP 429）时，`scripts/models.py` 按当前 worker 精确 `cwd` 定位 `wire.jsonl` 解析重置时间、写入本地冷却表，并顺次自动故障转移到本机自动发现或 `routes.json` 配置的下一条有效候选路由（遇超时或 JSON 输出截断时自动跳过同家族切异构模型），保留真实回执与 `fallback`/`attempted` 审计记录，无需卡死等待 5 小时重置；仅当整条候选链全部耗尽时才进入 `blocked` 并列出各路由原因，届时可补充额度、等最早重置后 `resume`，或经用户明确指令通过 `deliver.py apply-edits` 由当前主模型在沙箱验收下兜底。
+- **流式阶段判别与单次超时恢复**：Magpie 路由走流式直连 SSE（直连 CLI 兜底走独立进程组并在超时时整组清理），通过 `deliver.py status <工单号>` 查看 `active_dispatch`：`idle_sec` 持续接近 0 且 `reasoning_chars`/`text_chars` 增长说明上游正常吐字而非故障；`zhipu/glm-5.4` 在多文件新建无工具单轮任务下约有小概率进入 10 万+ token 逐行草稿式思考，现由 `HIS_DELIVER_THINKING_TIMEOUT=420s` / `HIS_DELIVER_MAX_THINKING_CHARS=180000` 自动早切异构模型并写入 `1200s` 家族冷却（已开始输出正文 `text_chars > 0` 的请求自动享 `+300s` 收尾宽限）。若无异构备用路由且工单极重确需单模硬跑完，可在 `submit`/`resume` 前设 `HIS_DELIVER_MODEL_TIMEOUT=1800 HIS_DELIVER_THINKING_TIMEOUT=1800`。
+- **额度耗尽（HTTP 429）与自动备用切换**：主路由返回 HTTP 429 或 502/503/504 时，系统直接解析响应重置时间写入 `~/.cache/his-deliver/cooldowns.json`，自动故障转移至下一有效候选路由，保留真实账本回执与 `fallback`/`attempted` 审计记录；仅当整条候选链全部耗尽时才进入 `blocked`，届时可补充额度、`clear-cooldown` 后 `resume`，或经用户明确指令通过 `deliver.py apply-edits` 由当前主模型在沙箱验收下兜底。
 
 ### 计划上下文与超时（2026-12-01 DFHIS-33378 实证）
 
